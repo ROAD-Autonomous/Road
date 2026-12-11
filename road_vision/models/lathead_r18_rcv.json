@@ -1,0 +1,42 @@
+{
+ "input_hw": [
+  72,
+  224
+ ],
+ "crop_top": 0.45,
+ "mean": [
+  0.45,
+  0.45,
+  0.45
+ ],
+ "std": [
+  0.25,
+  0.25,
+  0.25
+ ],
+ "clean": {
+  "before": 51015,
+  "after": 49955,
+  "drop_e": 713,
+  "drop_psi": 951,
+  "w_masked": 0
+ },
+ "model": "r18",
+ "w_train_mean": 2.2177769225386608,
+ "key": "segment",
+ "seed": 0,
+ "train_frames": 14291,
+ "val_frames": 3641,
+ "epoch": 17,
+ "val": {
+  "e_m": 0.0215,
+  "psi_deg": 0.4705,
+  "W_m": 0.0234
+ },
+ "commit": "",
+ "outputs": [
+  "e",
+  "psi",
+  "W"
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "note": "M2 clean split: whole route9 runs held out as test (whole segment groups, so no repeat of a test segment is in train/val). Chosen from the labelled runs by group, before any M2 training: test = the second full lap + groups s137, s1088, s1472 (10 runs); val = group s215 (3 runs); train = every other labelled run (route9 full lap 025858, group s81, the 3 route_ppt full laps). Offline, CARLA 미검증.",
+ "test": ["route9_20261130_030716", "route9_20261130_032018_s137", "route9_20261130_032229_s137", "route9_20261130_032446_s137",
+          "route9_20261130_034308_s1088", "route9_20261130_034430_s1088", "route9_20261130_034552_s1088",
+          "route9_20261130_035133_s1472", "route9_20261130_035225_s1472", "route9_20261130_035320_s1472"],
+ "val": ["route9_20261130_032711_s215", "route9_20261130_032839_s215", "route9_20261130_033009_s215"]
+}

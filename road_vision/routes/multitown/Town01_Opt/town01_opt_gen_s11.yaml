@@ -1,0 +1,42 @@
+# town01_opt_gen_s11.yaml - route label for nav_hints=False (R33). Generated offline by
+# carla_bridge/make_route_labels.py from routes/multitown/Town01_Opt/town01_opt_gen_s11.json + Town01_Opt.xodr (map used only to author).
+# Runtime knowledge = this file + odometry: stop order and approximate distances, and per leg the intersections
+# in order with L/S/R and lane-change intents. Distances: route metres from the start stop, rounded to 5 m;
+# intersection s_in/s_out only bound the window in which a camera-detected intersection may take its command.
+# Do not edit by hand; regenerate.
+# source route json sha256 8f33410fd42bd206
+route: town01_opt_gen_s11
+version: 1
+lap_m: 1440
+start: stop1
+stops:
+  - {id: stop2, s_m: 85, side: right, shelter: "bus shelter static.prop.busstop on the right curb"}
+  - {id: stop3, s_m: 195, side: right, shelter: "bus shelter static.prop.busstop on the right curb"}
+  - {id: stop4, s_m: 580, side: right, shelter: "bus shelter static.prop.busstop on the right curb"}
+  - {id: stop5, s_m: 920, side: right, shelter: "bus shelter static.prop.busstop on the right curb"}
+  - {id: stop6, s_m: 1095, side: right, shelter: "bus shelter static.prop.busstop on the right curb"}
+  - {id: stop1, s_m: 1440, side: right, shelter: "bus shelter static.prop.busstop on the right curb"}
+legs:
+  - to: stop2
+    junctions: []
+    lane_changes: []
+  - to: stop3
+    junctions:
+      - {cmd: S, s_in_m: 120, s_out_m: 145}
+    lane_changes: []
+  - to: stop4
+    junctions:
+      - {cmd: S, s_in_m: 365, s_out_m: 390}
+    lane_changes: []
+  - to: stop5
+    junctions:
+      - {cmd: S, s_in_m: 805, s_out_m: 835}
+    lane_changes: []
+  - to: stop6
+    junctions:
+      - {cmd: S, s_in_m: 985, s_out_m: 1015}
+      - {cmd: S, s_in_m: 1050, s_out_m: 1080}
+    lane_changes: []
+  - to: stop1
+    junctions: []
+    lane_changes: []

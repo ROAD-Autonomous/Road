@@ -1,0 +1,33 @@
+{
+  "arch": "FastBusStopNet_DSCNN",
+  "params": 179522,
+  "camera": "right",
+  "native_town10_only": true,
+  "crop": [
+    20,
+    260,
+    0,
+    480
+  ],
+  "in_hw": [
+    128,
+    192
+  ],
+  "min_dist_m": -4.0,
+  "max_dist_m": 28.0,
+  "n_train": 1750,
+  "n_val": 875,
+  "val_metrics": {
+    "tp": 512,
+    "fp": 3,
+    "fn": 18,
+    "tn": 342,
+    "prec75": 0.9942,
+    "rec75": 0.966,
+    "f1_75": 0.9799,
+    "mae_m": 0.7,
+    "close_mae_m": 0.711
+  },
+  "epochs": 18,
+  "time": "2026-12-05 01:15:46"
+}

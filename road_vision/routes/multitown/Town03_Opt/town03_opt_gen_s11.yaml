@@ -1,0 +1,77 @@
+# town03_opt_gen_s11.yaml - route label for nav_hints=False (R33). Generated offline by
+# carla_bridge/make_route_labels.py from routes/multitown/Town03_Opt/town03_opt_gen_s11.json + Town03_Opt.xodr (map used only to author).
+# Runtime knowledge = this file + odometry: stop order and approximate distances, and per leg the intersections
+# in order with L/S/R and lane-change intents. Distances: route metres from the start stop, rounded to 5 m;
+# intersection s_in/s_out only bound the window in which a camera-detected intersection may take its command.
+# Do not edit by hand; regenerate.
+# source route json sha256 c4bcdb8936d73725
+route: town03_opt_gen_s11
+version: 1
+lap_m: 3045
+start: stop1
+stops:
+  - {id: stop2, s_m: 360, side: right, shelter: "bus shelter static.prop.busstop on the right curb"}
+  - {id: stop3, s_m: 480, side: right, shelter: "bus shelter static.prop.busstop on the right curb"}
+  - {id: stop4, s_m: 920, side: right, shelter: "bus shelter static.prop.busstop on the right curb"}
+  - {id: stop5, s_m: 1545, side: right, shelter: "bus shelter static.prop.busstop on the right curb"}
+  - {id: stop6, s_m: 2350, side: right, shelter: "bus shelter static.prop.busstop on the right curb"}
+  - {id: stop1, s_m: 3045, side: right, shelter: "bus shelter static.prop.busstop on the right curb"}
+legs:
+  - to: stop2
+    junctions:
+      - {cmd: S, s_in_m: 25, s_out_m: 70}
+      - {cmd: S, s_in_m: 175, s_out_m: 210}
+      - {cmd: S, s_in_m: 300, s_out_m: 340}
+    lane_changes: []
+  - to: stop3
+    junctions:
+      - {cmd: R, s_in_m: 385, s_out_m: 405}
+      - {cmd: L, s_in_m: 435, s_out_m: 465}
+    lane_changes: []
+  - to: stop4
+    junctions:
+      - {cmd: L, s_in_m: 500, s_out_m: 530}
+      - {cmd: R, s_in_m: 560, s_out_m: 585}
+      - {cmd: R, s_in_m: 810, s_out_m: 835}
+      - {cmd: R, s_in_m: 885, s_out_m: 910}
+    lane_changes: []
+  - to: stop5
+    junctions:
+      - {cmd: S, s_in_m: 950, s_out_m: 975}
+      - {cmd: L, s_in_m: 1010, s_out_m: 1035}
+      - {cmd: S, s_in_m: 1075, s_out_m: 1105}
+      - {cmd: L, s_in_m: 1150, s_out_m: 1185}
+      - {cmd: S, s_in_m: 1260, s_out_m: 1280}
+      - {cmd: L, s_in_m: 1275, s_out_m: 1325}
+      - {cmd: L, s_in_m: 1325, s_out_m: 1345}
+      - {cmd: L, s_in_m: 1340, s_out_m: 1360}
+      - {cmd: R, s_in_m: 1360, s_out_m: 1380}
+      - {cmd: S, s_in_m: 1380, s_out_m: 1400}
+      - {cmd: S, s_in_m: 1410, s_out_m: 1445}
+      - {cmd: S, s_in_m: 1480, s_out_m: 1515}
+    lane_changes:
+      - {side: right, s_m: 1515, len_m: 20, offset_m: 3.2}
+  - to: stop6
+    junctions:
+      - {cmd: R, s_in_m: 1570, s_out_m: 1595}
+      - {cmd: R, s_in_m: 1610, s_out_m: 1650}
+      - {cmd: S, s_in_m: 1665, s_out_m: 1710}
+      - {cmd: R, s_in_m: 1745, s_out_m: 1770}
+      - {cmd: R, s_in_m: 1835, s_out_m: 1855}
+      - {cmd: S, s_in_m: 1895, s_out_m: 1935}
+      - {cmd: L, s_in_m: 1955, s_out_m: 2005}
+      - {cmd: S, s_in_m: 2020, s_out_m: 2060}
+      - {cmd: S, s_in_m: 2300, s_out_m: 2335}
+    lane_changes:
+      - {side: left, s_m: 2310, len_m: 15, offset_m: 3.5}
+      - {side: right, s_m: 2330, len_m: 20, offset_m: 3.9}
+  - to: stop1
+    junctions:
+      - {cmd: S, s_in_m: 2595, s_out_m: 2630}
+      - {cmd: R, s_in_m: 2740, s_out_m: 2780}
+      - {cmd: L, s_in_m: 2810, s_out_m: 2855}
+      - {cmd: S, s_in_m: 2865, s_out_m: 2890}
+      - {cmd: L, s_in_m: 2945, s_out_m: 2985}
+    lane_changes:
+      - {side: left, s_m: 2780, len_m: 25, offset_m: 3.6}
+      - {side: right, s_m: 2985, len_m: 25, offset_m: 3.0}

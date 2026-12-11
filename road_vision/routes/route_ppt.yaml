@@ -1,0 +1,34 @@
+# routes/route_ppt.yaml - route label for nav_hints=False (R33). Generated offline by
+# carla_bridge/make_route_labels.py from carla_bridge/route_ppt.json + Town10HD.xodr (map used only to author).
+# Runtime knowledge = this file + odometry: stop order and approximate distances, and per leg the intersections
+# in order with L/S/R and lane-change intents. Distances: route metres from the start stop, rounded to 5 m;
+# intersection s_in/s_out only bound the window in which a camera-detected intersection may take its command.
+# Do not edit by hand; regenerate.
+# source route json sha256 8b936001323d17b5
+route: route_ppt
+version: 1
+lap_m: 640
+start: stop1
+stops:
+  - {id: stop2, s_m: 205, side: right, shelter: "bus shelter SM_BusStop2_2509_SM_0 on the right curb"}
+  - {id: stop3, s_m: 405, side: right, shelter: "bus shelter SM_BusStop3_2512_SM_0 on the right curb"}
+  - {id: stop4, s_m: 525, side: right, shelter: "bus shelter SM_BusStop4_2515_SM_0 on the right curb"}
+  - {id: stop1, s_m: 640, side: right, shelter: "bus shelter BP_BusStop5_SM_0 on the right curb"}
+legs:
+  - to: stop2
+    junctions:
+      - {cmd: S, s_in_m: 55, s_out_m: 100}
+      - {cmd: L, s_in_m: 115, s_out_m: 165}
+    lane_changes:
+      - {side: left, s_m: 95, len_m: 10, offset_m: 3.4}
+  - to: stop3
+    junctions: []
+    lane_changes: []
+  - to: stop4
+    junctions: []
+    lane_changes: []
+  - to: stop1
+    junctions:
+      - {cmd: L, s_in_m: 535, s_out_m: 585}
+    lane_changes:
+      - {side: left, s_m: 525, len_m: 10, offset_m: 3.6}

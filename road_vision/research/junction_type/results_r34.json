@@ -1,0 +1,344 @@
+{
+ "note": "offline, open loop, logged CARLA frames on the box (raw + window overlays); GT from Town10HD.xodr lane graph (scoring only); leave-one-run-out threshold choice; CARLA \ubbf8\uac80\uc99d as a runtime cue",
+ "frames": 156,
+ "runs": 14,
+ "kinds": {
+  "raw": 71,
+  "overlay": 85
+ },
+ "gt_types": {
+  "none": 79,
+  "cross": 38,
+  "T_stem": 29,
+  "T_left": 8,
+  "curve": 2
+ },
+ "type_accuracy": 0.6217948717948718,
+ "per_type": {
+  "none": {
+   "n": 79,
+   "precision": 0.825,
+   "recall": 0.8354430379746836
+  },
+  "curve": {
+   "n": 2,
+   "precision": 0.1111111111111111,
+   "recall": 1.0
+  },
+  "T_left": {
+   "n": 8,
+   "precision": 0.2727272727272727,
+   "recall": 0.375
+  },
+  "T_right": {
+   "n": 0,
+   "precision": 0.0,
+   "recall": null
+  },
+  "T_stem": {
+   "n": 29,
+   "precision": 1.0,
+   "recall": 0.034482758620689655
+  },
+  "cross": {
+   "n": 38,
+   "precision": 0.7142857142857143,
+   "recall": 0.6578947368421053
+  }
+ },
+ "per_branch": {
+  "L": {
+   "tp": 51,
+   "fp": 9,
+   "fn": 24,
+   "tn": 72,
+   "open_precision": 0.85,
+   "open_recall": 0.68,
+   "absent_precision": 0.75,
+   "absent_recall": 0.8888888888888888
+  },
+  "S": {
+   "tp": 48,
+   "fp": 23,
+   "fn": 77,
+   "tn": 8,
+   "open_precision": 0.676056338028169,
+   "open_recall": 0.384,
+   "absent_precision": 0.09411764705882353,
+   "absent_recall": 0.25806451612903225
+  },
+  "R": {
+   "tp": 46,
+   "fp": 6,
+   "fn": 23,
+   "tn": 81,
+   "open_precision": 0.8846153846153846,
+   "open_recall": 0.6666666666666666,
+   "absent_precision": 0.7788461538461539,
+   "absent_recall": 0.9310344827586207
+  }
+ },
+ "confusion": {
+  "none": {
+   "none": 66,
+   "T_left": 1,
+   "curve": 11,
+   "T_right": 1
+  },
+  "cross": {
+   "none": 8,
+   "T_left": 3,
+   "T_right": 2,
+   "cross": 25
+  },
+  "T_stem": {
+   "none": 5,
+   "T_left": 4,
+   "cross": 10,
+   "T_right": 8,
+   "curve": 1,
+   "T_stem": 1
+  },
+  "T_left": {
+   "none": 1,
+   "T_left": 3,
+   "curve": 4
+  },
+  "curve": {
+   "curve": 2
+  },
+  "T_right": {},
+  "plaza": {}
+ },
+ "passes": 9,
+ "cmd_accept": "7/9",
+ "wrong_cmd_reject": "3/8",
+ "by_distance": {
+  "5-15m": {
+   "n": 28,
+   "type_acc": 0.393,
+   "L": {
+    "open_P": 1.0,
+    "open_R": 0.75
+   },
+   "S": {
+    "open_P": 0.458,
+    "open_R": 0.733
+   },
+   "R": {
+    "open_P": 1.0,
+    "open_R": 1.0
+   }
+  },
+  "15-25m": {
+   "n": 32,
+   "type_acc": 0.562,
+   "L": {
+    "open_P": 1.0,
+    "open_R": 0.844
+   },
+   "S": {
+    "open_P": 0.774,
+    "open_R": 1.0
+   },
+   "R": {
+    "open_P": 1.0,
+    "open_R": 0.774
+   }
+  },
+  "25-35m": {
+   "n": 17,
+   "type_acc": 0.118,
+   "L": {
+    "open_P": 0.6,
+    "open_R": 0.2
+   },
+   "S": {
+    "open_P": 0.667,
+    "open_R": 0.857
+   },
+   "R": {
+    "open_P": null,
+    "open_R": 0.0
+   }
+  }
+ },
+ "logreg_branch": {
+  "L": {
+   "tp": 60,
+   "fp": 0,
+   "fn": 15,
+   "tn": 81,
+   "open_precision": 1.0,
+   "open_recall": 0.8
+  },
+  "S": {
+   "tp": 103,
+   "fp": 10,
+   "fn": 22,
+   "tn": 21,
+   "open_precision": 0.911504424778761,
+   "open_recall": 0.824
+  },
+  "R": {
+   "tp": 60,
+   "fp": 2,
+   "fn": 9,
+   "tn": 85,
+   "open_precision": 0.967741935483871,
+   "open_recall": 0.8695652173913043
+  },
+  "cmd_accept": "4/9",
+  "wrong_cmd_reject": "6/8",
+  "type_accuracy": 0.737
+ },
+ "logreg_branch_leave_junction_out": {
+  "L": {
+   "tp": 54,
+   "fp": 0,
+   "fn": 21,
+   "tn": 81,
+   "open_precision": 1.0,
+   "open_recall": 0.72
+  },
+  "S": {
+   "tp": 87,
+   "fp": 19,
+   "fn": 38,
+   "tn": 12,
+   "open_precision": 0.8207547169811321,
+   "open_recall": 0.696
+  },
+  "R": {
+   "tp": 58,
+   "fp": 0,
+   "fn": 11,
+   "tn": 87,
+   "open_precision": 1.0,
+   "open_recall": 0.8405797101449275
+  },
+  "cmd_accept": "4/9",
+  "wrong_cmd_reject": "6/8",
+  "type_accuracy": 0.571
+ },
+ "junction_ids": [
+  "134",
+  "189",
+  "532",
+  "719",
+  "841"
+ ],
+ "chosen": {
+  "r14z/route_ppt": {
+   "src": "color",
+   "delta": 3.0,
+   "band": 2.0,
+   "sfar": 30.0
+  },
+  "r14z/route_ppt_noridge": {
+   "src": "color",
+   "delta": 3.0,
+   "band": 2.0,
+   "sfar": 30.0
+  },
+  "r28/data/curb_route_ppt_3": {
+   "src": "color",
+   "delta": 3.0,
+   "band": 2.0,
+   "sfar": 30.0
+  },
+  "r28/data/fslc_route9_1": {
+   "src": "color",
+   "delta": 3.0,
+   "band": 2.0,
+   "sfar": 30.0
+  },
+  "r28/data/fslc_route9_2": {
+   "src": "color",
+   "delta": 3.0,
+   "band": 2.0,
+   "sfar": 30.0
+  },
+  "r28/data/fslc_route_ppt_1": {
+   "src": "color",
+   "delta": 3.0,
+   "band": 2.0,
+   "sfar": 30.0
+  },
+  "r28/data/fslc_route_ppt_2": {
+   "src": "color",
+   "delta": 3.0,
+   "band": 2.0,
+   "sfar": 30.0
+  },
+  "r28/data/fslcp_route_ppt_1": {
+   "src": "color",
+   "delta": 3.0,
+   "band": 2.0,
+   "sfar": 30.0
+  },
+  "r28/data/fslcp_route_ppt_2": {
+   "src": "color",
+   "delta": 3.0,
+   "band": 2.0,
+   "sfar": 30.0
+  },
+  "r28/data/fslcp_route_ppt_3": {
+   "src": "color",
+   "delta": 3.0,
+   "band": 2.0,
+   "sfar": 30.0
+  },
+  "r29/data/fslcf_route9_1": {
+   "src": "color",
+   "delta": 3.0,
+   "band": 2.0,
+   "sfar": 30.0
+  },
+  "r29/data/fslcf_route_ppt_1": {
+   "src": "color",
+   "delta": 3.0,
+   "band": 2.0,
+   "sfar": 30.0
+  },
+  "r29/data/fslcf_route_ppt_2": {
+   "src": "color",
+   "delta": 3.0,
+   "band": 2.0,
+   "sfar": 30.0
+  },
+  "r29/data/fslcf_route_ppt_3": {
+   "src": "color",
+   "delta": 3.0,
+   "band": 2.0,
+   "sfar": 30.0
+  }
+ },
+ "junctions": [
+  [
+   "route9",
+   "T_left",
+   "LS"
+  ],
+  [
+   "route9",
+   "curve",
+   "R"
+  ],
+  [
+   "route_ppt",
+   "T_left",
+   "LS"
+  ],
+  [
+   "route_ppt",
+   "T_stem",
+   "LR"
+  ],
+  [
+   "route_ppt",
+   "cross",
+   "LSR"
+  ]
+ ]
+}

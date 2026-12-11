@@ -1,0 +1,56 @@
+# town03_opt_gen_s12.yaml - route label for nav_hints=False (R33). Generated offline by
+# carla_bridge/make_route_labels.py from routes/multitown/Town03_Opt/town03_opt_gen_s12.json + Town03_Opt.xodr (map used only to author).
+# Runtime knowledge = this file + odometry: stop order and approximate distances, and per leg the intersections
+# in order with L/S/R and lane-change intents. Distances: route metres from the start stop, rounded to 5 m;
+# intersection s_in/s_out only bound the window in which a camera-detected intersection may take its command.
+# Do not edit by hand; regenerate.
+# source route json sha256 e250fc8a623c775a
+route: town03_opt_gen_s12
+version: 1
+lap_m: 2295
+start: stop1
+stops:
+  - {id: stop2, s_m: 415, side: right, shelter: "bus shelter static.prop.busstop on the right curb"}
+  - {id: stop3, s_m: 860, side: right, shelter: "bus shelter static.prop.busstop on the right curb"}
+  - {id: stop4, s_m: 1365, side: right, shelter: "bus shelter static.prop.busstop on the right curb"}
+  - {id: stop5, s_m: 1555, side: right, shelter: "bus shelter static.prop.busstop on the right curb"}
+  - {id: stop6, s_m: 2125, side: right, shelter: "bus shelter static.prop.busstop on the right curb"}
+  - {id: stop1, s_m: 2295, side: right, shelter: "bus shelter static.prop.busstop on the right curb"}
+legs:
+  - to: stop2
+    junctions:
+      - {cmd: S, s_in_m: 105, s_out_m: 150}
+      - {cmd: R, s_in_m: 165, s_out_m: 205}
+      - {cmd: L, s_in_m: 225, s_out_m: 260}
+    lane_changes: []
+  - to: stop3
+    junctions:
+      - {cmd: S, s_in_m: 435, s_out_m: 480}
+      - {cmd: S, s_in_m: 515, s_out_m: 560}
+      - {cmd: S, s_in_m: 610, s_out_m: 635}
+      - {cmd: S, s_in_m: 645, s_out_m: 690}
+      - {cmd: R, s_in_m: 715, s_out_m: 735}
+      - {cmd: R, s_in_m: 770, s_out_m: 810}
+    lane_changes: []
+  - to: stop4
+    junctions:
+      - {cmd: S, s_in_m: 895, s_out_m: 925}
+    lane_changes: []
+  - to: stop5
+    junctions: []
+    lane_changes: []
+  - to: stop6
+    junctions:
+      - {cmd: S, s_in_m: 1730, s_out_m: 1765}
+      - {cmd: L, s_in_m: 1880, s_out_m: 1915}
+      - {cmd: L, s_in_m: 1945, s_out_m: 1980}
+      - {cmd: L, s_in_m: 2025, s_out_m: 2055}
+      - {cmd: R, s_in_m: 2085, s_out_m: 2105}
+    lane_changes:
+      - {side: left, s_m: 1740, len_m: 15, offset_m: 3.4}
+      - {side: left, s_m: 1830, len_m: 25, offset_m: 3.5}
+  - to: stop1
+    junctions:
+      - {cmd: S, s_in_m: 2145, s_out_m: 2175}
+    lane_changes:
+      - {side: left, s_m: 2150, len_m: 15, offset_m: 4.1}

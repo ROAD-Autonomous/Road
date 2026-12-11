@@ -1,0 +1,5 @@
+[run]
+source = road_vision, carla_bridge, eval
+concurrency = multiprocessing
+parallel = true
+sigterm = true

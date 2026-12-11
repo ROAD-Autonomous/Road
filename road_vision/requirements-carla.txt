@@ -1,0 +1,12 @@
+# R10 (laptop decision 2026-11-23): Windows, Python 3.10 (.venv310): numpy 1.26.4 + OpenCV 5.1.0.
+# OpenCV is NOT in this file: opencv-python(-headless) 5.1.0.95 declares numpy>=2, so it is installed separately with
+#   python -m pip install --no-deps opencv-python-headless==5.1.0.95
+# after `pip install -r requirements-carla.txt`. `pip check` then reports
+#   "opencv-python-headless 5.1.0.95 has requirement numpy>=2 ..." -- expected, not fatal.
+# Evidence that 5.1.0 runs on numpy 1.26.4: reports/r9/cv_compat.md (22/22 cv2 calls, pipeline hash = box venv) and the
+# laptop's eval.cv_smoke (FAIL 0). See docs/CARLA_RUN.md.
+carla==0.9.15
+numpy==1.26.4
+onnxruntime
+matplotlib
+pytest

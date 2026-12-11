@@ -1,0 +1,74 @@
+# routes/route9.yaml - route label for nav_hints=False (R33). Generated offline by
+# carla_bridge/make_route_labels.py from carla_bridge/route9.json + Town10HD.xodr (map used only to author).
+# Runtime knowledge = this file + odometry: stop order and approximate distances, and per leg the intersections
+# in order with L/S/R and lane-change intents. Distances: route metres from the start stop, rounded to 5 m;
+# intersection s_in/s_out only bound the window in which a camera-detected intersection may take its command.
+# Do not edit by hand; regenerate.
+# source route json sha256 a489660a1c74684b
+route: route9
+version: 1
+lap_m: 1815
+start: stop1
+stops:
+  - {id: stop2, s_m: 120, side: right, shelter: "no shelter prop recorded here: stop by distance; the CV detector may still see a shelter"}
+  - {id: stop3, s_m: 185, side: right, shelter: "no shelter prop recorded here: stop by distance; the CV detector may still see a shelter"}
+  - {id: stop4, s_m: 455, side: right, shelter: "no shelter prop recorded here: stop by distance; the CV detector may still see a shelter"}
+  - {id: stop5, s_m: 750, side: right, shelter: "bus shelter SM_BusStop2_2509_SM_0 on the right curb"}
+  - {id: stop6, s_m: 1065, side: right, shelter: "bus shelter SM_BusStop4_2515_SM_0 on the right curb"}
+  - {id: stop7, s_m: 1180, side: right, shelter: "bus shelter BP_BusStop5_SM_0 on the right curb"}
+  - {id: stop8, s_m: 1470, side: right, shelter: "no shelter prop recorded here: stop by distance; the CV detector may still see a shelter"}
+  - {id: stop9, s_m: 1600, side: right, shelter: "no shelter prop recorded here: stop by distance; the CV detector may still see a shelter"}
+  - {id: stop1, s_m: 1815, side: right, shelter: "no shelter prop recorded here: stop by distance; the CV detector may still see a shelter"}
+legs:
+  - to: stop2
+    junctions:
+      - {cmd: R, s_in_m: 85, s_out_m: 110}
+    lane_changes: []
+  - to: stop3
+    junctions:
+      - {cmd: R, s_in_m: 140, s_out_m: 165}
+    lane_changes: []
+  - to: stop4
+    junctions:
+      - {cmd: L, s_in_m: 215, s_out_m: 250}
+      - {cmd: R, s_in_m: 255, s_out_m: 280}
+      - {cmd: L, s_in_m: 300, s_out_m: 355}
+    lane_changes:
+      - {side: left, s_m: 280, len_m: 15, offset_m: 2.7}
+  - to: stop5
+    junctions:
+      - {cmd: L, s_in_m: 530, s_out_m: 575}
+      - {cmd: R, s_in_m: 610, s_out_m: 640}
+      - {cmd: L, s_in_m: 655, s_out_m: 710}
+    lane_changes:
+      - {side: left, s_m: 515, len_m: 15, offset_m: 3.1}
+      - {side: right, s_m: 590, len_m: 10, offset_m: 3.2}
+      - {side: left, s_m: 645, len_m: 10, offset_m: 3.2}
+  - to: stop6
+    junctions: []
+    lane_changes: []
+  - to: stop7
+    junctions:
+      - {cmd: L, s_in_m: 1080, s_out_m: 1130}
+    lane_changes:
+      - {side: left, s_m: 1070, len_m: 10, offset_m: 3.1}
+  - to: stop8
+    junctions:
+      - {cmd: L, s_in_m: 1235, s_out_m: 1280}
+      - {cmd: S, s_in_m: 1285, s_out_m: 1320}
+      - {cmd: R, s_in_m: 1345, s_out_m: 1380}
+    lane_changes:
+      - {side: left, s_m: 1185, len_m: 20, offset_m: 3.2}
+      - {side: right, s_m: 1315, len_m: 25, offset_m: 3.3}
+  - to: stop9
+    junctions:
+      - {cmd: R, s_in_m: 1470, s_out_m: 1505}
+      - {cmd: S, s_in_m: 1520, s_out_m: 1565}
+    lane_changes: []
+  - to: stop1
+    junctions:
+      - {cmd: S, s_in_m: 1615, s_out_m: 1630}
+      - {cmd: S, s_in_m: 1630, s_out_m: 1650}
+      - {cmd: R, s_in_m: 1670, s_out_m: 1705}
+      - {cmd: S, s_in_m: 1710, s_out_m: 1745}
+    lane_changes: []

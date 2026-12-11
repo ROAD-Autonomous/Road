@@ -1,0 +1,3 @@
+# Optional planner dependency only. Keep the existing working CARLA 0.9.15
+# and NumPy 1.26.4 installation. No OpenCV dependency for this app.
+networkx==3.2.1

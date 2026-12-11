@@ -1,0 +1,47 @@
+ok official image embedded as data URI; no guessed offline markers
+ok four point affine fit
+ok forward world to image position
+ok reflection is allowed
+ok rotation transforms heading
+ok sheared heading uses transformed vector
+ok NaN and infinite coordinates rejected
+ok out of bounds image clicks rejected
+ok repeated pixel points rejected
+ok repeated world points rejected
+ok collinear world points rejected
+ok collinear image points rejected
+ok excessive anisotropy rejected
+ok large inconsistent fourth point rejected by residual
+ok small click noise yields reported nonzero residual
+ok non-four-point calibration rejected
+ok letterbox click converted without stretching
+ok zoomed view click conversion
+ok invalid viewport safely rejected
+ok route outside image is withheld rather than clamped
+ok saved points are re-fit; stored coefficients not trusted
+ok saved map mismatch invalidates calibration
+ok saved stop coordinate mismatch invalidates calibration
+ok image identity mismatch invalidates saved calibration
+ok invalid/unconfirmed saved data rejected
+ok wrong map has no calibration key
+ok start disabled until image actually loads
+ok click four points then explicitly apply; no ETA or route approval changed
+ok browser storage saves points and re-fits them on reload
+ok runtime map change clears overlays and matching map restores saved fit
+ok map calibration leaves candidate route dashed and ETA approval unchanged
+ok bus outside photo is hidden
+ok stale bus is never placed on aerial
+ok reset removes overlays
+ok image failure hides image and overlays with explicit warning
+ok explicit schematic fallback still works after image error
+ok demo always stays schematic; no fake positions on Town10 photo
+ok preset calibration is the xodr-registered fit, not flipped
+ok Town10 falls back to embedded xodr route when bridge has none
+ok real bridge route wins; wrong map or moved stops get no fallback
+ok straight stop-to-stop mock lines are replaced by the road route
+ok aerial route drawn through preset lands inside image
+ok schematic default view is the whole Town10 xodr extent, not route bounds
+ok reference route is displayed along road centre; ETA geometry stays lane-accurate
+ok non-reference bridge route is drawn as sent (not replaced by centre line)
+ok stop markers snap onto the centred route, within 10 m only
+Passed 46 aerial-map tests (not a visual browser test).

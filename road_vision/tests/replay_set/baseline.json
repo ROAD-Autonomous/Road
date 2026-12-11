@@ -1,0 +1,387 @@
+{
+ "ALL|HOLD|filter": {
+  "med": 3.484,
+  "n": 7331,
+  "wrong": 0.743
+ },
+ "ALL|HOLD|fit": {
+  "med": 2.292,
+  "n": 6944,
+  "wrong": 0.647
+ },
+ "ALL|LANE|filter": {
+  "med": 0.534,
+  "n": 26845,
+  "wrong": 0.306
+ },
+ "ALL|LANE|fit": {
+  "med": 0.344,
+  "n": 26845,
+  "wrong": 0.236
+ },
+ "ALL|REACQ|filter": {
+  "med": 1.408,
+  "n": 11055,
+  "wrong": 0.472
+ },
+ "ALL|REACQ|fit": {
+  "med": 2.459,
+  "n": 11033,
+  "wrong": 0.706
+ },
+ "ALL|TURN|fit": {
+  "med": 1.408,
+  "n": 6405,
+  "wrong": 0.487
+ },
+ "r28/curb_route_ppt_1|lane|filter": {
+  "med": 0.582,
+  "n": 930,
+  "wrong": 0.36
+ },
+ "r28/curb_route_ppt_1|lane|fit": {
+  "med": 0.276,
+  "n": 930,
+  "wrong": 0.116
+ },
+ "r28/curb_route_ppt_2|lane|filter": {
+  "med": 0.467,
+  "n": 885,
+  "wrong": 0.362
+ },
+ "r28/curb_route_ppt_2|lane|fit": {
+  "med": 0.25,
+  "n": 885,
+  "wrong": 0.11
+ },
+ "r28/curb_route_ppt_3|lane|filter": {
+  "med": 0.459,
+  "n": 932,
+  "wrong": 0.292
+ },
+ "r28/curb_route_ppt_3|lane|fit": {
+  "med": 0.645,
+  "n": 932,
+  "wrong": 0.4
+ },
+ "r28/fslc_route9_1|lane|filter": {
+  "med": 0.998,
+  "n": 531,
+  "wrong": 0.49
+ },
+ "r28/fslc_route9_1|lane|fit": {
+  "med": 0.101,
+  "n": 531,
+  "wrong": 0.079
+ },
+ "r28/fslc_route9_2|lane|filter": {
+  "med": 2.985,
+  "n": 1735,
+  "wrong": 0.728
+ },
+ "r28/fslc_route9_2|lane|fit": {
+  "med": 1.609,
+  "n": 1736,
+  "wrong": 0.52
+ },
+ "r28/fslc_route9_3|lane|filter": {
+  "med": 2.377,
+  "n": 1716,
+  "wrong": 0.601
+ },
+ "r28/fslc_route9_3|lane|fit": {
+  "med": 1.558,
+  "n": 1716,
+  "wrong": 0.516
+ },
+ "r28/fslc_route_ppt_1|lane|filter": {
+  "med": 0.625,
+  "n": 2490,
+  "wrong": 0.214
+ },
+ "r28/fslc_route_ppt_1|lane|fit": {
+  "med": 0.928,
+  "n": 2490,
+  "wrong": 0.388
+ },
+ "r28/fslc_route_ppt_2|busstop|filter": {
+  "med": 2.415,
+  "n": 317,
+  "wrong": 0.713
+ },
+ "r28/fslc_route_ppt_2|busstop|fit": {
+  "med": 3.229,
+  "n": 317,
+  "wrong": 0.981
+ },
+ "r28/fslc_route_ppt_2|lane|filter": {
+  "med": 0.595,
+  "n": 1274,
+  "wrong": 0.443
+ },
+ "r28/fslc_route_ppt_2|lane|fit": {
+  "med": 0.474,
+  "n": 1274,
+  "wrong": 0.332
+ },
+ "r28/fslc_route_ppt_3|busstop|filter": {
+  "med": 3.653,
+  "n": 214,
+  "wrong": 0.72
+ },
+ "r28/fslc_route_ppt_3|busstop|fit": {
+  "med": 1.664,
+  "n": 214,
+  "wrong": 0.537
+ },
+ "r28/fslc_route_ppt_3|lane|filter": {
+  "med": 0.694,
+  "n": 1292,
+  "wrong": 0.396
+ },
+ "r28/fslc_route_ppt_3|lane|fit": {
+  "med": 0.378,
+  "n": 1292,
+  "wrong": 0.205
+ },
+ "r28/fslcp_route_ppt_1|busstop|filter": {
+  "med": 2.661,
+  "n": 390,
+  "wrong": 0.697
+ },
+ "r28/fslcp_route_ppt_1|busstop|fit": {
+  "med": 3.175,
+  "n": 390,
+  "wrong": 0.749
+ },
+ "r28/fslcp_route_ppt_1|lane|filter": {
+  "med": 0.577,
+  "n": 1502,
+  "wrong": 0.308
+ },
+ "r28/fslcp_route_ppt_1|lane|fit": {
+  "med": 0.552,
+  "n": 1502,
+  "wrong": 0.28
+ },
+ "r28/fslcp_route_ppt_2|busstop|filter": {
+  "med": 0.311,
+  "n": 207,
+  "wrong": 0.0
+ },
+ "r28/fslcp_route_ppt_2|busstop|fit": {
+  "med": 0.037,
+  "n": 207,
+  "wrong": 0.0
+ },
+ "r28/fslcp_route_ppt_2|lane|filter": {
+  "med": 0.545,
+  "n": 2374,
+  "wrong": 0.222
+ },
+ "r28/fslcp_route_ppt_2|lane|fit": {
+  "med": 0.604,
+  "n": 2374,
+  "wrong": 0.19
+ },
+ "r28/fslcp_route_ppt_3|lane|filter": {
+  "med": 0.868,
+  "n": 2683,
+  "wrong": 0.328
+ },
+ "r28/fslcp_route_ppt_3|lane|fit": {
+  "med": 1.429,
+  "n": 2683,
+  "wrong": 0.487
+ },
+ "r29/fslcf_route9_1|lane|filter": {
+  "med": 1.937,
+  "n": 1620,
+  "wrong": 0.58
+ },
+ "r29/fslcf_route9_1|lane|fit": {
+  "med": 1.331,
+  "n": 1620,
+  "wrong": 0.479
+ },
+ "r29/fslcf_route_ppt_1|busstop|filter": {
+  "med": 0.211,
+  "n": 204,
+  "wrong": 0.005
+ },
+ "r29/fslcf_route_ppt_1|busstop|fit": {
+  "med": 0.195,
+  "n": 204,
+  "wrong": 0.098
+ },
+ "r29/fslcf_route_ppt_1|lane|filter": {
+  "med": 0.504,
+  "n": 2473,
+  "wrong": 0.243
+ },
+ "r29/fslcf_route_ppt_1|lane|fit": {
+  "med": 0.433,
+  "n": 2473,
+  "wrong": 0.236
+ },
+ "r29/fslcf_route_ppt_2|busstop|filter": {
+  "med": 0.077,
+  "n": 213,
+  "wrong": 0.0
+ },
+ "r29/fslcf_route_ppt_2|busstop|fit": {
+  "med": 0.17,
+  "n": 213,
+  "wrong": 0.075
+ },
+ "r29/fslcf_route_ppt_2|lane|filter": {
+  "med": 0.498,
+  "n": 3162,
+  "wrong": 0.348
+ },
+ "r29/fslcf_route_ppt_2|lane|fit": {
+  "med": 0.794,
+  "n": 3162,
+  "wrong": 0.417
+ },
+ "r29/fslcf_route_ppt_3|lane|filter": {
+  "med": 0.378,
+  "n": 381,
+  "wrong": 0.381
+ },
+ "r29/fslcf_route_ppt_3|lane|fit": {
+  "med": 0.102,
+  "n": 381,
+  "wrong": 0.199
+ },
+ "r30/fslcf30_route_ppt_1|lane|filter": {
+  "med": 1.094,
+  "n": 1889,
+  "wrong": 0.364
+ },
+ "r30/fslcf30_route_ppt_1|lane|fit": {
+  "med": 1.228,
+  "n": 1884,
+  "wrong": 0.473
+ },
+ "r30/fslcf30_route_ppt_2|busstop|filter": {
+  "med": 0.609,
+  "n": 480,
+  "wrong": 0.294
+ },
+ "r30/fslcf30_route_ppt_2|busstop|fit": {
+  "med": 2.771,
+  "n": 480,
+  "wrong": 0.896
+ },
+ "r30/fslcf30_route_ppt_2|lane|filter": {
+  "med": 0.953,
+  "n": 1836,
+  "wrong": 0.328
+ },
+ "r30/fslcf30_route_ppt_2|lane|fit": {
+  "med": 1.604,
+  "n": 1831,
+  "wrong": 0.514
+ },
+ "r30/fslcf30_route_ppt_3|busstop|filter": {
+  "med": 1.364,
+  "n": 500,
+  "wrong": 0.436
+ },
+ "r30/fslcf30_route_ppt_3|busstop|fit": {
+  "med": 2.758,
+  "n": 500,
+  "wrong": 0.91
+ },
+ "r30/fslcf30_route_ppt_3|lane|filter": {
+  "med": 1.305,
+  "n": 1965,
+  "wrong": 0.444
+ },
+ "r30/fslcf30_route_ppt_3|lane|fit": {
+  "med": 1.321,
+  "n": 1952,
+  "wrong": 0.477
+ },
+ "r30/fslcf_route_ppt_1|busstop|filter": {
+  "med": 3.258,
+  "n": 315,
+  "wrong": 0.743
+ },
+ "r30/fslcf_route_ppt_1|busstop|fit": {
+  "med": 3.279,
+  "n": 315,
+  "wrong": 0.895
+ },
+ "r30/fslcf_route_ppt_1|lane|filter": {
+  "med": 0.614,
+  "n": 1425,
+  "wrong": 0.319
+ },
+ "r30/fslcf_route_ppt_1|lane|fit": {
+  "med": 0.814,
+  "n": 1425,
+  "wrong": 0.449
+ },
+ "r30/fslcf_route_ppt_2|busstop|filter": {
+  "med": 0.764,
+  "n": 336,
+  "wrong": 0.327
+ },
+ "r30/fslcf_route_ppt_2|busstop|fit": {
+  "med": 3.008,
+  "n": 336,
+  "wrong": 0.693
+ },
+ "r30/fslcf_route_ppt_2|lane|filter": {
+  "med": 0.426,
+  "n": 1294,
+  "wrong": 0.186
+ },
+ "r30/fslcf_route_ppt_2|lane|fit": {
+  "med": 0.52,
+  "n": 1294,
+  "wrong": 0.328
+ },
+ "r30/fslcf_route_ppt_3|busstop|filter": {
+  "med": 0.396,
+  "n": 256,
+  "wrong": 0.223
+ },
+ "r30/fslcf_route_ppt_3|busstop|fit": {
+  "med": 0.023,
+  "n": 256,
+  "wrong": 0.168
+ },
+ "r30/fslcf_route_ppt_3|lane|filter": {
+  "med": 0.578,
+  "n": 2239,
+  "wrong": 0.21
+ },
+ "r30/fslcf_route_ppt_3|lane|fit": {
+  "med": 0.719,
+  "n": 2239,
+  "wrong": 0.369
+ },
+ "r31/fslcf31_route_ppt_1|busstop|filter": {
+  "med": 1.689,
+  "n": 292,
+  "wrong": 0.548
+ },
+ "r31/fslcf31_route_ppt_1|busstop|fit": {
+  "med": 3.088,
+  "n": 292,
+  "wrong": 0.99
+ },
+ "r31/fslcf31_route_ppt_1|lane|filter": {
+  "med": 0.576,
+  "n": 1272,
+  "wrong": 0.281
+ },
+ "r31/fslcf31_route_ppt_1|lane|fit": {
+  "med": 0.382,
+  "n": 1272,
+  "wrong": 0.361
+ }
+}

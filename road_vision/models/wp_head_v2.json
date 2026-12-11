@@ -1,0 +1,50 @@
+{
+ "onnx": "/home/ether/rv35/road_vision/runs/m2_waypoint_v2/E_v2/wp_head_v2.onnx",
+ "sha256": "9e05e796e8f10a449bd6c8879e17d1ffba730511a40620e3c0a260edd54b4479",
+ "bytes": 46447053,
+ "max_abs_diff_vs_torch": 1.1920928955078125e-06,
+ "epoch": 15,
+ "stop_input": true,
+ "cv_residual": false,
+ "speed_head": true,
+ "seed": 2,
+ "inputs": [
+  "cmd",
+  "img",
+  "t_stop",
+  "v"
+ ],
+ "spec": {
+  "input_hw": [
+   72,
+   224
+  ],
+  "crop_top": 0.45,
+  "mean": [
+   0.45,
+   0.45,
+   0.45
+  ],
+  "std": [
+   0.25,
+   0.25,
+   0.25
+  ]
+ },
+ "cpu": "aarch64",
+ "cpu_count": 20,
+ "latency": [
+  {
+   "threads": 1,
+   "n": 200,
+   "median_ms": 12.23,
+   "p90_ms": 12.3
+  },
+  {
+   "threads": 4,
+   "n": 200,
+   "median_ms": 3.52,
+   "p90_ms": 3.53
+  }
+ ]
+}

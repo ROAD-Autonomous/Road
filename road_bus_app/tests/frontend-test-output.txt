@@ -1,0 +1,13 @@
+ok offline default has no bus or ETA
+ok four stops and explicit temporary names
+ok offline no invented road or route geometry
+ok manual demo click explicitly shows sample
+ok route checkbox hides path
+ok stop selection updates detail
+ok stop display names are text, not markup
+ok return to live clears sample immediately
+ok client watchdog hides bus and ETA on stale transport
+ok ETA format avoids second precision
+ok one in-flight poll; watchdog never starts duplicate fetch
+ok mode switch aborts previous fetch and isolates demo
+Passed 12 frontend contract tests (not a visual browser test).
