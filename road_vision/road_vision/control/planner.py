@@ -1047,6 +1047,72 @@ class Controller:
         c[2] = -ref
         return c
 
+    def _traffic_acc(self, front, side, v, dt, o):
+        """Use independent camera tracks. Never discard a braking lead for a faster merging car."""
+        enabled = o.get("traffic_preview", False)
+        if not enabled and side is not None and (front is None or side.Z < front.Z):
+            front = None
+        elif not enabled:
+            side = None
+        history = getattr(self, "_lead_speed_window", None)
+        if history is None:
+            history = self._lead_speed_window = deque(maxlen=32)
+        hard = False
+        # Ego speed + signed range rate approximates the lead's absolute speed.
+        # A change of identity, occlusion or long frame gap invalidates the slope.
+        if not enabled or front is None or front.misses or not 0 < dt <= .15:
+            history.clear()
+        else:
+            if history and history[-1][0] != front.id:
+                history.clear()
+            t = history[-1][1] + dt if history else 0.
+            history.append((front.id, t, max(0., v + front.dZ)))
+            while t - history[0][1] > .40:
+                history.popleft()
+            if len(history) >= 4 and t - history[0][1] >= .24:
+                change = (history[-1][2] + history[-2][2] - history[0][2] - history[1][2]) / 2
+                span = (t + history[-2][1] - history[0][1] - history[1][1]) / 2
+                hard = change <= -3.5 * span and history[-2][2] < history[1][2]
+        best = (None, None, None, False)
+        for lead, merging in ((front, False), (side, True)):
+            if lead is None:
+                continue
+            if self.alt and self.state != "CRUISE" and self.stop_d is not None:
+                if abs(lead.Z - (self.stop_d + D0)) < 2.5 and lead.Z > D0 - 0.5:
+                    continue
+                if o["alt_clip_lead"] and self.stop_d < ALT_CLIP_D and lead.box[1]+lead.box[3] >= C.IMG_H-2:
+                    continue
+            gap, v_rel = lead.Z, lead.dZ
+            d0_acc = float(o["acc_d0"]) if o.get("acc_d0") is not None else (4.0 if o["d0_legacy"] else D0)
+            d_des = d0_acc + T_GAP * v
+            a_acc = K_GAP * (gap - d_des) + K_V * v_rel
+            if v_rel < 0:
+                a_req = v_rel * v_rel / (2 * max(gap - 2.0, 0.1))
+                if a_req > 1.5:
+                    a_acc = min(a_acc, -1.2 * a_req)
+            if gap < d0_acc and v < 1.2:
+                a_acc = min(a_acc, -1.5)
+            if v < 0.3 and gap < d_des + 1.0 and a_acc < 0.3:
+                a_acc = min(a_acc, -1.0)
+            event, urgent = "follow", False
+            if enabled and not lead.misses and v >= 2.0:
+                closing = max(0., -v_rel)
+                if merging and closing > .3 and gap < d_des + closing * 1.5:
+                    # Allow for the closing distance during lane entry.
+                    a_acc -= min(1., K_GAP * closing * 1.5)
+                    event = "cut_in"
+                elif not merging and hard and closing > .5 and gap < d_des + v:
+                    a_acc = min(a_acc, -min(A_MAX, 2.0 + .6 * closing))
+                    event = "lead_brake"
+                # Bypass smoothing only with both short TTC and high required deceleration.
+                if closing > 1. and gap < 1.8 * closing and closing**2 >= 6. * max(.1, gap-3.):
+                    urgent = True
+                    a_acc = min(a_acc, -A_MAX)
+                    event = "cut_in" if merging else "lead_brake"
+            if best[0] is None or (a_acc, not urgent, gap) < (best[0], not best[3], best[1].Z):
+                best = a_acc, lead, event, urgent
+        return best
+
     def step(self, img, v, dt=C.DT, side=None):
         tk = [time.perf_counter()]
         nt = getattr(self, "nav_turn", None)                     # R22: asphalt gate only on a plain road, not at junctions
@@ -1716,28 +1782,10 @@ class Controller:
                     a_occ = None if C.OPTS["occ_ff_skip"] else 0.0
                 if a_occ is not None and a_occ < accel:
                     accel, src = a_occ, "occlusion"
-        if o["cutin"] and o["cutin_swap"] and self.cutin is not None and (lead is None or self.cutin.Z < lead.Z):
-            lead = self.cutin            # R7-3 pre-swap: the cutting-in vehicle is the ACC target before it is in the lane
-        a_acc, acc_lead = None, lead
-        if (lead is not None and self.alt and self.state != "CRUISE" and self.stop_d is not None
-                and abs(lead.Z - (self.stop_d + D0)) < 2.5 and lead.Z > D0 - 0.5):
-            acc_lead = None
-        elif (o["alt_clip_lead"] and lead is not None and self.alt and self.state != "CRUISE" and self.stop_d is not None
-              and self.stop_d < ALT_CLIP_D and lead.box[1] + lead.box[3] >= C.IMG_H - 2):
-            acc_lead = None
+        side_target = self.cutin if o["cutin"] and o["cutin_swap"] else None
+        a_acc, acc_lead, hazard, urgent = self._traffic_acc(lead, side_target, v, dt, o)
         if acc_lead is not None:
-            gap, v_rel = lead.Z, lead.dZ
-            d0_acc = float(o["acc_d0"]) if o.get("acc_d0") is not None else (4.0 if o["d0_legacy"] else D0)
-            d_des = d0_acc + T_GAP * v
-            a_acc = K_GAP * (gap - d_des) + K_V * v_rel
-            if v_rel < 0:
-                a_req = v_rel * v_rel / (2 * max(gap - 2.0, 0.1))
-                if a_req > 1.5:
-                    a_acc = min(a_acc, -1.2 * a_req)
-            if gap < d0_acc and v < 1.2:
-                a_acc = min(a_acc, -1.5)
-            if v < 0.3 and gap < d_des + 1.0 and a_acc < 0.3:
-                a_acc = min(a_acc, -1.0)
+            lead = acc_lead
             if a_acc < accel:
                 accel, src = a_acc, "lead"
         if a_ped is not None and a_ped < accel:
@@ -1755,7 +1803,7 @@ class Controller:
             else:
                 # True close-range emergency bypasses jerk limiter; medium-range ACC/ped ramps smoothly
                 min_hit_ped_z = min((p.Z for p, h, _, _ in ped_info if h), default=99.0)
-                lead_emerg = (src == "lead" and acc_lead is not None and acc_lead.Z < 6.0 and accel < -3.0)
+                lead_emerg = (src == "lead" and acc_lead is not None and (urgent or acc_lead.Z < 6.0) and accel < -3.0)
                 ped_emerg = (src == "ped" and min_hit_ped_z < 6.5 and accel < -3.0)
                 emerg = lead_emerg or ped_emerg or (v_tgt < 0.05 and v < 0.35)
                 if not emerg:
@@ -1764,6 +1812,8 @@ class Controller:
                     a_prev = getattr(self, "_accel_prev", accel)
                     max_up = 2.6 * dt
                     max_dn = (7.2 if src in ("ped", "lead") else 6.0) * dt
+                    if src == "lead" and hazard == "cut_in" and accel < -1. and o.get("merge_ramp", True):
+                        max_dn = 10.0 * dt  # build brake pressure faster on a confirmed merge
                     accel = float(np.clip(accel, a_prev - max_dn, a_prev + max_up))
                 # Step cleanly across adapter's v<0.05 hold deadzone (-0.08..0.0) so brake=1.0 never flickers on launch!
                 if v < 0.12 and -0.10 < accel <= 0.02:
@@ -1778,7 +1828,7 @@ class Controller:
         yolo_viz = dl_detector.viz_all(img, det_center, y_h) if use_yolo else []
         wp_mu = (getattr(self, "_wp_last", None) or {}).get("mu")
         self.dbg = dict(res=res, center=center, conf=conf, bev=bev, sign=sign, line=line, v_tgt=v_tgt, state=self.state,
-                        stop_d=self.stop_d, steer=steer, y_h=y_h, dets=dets, lead=lead, a_acc=a_acc,
+                        stop_d=self.stop_d, steer=steer, y_h=y_h, dets=dets, lead=lead, a_acc=a_acc, traffic_event=hazard, traffic_urgent=urgent,
                         brake_src=src if accel < -0.5 else None, pdets=pdets, occ=occ, ped_info=ped_info,
                         yolo_viz=yolo_viz, wp_mu=wp_mu,
                         cw_d=self.cw_d, occ_d=self.occ_d, vp_raw=self.lane.vp_raw, pitch_est=self.pitch_est,

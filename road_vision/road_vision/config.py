@@ -183,6 +183,8 @@ OPTS["fsd_smooth"] = False      # FSD-grade jerk limiting, coast deadband, smoot
 OPTS["occ_lat_max"] = 6.0       # Max lateral offset (m) for adjacent occluder classification in dl_detector
 OPTS["occ_z_max"] = 45.0        # Max forward range (m) for adjacent occluder classification in dl_detector
 OPTS["ped_corridor_pad"] = 0.35 # Static corridor lateral padding (m) beyond CORRIDOR_HALF for pedestrian yield
+OPTS["traffic_preview"] = False  # S8/S9 visual braking preview, enabled in hybrid_c_active
+OPTS["merge_ramp"] = True  # False restores the first traffic_preview patch
 OPTS_DEFAULT = dict(OPTS)
 
 # HYBRID2: named --opt bundles (eval/carla_run.py --opt preset=NAME); later explicit --opt pairs override the preset.
@@ -192,7 +194,7 @@ PRESETS = {
     "hybrid_v1": dict(det_backend="yolo11n", det_size="192x320", det_every=2),
     "hybrid_c_shadow": dict(det_backend="yolo11n", det_size="192x320", det_every=2,
                             stopgo=True, stopgo_yolo=True, wp_head="shadow", wp_r4_queue=True),
-    "hybrid_c_active": dict(det_backend="yolo11n", det_size="384x640", det_conf=0.22, det_conf_veh=0.38, det_conf_ped=0.38,
+    "hybrid_c_active": dict(traffic_preview=True, det_backend="yolo11n", det_size="384x640", det_conf=0.22, det_conf_veh=0.38, det_conf_ped=0.38,
                             det_every=2, det_threads=4, yolo_clean=True, lane_fast=False, fsd_smooth=True,
                             mc=False, cutin_img_motion=False, occ_mono=True,
                             occ_lat_max=3.2, occ_z_max=26.0,

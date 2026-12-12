@@ -283,7 +283,7 @@ def parse_opt(s):
 
 
 def run_row(client, world, carla, sc, pitch_osc=False, log=print, dump_n=0, dump_root=None, stop_det=None, opt_overrides=(),
-            seg=None, record=None, expert=None, recovery=None, npc=None, rec_actors=False, real_signals=False, route9_scen9=False, quad_cam=False, strict_gt=False):
+            seg=None, record=None, expert=None, recovery=None, npc=None, rec_actors=False, real_signals=False, route9_scen9=False, quad_cam=False, strict_gt=False, s9_brake=False):
     """seg (R33 segment runner, eval/carla_segment.py): dict(start_s, end_s, jit=(lat m, yaw deg)) in full-lap route s;
     standing start at start_s (jitter applied to the spawn), ends at end_s. record: dict(dir, hz) -> carla_bridge/recorder.py
     (RGB JPEG + semantic ids + GT labels.jsonl, training data only). recovery (R36, needs expert): dict(cfg, seed) ->
@@ -500,7 +500,7 @@ def run_row(client, world, carla, sc, pitch_osc=False, log=print, dump_n=0, dump
             stop_map_scen = {k_: v_ + s_off_scen for k_, v_ in (ppt.get("stop_s") or {}).items()} or None
             s_pt0_scen = float(route.s[ppt["n_lead"]]) if rseg is None else (rseg["s_pt0_full"] - rseg["s0"])
             r9_scen = Route9ScenarioManager(world, carla, route, s_pt0=s_pt0_scen,
-                                            stop_s_map=stop_map_scen, s_offset=s_off_scen)
+                                            stop_s_map=stop_map_scen, s_offset=s_off_scen, s9_brake=s9_brake)
             log(f"  route9_scen9=True: 9 PPT scenarios + 9-stop boarding active (s_offset={s_off_scen:.1f})")
         qcam = None
         if quad_cam:
@@ -787,6 +787,7 @@ def run_row(client, world, carla, sc, pitch_osc=False, log=print, dump_n=0, dump
                     wp_r4_q.anchor_leg(wp_r4_q.leg0 + sm.k, odo=ctl.odo)
                 if sm.done and rseg is None:
                     reached_end = True
+            ctl.dbg["brake_command"] = float(br)
             ctl.dbg["brake_reason"] = A.brake_reason(ctl.dbg.get("brake_src"), ctl.dbg.get("accel_src"), br, accel)
             assert br <= 0.0 or ctl.dbg["brake_reason"], "R15: brake without a reason"   # (scoring keeps brake_src)
             if xp is not None:                                   # R34: noise on the EXECUTED steer only (label = clean)
@@ -1119,7 +1120,7 @@ def run_segments(client, world, carla, a, want):
                         stop_det=None if a.stop_det == "none" else a.stop_det, opt_overrides=a.opt, seg=seg,
                         record=None if not a.record else dict(dir=a.record, hz=a.rec_hz),
                         expert=expert_cfg(a, rep=k), recovery=recovery_cfg(a, rep=k),
-                        route9_scen9=bool(getattr(a, "route9_scen9", False)),
+                        route9_scen9=bool(getattr(a, "route9_scen9", False)), s9_brake=getattr(a, "s9_brake", False),
                         strict_gt=bool(getattr(a, "strict_gt", False)), **hy2_cfg(a, rep=k))
             sg = r.get("segment", {})
             row = CS.rep_row(k, a.start_s, a.end_s, jit, r, sg.get("max_abs_gt_lat_m") or 0.0, sg.get("reached_end", False),
@@ -1188,7 +1189,10 @@ def main():
     ap.add_argument("--route9_scen9", action="store_true", help="Integrated 9 PPT scenarios across route9 9 bus stops")
     ap.add_argument("--quad_cam", action="store_true", help="Show 3-way/4-way camera viewer stream during CARLA run")
     ap.add_argument("--strict_gt", action="store_true", help="Strict GT benchmark mode: abort on >4.5m off-route for 2s and log wrong-way time")
+    ap.add_argument("--s9_brake", action="store_true", help="Replace S9 with cut-in then brake (separate test)")
     a = ap.parse_args()
+    if a.s9_brake and (not a.route9_scen9 or a.rows != "route9"):
+        ap.error("--s9_brake requires --rows route9 --route9_scen9")
     recovery_cfg(a); hy2_cfg(a)
     if a.route_json:                                             # R34: generated loop -> row route_gen
         global ROUTE_JSON
@@ -1229,7 +1233,7 @@ def main():
                             stop_det=None if a.stop_det == "none" else a.stop_det, opt_overrides=a.opt,
                             record=None if not a.record else dict(dir=a.record, hz=a.rec_hz),
                             expert=expert_cfg(a), recovery=recovery_cfg(a),
-                            route9_scen9=bool(getattr(a, "route9_scen9", False)),
+                            route9_scen9=bool(getattr(a, "route9_scen9", False)), s9_brake=getattr(a, "s9_brake", False),
                             quad_cam=bool(getattr(a, "quad_cam", False)),
                             strict_gt=bool(getattr(a, "strict_gt", False)), **hy2_cfg(a))
             except Exception as e:                               # one broken row must not lose the others

@@ -226,6 +226,37 @@ def _draw_fsd_path(img, steer_rad=0.0, wp_mu=None, bsrc=None, stop_state="DRIVE"
         cv2.polylines(img, [tri], False, chev_col, 2, cv2.LINE_AA)
 
 
+def traffic_strip(dbg, width=960):
+    """Visual estimates only. Brake is the final command, including non-vehicle stops."""
+    track = dbg.get("lead")
+    fresh = track is not None and not getattr(track, "misses", 0)
+    z = float(track.Z) if fresh else math.nan
+    closing = -float(track.dZ) if fresh else 0.
+    ttc = z / closing if closing > .3 and z > 0 else math.inf
+    event = dbg.get("traffic_event") or ""
+    level, color = "MONITOR", (208, 184, 104)
+    if fresh and (dbg.get("traffic_urgent") or ttc < 1.8):
+        level, color = "DANGER", (89, 85, 255)
+    elif fresh and (event in ("lead_brake", "cut_in") or ttc < 3.5):
+        level, color = "CAUTION", (49, 185, 255)
+    elif not fresh:
+        level, color = "NO DATA", (169, 152, 138)
+    label = {"cut_in":"CUT-IN", "lead_brake":"BRAKE RISK", "follow":"FOLLOW"}.get(event, "--")
+    brake = dbg.get("brake_command")
+    fields = (("RISK", level), ("TARGET", label if fresh else "--"),
+              ("RANGE EST.", f"{z:.1f} m" if z > 0 else "--"),
+              ("TTC EST.", f"{ttc:.1f} s" if math.isfinite(ttc) else "--"),
+              ("BRAKE CMD", f"{brake:.0%}" if brake is not None else "--"),
+              ("SOURCE", str(dbg.get("brake_src") or "--").upper()))
+    strip = np.full((62, width, 3), (29, 22, 16), np.uint8)
+    strip[:, :5] = color
+    for i, (key, val) in enumerate(fields):
+        x = i*width//6 + 16
+        cv2.putText(strip, key, (x,19), 0,.38,(184,165,143),1,cv2.LINE_AA)
+        cv2.putText(strip, val, (x,47), 0,.57,color if i < 2 else (251,246,235),1,cv2.LINE_AA)
+    return strip
+
+
 def draw_front_overlay(front_bgr, dbg=None, dbg_r25=None, v=0.0, steer_rad=0.0, wp_cmd="S", stop_state="DRIVE"):
     """Draw FSD-grade vision overlay: curved path ribbon, crisp long-range labeled YOLO boxes, TL state, bus stop."""
     img = front_bgr.copy() if front_bgr is not None else np.zeros((360, 640, 3), dtype=np.uint8)
@@ -446,6 +477,7 @@ class QuadCamViewer:
         grid = np.vstack([
             np.hstack([t_front, t_rcurb]),
             np.hstack([t_left, t_rdoor]),
+            traffic_strip(dbg or {}, self.W * 2),
         ])
         if self._srv is not None:
             ok, buf = cv2.imencode(".jpg", grid, [cv2.IMWRITE_JPEG_QUALITY, 82])

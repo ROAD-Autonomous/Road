@@ -43,7 +43,8 @@ BUS_DOOR_BACK_M = 1.90  # Fuso Rosa right boarding door is ~1.9 m behind front b
 class Route9ScenarioManager:
     """On-demand CARLA actor spawner, post-stop boarding simulator, and strict GT scorer for route9."""
 
-    def __init__(self, world, carla, route, s_pt0=0.0, stop_s_map=None, s_offset=0.0):
+    def __init__(self, world, carla, route, s_pt0=0.0, stop_s_map=None, s_offset=0.0, s9_brake=False):
+        self.s9_brake = s9_brake
         self.world = world
         self.carla = carla
         self.route = route
@@ -587,23 +588,38 @@ class Route9ScenarioManager:
                 st["veh_d"] = 3.4 * 0.5 * (1.0 + math.cos(math.pi * frac))
                 yaw_off = 11.0 * math.sin(math.pi * frac)  # positive yaw turns right in CARLA left-handed frame
                 if frac >= 1.0:
-                    st["phase"] = "CLEAR"
+                    st["phase"] = "BRAKE" if self.s9_brake else "CLEAR"
+                    st["hold"] = 0.
+            elif st["phase"] == "BRAKE":
+                st["v_veh"] = max(0., st["v_veh"] - 5.5*dt)
+                if st["v_veh"] <= .01:
+                    st["hold"] += dt
+                    if st["hold"] >= 1.8:
+                        st["phase"] = "CLEAR"
+                if (dbg or {}).get("brake_src") == "lead" and (dbg or {}).get("brake_command", 0.) > 0:
+                    st["lead_response"] = True
             else:
                 st["v_veh"] = min(10.5, st["v_veh"] + 2.8 * dt)
             st["veh_s"] += st["v_veh"] * dt
             self._move_actor(st["actors"][0] if st["actors"] else None, st["veh_s"], st["veh_d"], yaw_deg=yaw_off)
             st["min_gap"] = min(st["min_gap"], gap)
             st["max_lat"] = max(st["max_lat"], abs(d_c))
-            if st["phase"] in ("CUTIN", "CLEAR"):
+            if st["phase"] in ("CUTIN", "BRAKE", "CLEAR"):
                 self._check_brake_reaction(st, v, dbg)
-            if ego_collision and 1660.0 <= s_c <= 1735.0:
+            if ego_collision and (self.s9_brake or 1660.0 <= s_c <= 1735.0):
                 st["hit"] = True
             if (st["phase"] == "CLEAR" and gap > 25.0) or st["veh_s"] > 1742.0 or s_c > 1726.0 or (t - st["t0"] > 18.0):
                 ok = (not st["hit"]) and st["min_gap"] >= 3.0 and st["reacted"] and st["max_lat"] <= 2.2
+                if self.s9_brake:
+                    ok = (ok and bool(st["actors"]) and st["phase"] == "CLEAR"
+                          and st.get("lead_response", False) and gap > 3.)
                 self._done["S9"] = dict(
                     status="PASS" if ok else "FAIL", min_gap_m=round(st["min_gap"], 2),
                     brake_reacted=st["reacted"], max_lat_m=round(st["max_lat"], 2),
                 )
+                if self.s9_brake:
+                    self._done["S9"].update(lead_response=st.get("lead_response", False),
+                                           resumed=st["phase"] == "CLEAR")
                 self._destroy_key("S9")
 
     def summary(self):
@@ -613,6 +629,8 @@ class Route9ScenarioManager:
             res = self._done.get(code, dict(status="NOT_REACHED"))
             if res.get("status") == "PASS":
                 passed += 1
+            if code == "S9" and self.s9_brake:
+                title = "Cut-in then hard brake (experimental)"
             out[code] = dict(title=title, loc=loc, **res)
         bstats = self.boarding_stats()
         b_spawned = sum(v["spawned"] for v in bstats.values())
