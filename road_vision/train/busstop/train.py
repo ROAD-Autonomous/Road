@@ -51,11 +51,11 @@ class BusStopDataset(Dataset):
             raise FileNotFoundError(img_p)
         dx = int(self.rng.integers(-12, 13)) if self.train else 0
         dy = int(self.rng.integers(-8, 9)) if self.train else 0
-        crop = crop_preprocess(im, dx=dx, dy=dy).astype(np.float32)
-        if self.train and self.rng.random() < 0.7:
-            alpha = float(self.rng.uniform(0.75, 1.25))
-            beta = float(self.rng.uniform(-20.0, 20.0))
-            crop = np.clip(crop * alpha + beta, 0.0, 255.0)
+        crop_u8 = crop_preprocess(im, dx=dx, dy=dy)
+        if self.train:
+            from train.weather_aug import augment_allweather_bgr, infer_is_adverse
+            crop_u8 = augment_allweather_bgr(crop_u8, self.rng, is_already_adverse=infer_is_adverse(img_p))
+        crop = crop_u8.astype(np.float32)
         x = (crop[..., ::-1].copy().transpose(2, 0, 1)) / 255.0
         return torch.from_numpy(x), torch.tensor(y_vis, dtype=torch.float32), torch.tensor(y_dist, dtype=torch.float32)
 

@@ -1,8 +1,19 @@
 {
   "arch": "FastBusStopNet_DSCNN",
+  "variant": "v17_prec_r2",
   "params": 179522,
   "camera": "right",
-  "native_town10_only": true,
+  "all_weather": true,
+  "mount": {
+    "x": 1.45,
+    "y": 2.422,
+    "z": 2.3,
+    "yaw": 62.0,
+    "pitch": -15.0,
+    "fov": 118,
+    "w": 480,
+    "h": 270
+  },
   "crop": [
     20,
     260,
@@ -15,19 +26,127 @@
   ],
   "min_dist_m": -4.0,
   "max_dist_m": 28.0,
-  "n_train": 1750,
-  "n_val": 875,
+  "n_train": 7168,
+  "n_val": 1768,
+  "best_epoch": 12,
+  "epochs": 48,
+  "max_abs_diff_vs_torch": 6.616115570068359e-06,
+  "sha256": "4ad159fbda4262aeccb88ad0e67237a55be06d6978f656b775ba2b9035132e3c",
   "val_metrics": {
-    "tp": 512,
-    "fp": 3,
-    "fn": 18,
-    "tn": 342,
-    "prec75": 0.9942,
-    "rec75": 0.966,
-    "f1_75": 0.9799,
-    "mae_m": 0.7,
-    "close_mae_m": 0.711
+    "tp": 1052,
+    "fp": 11,
+    "fn": 4,
+    "tn": 701,
+    "prec75": 0.9897,
+    "rec75": 0.9962,
+    "f1_75": 0.9929,
+    "mae_m": 0.249,
+    "close_mae_m": 0.205
   },
-  "epochs": 18,
-  "time": "2026-12-05 01:15:46"
+  "val_metrics_detailed": {
+    "tp": 1052,
+    "fp": 11,
+    "fn": 4,
+    "tn": 701,
+    "prec75": 0.9897,
+    "rec75": 0.9962,
+    "f1_75": 0.9929,
+    "mae_m": 0.249,
+    "close_mae_m": 0.205,
+    "close_p95_m": 0.534,
+    "d04_mae_m": 0.148,
+    "d04_bias_m": -0.028,
+    "d08_mae_m": 0.163
+  },
+  "val_by_weather": {
+    "clearnight": {
+      "tp": 131,
+      "fp": 2,
+      "fn": 1,
+      "tn": 87,
+      "prec75": 0.985,
+      "rec75": 0.9924,
+      "f1_75": 0.9887,
+      "mae_m": 0.259,
+      "close_mae_m": 0.209
+    },
+    "clearnoon": {
+      "tp": 132,
+      "fp": 1,
+      "fn": 0,
+      "tn": 88,
+      "prec75": 0.9925,
+      "rec75": 1.0,
+      "f1_75": 0.9962,
+      "mae_m": 0.221,
+      "close_mae_m": 0.182
+    },
+    "clearsunset": {
+      "tp": 132,
+      "fp": 2,
+      "fn": 0,
+      "tn": 87,
+      "prec75": 0.9851,
+      "rec75": 1.0,
+      "f1_75": 0.9925,
+      "mae_m": 0.212,
+      "close_mae_m": 0.186
+    },
+    "cloudynoon": {
+      "tp": 131,
+      "fp": 1,
+      "fn": 1,
+      "tn": 88,
+      "prec75": 0.9924,
+      "rec75": 0.9924,
+      "f1_75": 0.9924,
+      "mae_m": 0.203,
+      "close_mae_m": 0.196
+    },
+    "hardrainnight": {
+      "tp": 132,
+      "fp": 2,
+      "fn": 0,
+      "tn": 87,
+      "prec75": 0.9851,
+      "rec75": 1.0,
+      "f1_75": 0.9925,
+      "mae_m": 0.309,
+      "close_mae_m": 0.246
+    },
+    "hardrainnoon": {
+      "tp": 132,
+      "fp": 2,
+      "fn": 0,
+      "tn": 87,
+      "prec75": 0.9851,
+      "rec75": 1.0,
+      "f1_75": 0.9925,
+      "mae_m": 0.286,
+      "close_mae_m": 0.203
+    },
+    "midrainynight": {
+      "tp": 131,
+      "fp": 0,
+      "fn": 1,
+      "tn": 89,
+      "prec75": 1.0,
+      "rec75": 0.9924,
+      "f1_75": 0.9962,
+      "mae_m": 0.306,
+      "close_mae_m": 0.247
+    },
+    "wetnoon": {
+      "tp": 131,
+      "fp": 1,
+      "fn": 1,
+      "tn": 88,
+      "prec75": 0.9924,
+      "rec75": 0.9924,
+      "f1_75": 0.9924,
+      "mae_m": 0.193,
+      "close_mae_m": 0.167
+    }
+  },
+  "time": "2026-12-14 08:34:46"
 }

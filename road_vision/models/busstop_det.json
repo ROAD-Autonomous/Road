@@ -2,7 +2,7 @@
   "arch": "FastBusStopNet_DSCNN",
   "params": 179522,
   "camera": "front",
-  "native_town10_only": true,
+  "all_weather": true,
   "crop": [
     60,
     340,
@@ -15,19 +15,111 @@
   ],
   "min_dist_m": 0.0,
   "max_dist_m": 60.0,
-  "n_train": 1986,
-  "n_val": 993,
+  "n_train": 10793,
+  "n_val": 2695,
+  "max_abs_diff_vs_torch": 7.212162017822266e-06,
+  "sha256": "68fc698f64095791c6379f3c4c18b5ae62916c49d0479095e9bb57a7bfd0ef50",
   "val_metrics": {
-    "tp": 625,
-    "fp": 30,
-    "fn": 23,
-    "tn": 315,
-    "prec75": 0.9542,
-    "rec75": 0.9645,
-    "f1_75": 0.9593,
-    "mae_m": 1.738,
-    "close_mae_m": 1.274
+    "tp": 1858,
+    "fp": 4,
+    "fn": 5,
+    "tn": 828,
+    "prec75": 0.9979,
+    "rec75": 0.9973,
+    "f1_75": 0.9976,
+    "mae_m": 0.62,
+    "close_mae_m": 0.465
   },
-  "epochs": 18,
-  "time": "2026-12-05 01:11:53"
+  "val_by_weather": {
+    "clearnight": {
+      "tp": 404,
+      "fp": 1,
+      "fn": 1,
+      "tn": 178,
+      "prec75": 0.9975,
+      "rec75": 0.9975,
+      "f1_75": 0.9975,
+      "mae_m": 0.637,
+      "close_mae_m": 0.462
+    },
+    "clearnoon": {
+      "tp": 152,
+      "fp": 1,
+      "fn": 1,
+      "tn": 68,
+      "prec75": 0.9935,
+      "rec75": 0.9935,
+      "f1_75": 0.9935,
+      "mae_m": 0.547,
+      "close_mae_m": 0.395
+    },
+    "clearsunset": {
+      "tp": 153,
+      "fp": 0,
+      "fn": 0,
+      "tn": 69,
+      "prec75": 1.0,
+      "rec75": 1.0,
+      "f1_75": 1.0,
+      "mae_m": 0.561,
+      "close_mae_m": 0.424
+    },
+    "cloudynoon": {
+      "tp": 151,
+      "fp": 0,
+      "fn": 2,
+      "tn": 69,
+      "prec75": 1.0,
+      "rec75": 0.9869,
+      "f1_75": 0.9934,
+      "mae_m": 0.584,
+      "close_mae_m": 0.386
+    },
+    "hardrainnight": {
+      "tp": 405,
+      "fp": 1,
+      "fn": 0,
+      "tn": 178,
+      "prec75": 0.9975,
+      "rec75": 1.0,
+      "f1_75": 0.9988,
+      "mae_m": 0.644,
+      "close_mae_m": 0.538
+    },
+    "hardrainnoon": {
+      "tp": 197,
+      "fp": 0,
+      "fn": 1,
+      "tn": 89,
+      "prec75": 1.0,
+      "rec75": 0.9949,
+      "f1_75": 0.9975,
+      "mae_m": 0.703,
+      "close_mae_m": 0.54
+    },
+    "midrainynight": {
+      "tp": 198,
+      "fp": 1,
+      "fn": 0,
+      "tn": 88,
+      "prec75": 0.995,
+      "rec75": 1.0,
+      "f1_75": 0.9975,
+      "mae_m": 0.59,
+      "close_mae_m": 0.505
+    },
+    "wetnoon": {
+      "tp": 198,
+      "fp": 0,
+      "fn": 0,
+      "tn": 89,
+      "prec75": 1.0,
+      "rec75": 1.0,
+      "f1_75": 1.0,
+      "mae_m": 0.616,
+      "close_mae_m": 0.397
+    }
+  },
+  "epochs": 20,
+  "time": "2026-12-13 15:55:42"
 }
