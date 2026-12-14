@@ -31,7 +31,7 @@ def parse(spec):
         return None
     if spec == "default":
         spec = DEFAULT
-    out = dict(lat=(1.0, 4.0), yaw=10.0, gap=(30.0, 60.0), w=3.0, hold=(0.0, 0.0), win=[], turns=True)
+    out = dict(lat=(1.0, 4.0), yaw=10.0, gap=(30.0, 60.0), w=3.0, hold=(0.0, 0.0), win=[], turns=True, curb=False)
     for part in filter(None, spec.split(",")):
         k, _, v = part.partition("=")
         if k in ("lat", "gap", "win", "hold"):
@@ -44,10 +44,10 @@ def parse(spec):
                 out[k] = (lo, hi)
         elif k in ("yaw", "w"):
             out[k] = float(v)
-        elif k == "turns":
+        elif k in ("turns", "curb"):
             out[k] = v not in ("0", "false", "False")
         else:
-            raise ValueError(f"unknown recovery key {k!r} (lat, yaw, gap, w, hold, win, turns)")
+            raise ValueError(f"unknown recovery key {k!r} (lat, yaw, gap, w, hold, win, turns, curb)")
     if not (0 <= out["hold"][0] and out["hold"][1] <= 30 and 0 <= out["lat"][0] and out["lat"][1] <= 6 and 0 <= out["yaw"] <= 30 and out["gap"][0] > 0 and out["w"] >= 1):
         raise ValueError(f"recovery spec out of range: {out}")
     return out
@@ -104,13 +104,14 @@ class Kicker:
         return d, float(self.rng.uniform(-self.cfg["yaw"], self.cfg["yaw"]))
 
     def fit(self, d, on_road):
-        """Shrink |d| by 1 m steps (not below lat_lo) until on_road(d) -> d or None."""
+        """Shrink |d| by step (1.0 m default, 0.25 m when curb=True) down to lat_lo until on_road(d) -> d or None."""
         lo = self.cfg["lat"][0]
+        step = 0.25 if self.cfg.get("curb") else 1.0
         sg, m = (1 if d >= 0 else -1), abs(d)
         while m >= lo - 1e-9:
             if on_road(sg * m):
                 return sg * m
-            m -= 1.0
+            m -= step
         return None
 
     def done(self, s, t, d, yaw):
@@ -130,7 +131,29 @@ def kick(carla, cmap, ego, route, kicker, s_ctr, s_full, t, hint=0):
     d, yl = kicker.draw()
     tf = ego.get_transform(); vel = ego.get_velocity(); v = math.hypot(vel.x, vel.y)
 
+    curb_mode = bool(kicker.cfg.get("curb"))
+
     def on_road(dd):
+        if curb_mode:
+            # Allow right-curb-hugging (-0.45..-1.5m) as long as bus center is on Driving and outer edge stays off sidewalk
+            xc, yc, _ = route.pose(s_ctr, dd)
+            try:
+                wpc = cmap.get_waypoint(carla.Location(x=xc, y=yc, z=tf.location.z), project_to_road=False,
+                                        lane_type=carla.LaneType.Driving)
+            except TypeError:
+                wpc = cmap.get_waypoint(carla.Location(x=xc, y=yc, z=tf.location.z))
+            if wpc is None:
+                return False
+            x, y, _ = route.pose(s_ctr, dd + (0.75 if dd >= 0 else -0.75))
+            lt = carla.LaneType.Driving
+            for extra_lt in ("Parking", "Shoulder"):
+                if hasattr(carla.LaneType, extra_lt):
+                    lt = lt | getattr(carla.LaneType, extra_lt)
+            try:
+                wp = cmap.get_waypoint(carla.Location(x=x, y=y, z=tf.location.z), project_to_road=False, lane_type=lt)
+            except TypeError:
+                wp = cmap.get_waypoint(carla.Location(x=x, y=y, z=tf.location.z))
+            return wp is not None
         x, y, _ = route.pose(s_ctr, dd + (HALF_W if dd >= 0 else -HALF_W))   # outer body edge
         try:
             wp = cmap.get_waypoint(carla.Location(x=x, y=y, z=tf.location.z), project_to_road=False,

@@ -116,7 +116,18 @@ class WPCommandQueue:
     junction detector leaves a junction (on: True -> False); anchor_leg(leg) resynchronises at each bus stop."""
 
     def __init__(self, label, off_hold_s=0.6):
-        self.leg_cmds = [[j["cmd"] for j in g.get("junctions", [])] for g in label.get("legs", [])]
+        # R4-compliant deduplication: consecutive straight-through sub-junctions ('S', 'S') produce a single
+        # continuous camera nh_on pulse with no quiet gap between them (e.g. route9 stop9->stop1 ['S','S','R','S']),
+        # so collapse adjacent duplicate 'S' entries while keeping every L/R turn intact.
+        self.leg_cmds = []
+        for g in label.get("legs", []):
+            dedup = []
+            for j in g.get("junctions", []):
+                c = j["cmd"]
+                if c == "S" and dedup and dedup[-1] == "S":
+                    continue
+                dedup.append(c)
+            self.leg_cmds.append(dedup)
         self.off_hold_s = float(off_hold_s)
         self.leg = 0
         self.j_idx = 0
@@ -127,7 +138,8 @@ class WPCommandQueue:
         self.transitions = 0
 
     def anchor_leg(self, leg, odo=0.0):
-        self.leg = max(0, int(leg))
+        n_legs = len(self.leg_cmds)
+        self.leg = (int(leg) % n_legs) if n_legs > 0 else 0
         self.j_idx = 0
         self._in_jx = False
         self._off_s = 0.0

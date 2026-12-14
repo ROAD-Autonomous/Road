@@ -183,6 +183,25 @@ OPTS["fsd_smooth"] = False      # FSD-grade jerk limiting, coast deadband, smoot
 OPTS["occ_lat_max"] = 6.0       # Max lateral offset (m) for adjacent occluder classification in dl_detector
 OPTS["occ_z_max"] = 45.0        # Max forward range (m) for adjacent occluder classification in dl_detector
 OPTS["ped_corridor_pad"] = 0.35 # Static corridor lateral padding (m) beyond CORRIDOR_HALF for pedestrian yield
+OPTS["tl_fovea"] = "auto"       # 2.0x far-horizon TL zoom: True=on, False=off, 'auto'=skip if 384x640 is CARLA-finetuned
+OPTS["wet_refl_supp"] = True    # Suppress low-confidence duplicate puddle-reflection boxes directly beneath vehicles
+OPTS["adaptive_safety"] = True  # Uncertainty (wp_head b_eff) & visibility-aware adaptive cruise/ACC/ped/jerk scaling in FSD mode
+OPTS["wp_b_lo"] = 0.65          # Laplace uncertainty b_eff ramp start (m; wp_head_aux ClearNoon p95=0.57 -> 0 risk)
+OPTS["wp_b_hi"] = 1.35          # Laplace uncertainty b_eff full-caution bound (m)
+OPTS["aux_seg_drivable_thr"] = 0.50  # Probability threshold for wp_head aux_seg ch 0 (drivable)
+OPTS["aux_seg_yellow_thr"] = 0.45    # Probability threshold for wp_head aux_seg yellow center-line mask
+OPTS["lh_sd_lo"] = 0.075             # Unified lat_head uncertainty sd_e full-trust bound (m)
+OPTS["lh_sd_hi"] = 0.16              # Unified lat_head uncertainty sd_e glare-rejection cutoff (m)
+OPTS["ped_tl"] = True                # Separate YOLO class 10 crosswalk pedestrian signal from class 9 vehicle TL
+OPTS["rtor_kr"] = True               # 2026 Korean Road Traffic Act [Schedule 2] strict full-stop RTOR (cmd=='R')
+OPTS["rtor_ped_red_pause_s"] = 1.55  # Mandatory full-stop pause (s) when VEH_TL==RED & PED_TL==RED (no ped)
+OPTS["rtor_ped_red_cross_check_s"] = 1.00  # Left-cam cross-traffic scan start (s) during PAUSE_PED_RED
+OPTS["rtor_cross_check"] = True      # Left-camera cross-traffic check (HOLD_CROSS_VEH) before RTOR merge
+OPTS["rtor_cross_check_s"] = 2.50    # RTOR pause elapsed time (s) when left-cam cross-traffic scanning begins (PAUSE_3S)
+OPTS["rtor_cross_max_hold_s"] = 8.0  # Anti-deadlock max hold (s) for RTOR HOLD_CROSS_VEH
+OPTS["wp_ld_min_fsd"] = 3.5          # Pure-pursuit lookahead floor (m) in FSD active mode (3.5m preserves straight approach)
+OPTS["stop_dock_tl_prio"] = True     # Prioritize imminent bus-stop docking/boarding before downstream red TL
+OPTS["ped_sign_filter"] = True       # Pure-vision road-sign / signpost false-positive filter for YOLO person class
 OPTS_DEFAULT = dict(OPTS)
 
 # HYBRID2: named --opt bundles (eval/carla_run.py --opt preset=NAME); later explicit --opt pairs override the preset.
@@ -192,19 +211,34 @@ PRESETS = {
     "hybrid_v1": dict(det_backend="yolo11n", det_size="192x320", det_every=2),
     "hybrid_c_shadow": dict(det_backend="yolo11n", det_size="192x320", det_every=2,
                             stopgo=True, stopgo_yolo=True, wp_head="shadow", wp_r4_queue=True),
-    "hybrid_c_active": dict(det_backend="yolo11n", det_size="384x640", det_conf=0.22, det_conf_veh=0.38, det_conf_ped=0.38,
+    "hybrid_c_active": dict(det_backend="yolo11n", det_size="384x640", det_conf=0.20, det_conf_veh=0.38, det_conf_ped=0.38,
                             det_every=2, det_threads=4, yolo_clean=True, lane_fast=False, fsd_smooth=True,
                             mc=False, cutin_img_motion=False, occ_mono=True,
                             occ_lat_max=3.2, occ_z_max=26.0,
                             ped_bearing_y=True, ped_corridor_pad=0.05, ped_far_gate=True, ped_behind_gate=True,
-                            tlight=True, light_cls=True, tl_noev_s=1.2, tl_hold_max_s=22.0,
+                            tlight=True, light_cls=True, tl_fovea="auto", tl_noev_s=2.5, tl_hold_max_s=55.0,
+                            wet_refl_supp=True, adaptive_safety=True,
                             stopgo=True, stopgo_yolo=True, lead_yolo_gate=True, acc_d0=8.5, occ_vcap=True,
-                            wp_head="active", wp_head_model="models/wp_head_v2.onnx",
+                            wp_head="active", wp_head_model="auto",
                             wp_head_every=1, wp_head_threads=4, wp_r4_queue=True,
                             wp_lat_assist=True, wp_yellow_guard=True, wp_preturn_lc=False,
                             lat_head_model="models/lathead_r18_rcv.onnx",
                             lat_head_every=2, lat_head_threads=4,
                             junction=False, lane_change=False, yellow_rule=False, lane_mem=False),
+    "hybrid_c_allweather": dict(det_backend="yolo11n", det_size="384x640", det_conf=0.20, det_conf_veh=0.38, det_conf_ped=0.38,
+                                det_every=2, det_threads=4, yolo_clean=True, lane_fast=False, fsd_smooth=True,
+                                mc=False, cutin_img_motion=False, occ_mono=True,
+                                occ_lat_max=3.2, occ_z_max=26.0,
+                                ped_bearing_y=True, ped_corridor_pad=0.05, ped_far_gate=True, ped_behind_gate=True,
+                                tlight=True, light_cls=True, tl_fovea="auto", tl_noev_s=2.5, tl_hold_max_s=55.0,
+                                wet_refl_supp=True, adaptive_safety=True,
+                                stopgo=True, stopgo_yolo=True, lead_yolo_gate=True, acc_d0=8.5, occ_vcap=True,
+                                wp_head="active", wp_head_model="models/wp_head_aux.onnx",
+                                wp_head_every=1, wp_head_threads=4, wp_r4_queue=True,
+                                wp_lat_assist=True, wp_yellow_guard=True, wp_preturn_lc=False,
+                                lat_head_model="models/lathead_r18_rcv.onnx",
+                                lat_head_every=2, lat_head_threads=4,
+                                junction=False, lane_change=False, yellow_rule=False, lane_mem=False),
 }
 
 

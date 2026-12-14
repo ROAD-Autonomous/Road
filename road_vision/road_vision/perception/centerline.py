@@ -16,8 +16,14 @@ X_MAX, BIN_M, MIN_PX, MIN_ROWS = 20.0, 0.3, 150, 0.35
 SLOPES = np.linspace(-0.35, 0.35, 15)
 
 
-def yellow_line(img):
-    yel = marking_masks(img)[1].astype(np.uint8)
+def yellow_line_from_mask(mask):
+    """Fit the yellow centre line Y = a + b*(X - 8) in IPM from an arbitrary image-space boolean/uint8 mask
+    (either learned aux_seg yellow_center mask or legacy HLS yellow mask). Returns dict(y8, slope, n, rows, total) or None."""
+    if mask is None:
+        return None
+    yel = np.asarray(mask, dtype=np.uint8)
+    if yel.ndim != 2 or yel.size == 0:
+        return None
     b = cv2.warpPerspective(yel, D.M_IPM, (D.BEV_W, D.BEV_H), flags=cv2.INTER_NEAREST)
     r0 = int((D.X_FAR - X_MAX) / D.MPP)
     rows, cols = np.nonzero(b[r0:])
@@ -56,3 +62,9 @@ def yellow_line(img):
     sl = float((dxm * (ym - y_bar)).sum() / denom) if denom > 1e-9 else 0.0
     a = y_bar - sl * x_bar
     return dict(y8=float(a), slope=float(sl), n=cnt, rows=nr, total=total)
+
+
+def yellow_line(img, mask=None):
+    """Find the yellow centre line from an optional precomputed mask, or fallback to HLS marking_masks(img)[1]."""
+    yel = marking_masks(img)[1] if mask is None else mask
+    return yellow_line_from_mask(yel)

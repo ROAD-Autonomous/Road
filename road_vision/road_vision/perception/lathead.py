@@ -27,13 +27,27 @@ def spec_path(model_path):
     return os.path.splitext(model_path)[0] + ".json"
 
 
+_clahe_cache = {}
+
+
 def preprocess(img_bgr, spec=SPEC_DEFAULT):
-    """BGR uint8 HxWx3 (any size) -> float32 3xHxW: drop the top crop_top of the rows (sky / buildings), resize, RGB,
-    normalise."""
+    """BGR uint8 HxWx3 (any size) -> float32 3xHxW: drop the top crop_top of the rows (sky / buildings), resize,
+    optional CLAHE on L channel (only if spec.get('clahe') is True), RGB, normalise."""
     h = img_bgr.shape[0]
     y0 = int(round(h * float(spec["crop_top"])))
     H, W = spec["input_hw"]
     x = cv2.resize(img_bgr[y0:], (int(W), int(H)), interpolation=cv2.INTER_AREA)
+    if spec.get("clahe"):
+        clip = float(spec.get("clahe_clip", 2.0))
+        grid = tuple(int(v) for v in spec.get("clahe_grid", (4, 8)))
+        key = (clip, grid)
+        cl = _clahe_cache.get(key)
+        if cl is None:
+            cl = cv2.createCLAHE(clipLimit=clip, tileGridSize=grid)
+            _clahe_cache[key] = cl
+        lab = cv2.cvtColor(x, cv2.COLOR_BGR2LAB)
+        lab[..., 0] = cl.apply(lab[..., 0])
+        x = cv2.cvtColor(lab, cv2.COLOR_LAB2BGR)
     x = x[:, :, ::-1].astype(np.float32) / 255.0
     x = (x - np.asarray(spec["mean"], np.float32)) / np.asarray(spec["std"], np.float32)
     return np.ascontiguousarray(x.transpose(2, 0, 1))

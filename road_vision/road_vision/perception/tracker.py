@@ -41,6 +41,9 @@ class Track:
         self.W_m = w * Z / C.F
         self.blind, self.clear_n, self.up_n = False, 0, int(bool(det.get("mc_up")))
         self.lat_v = 0.0
+        self.last_seen_v_own = 0.0
+        self.last_seen_Z = float(Z)
+        self.ego_stop_misses = 0
         self.Hs = deque([h * Z / C.F] if det["Z_ground"] is not None else [], maxlen=H_N)
 
     @property
@@ -108,8 +111,30 @@ class Tracker:
                     st[1, 0] -= v_ego * dt; st[4, 0] = -v_ego; st[3, 0] = st[5, 0] = 0.0
                     t.kf.statePost = st; t.kf.statePre = st.copy()
                     continue
+                fsd_yolo = bool(C.OPTS.get("fsd_smooth")) and bool(C.OPTS.get("yolo_clean"))
+                if fsd_yolo and t.confirmed and t.hits >= 3 and t.Z < 11.5:
+                    # Rain/close-bumper dropout persistence for YOLO-confirmed lead vehicles (bounded so never stalls)
+                    if v_ego < 0.25:
+                        t.ego_stop_misses = getattr(t, "ego_stop_misses", 0) + 1
+                    else:
+                        t.ego_stop_misses = 0
+                    v_own = max(0.0, float(getattr(t, "last_seen_v_own", 0.0)))
+                    if v_ego >= 0.25 and (v_own <= 2.2 or float(t.kf.statePost[4, 0]) < -0.5):
+                        v_close = max(float(v_ego) - v_own, 0.0)
+                        st = t.kf.statePost.copy()
+                        st[1, 0] = max(0.5, float(st[1, 0]) - v_close * dt)
+                        st[4, 0] = min(float(st[4, 0]) * 0.90, -v_close)
+                        st[3, 0] *= 0.80
+                        st[5, 0] *= 0.80
+                        t.kf.statePost = st
+                        t.kf.statePre = st.copy()
+                    else:
+                        t.kf.statePost = t.kf.statePre.copy()
+                        t.kf.statePost[3:] *= 0.88
+                    continue
                 t.kf.statePost = t.kf.statePre.copy()
-                t.kf.statePost[3:] *= 0.8                                    # damp velocity while coasting (no phantom closing)
+                damp = 0.90 if (fsd_yolo and t.confirmed and t.Z < 24.0) else 0.8
+                t.kf.statePost[3:] *= damp                                   # damp velocity while coasting (no phantom closing)
                 continue
             used.add(bi)
             d = dets[bi]
@@ -120,7 +145,9 @@ class Tracker:
                 t.W_m = 0.9 * t.W_m + 0.1 * w * Z / C.F
                 t.Hs.append(h * Z / C.F)
             t.box, t.hits, t.misses = d["box"], t.hits + 1, 0
-            t.blind, t.clear_n = False, 0
+            t.blind, t.clear_n, t.ego_stop_misses = False, 0, 0
+            t.last_seen_Z = float(Z)
+            t.last_seen_v_own = max(0.0, float(v_ego) + float(t.kf.statePost[4, 0]))
             t.up_n += int(bool(d.get("mc_up")))
             t.lat_v = abs(float(t.kf.statePost[3, 0])) * max(Z, 0.5) / C.F        # lateral speed m/s at last match
             t.hist.append(1)
@@ -134,8 +161,18 @@ class Tracker:
         # CLEAR_N frames AND a confirmed vehicle is seen again farther ahead (the lead re-acquired as it drove off).
         # Near-road clearance alone is not enough: a car closer than ~2.7 m is entirely below the image bottom row.
         ahead = lambda t: any(o is not t and o.confirmed and not o.blind and o.misses == 0 and o.Z > t.Z for o in self.tracks)
-        self.tracks = [t for t in self.tracks if (not (t.clear_n >= CLEAR_N and ahead(t)) if t.blind
-                                                  else t.misses <= (40 if t.Z < 12 else 10))]
+        fsd_yolo = bool(C.OPTS.get("fsd_smooth")) and bool(C.OPTS.get("yolo_clean"))
+        def _keep_veh(t):
+            if t.blind:
+                return not (t.clear_n >= CLEAR_N and ahead(t))
+            if fsd_yolo:
+                if t.Z < 11.5:
+                    return t.misses <= 30 and getattr(t, "ego_stop_misses", 0) <= 14
+                if t.Z < 24.0:
+                    return t.misses <= 12
+                return t.misses <= 10
+            return t.misses <= (40 if t.Z < 12 else 10)
+        self.tracks = [t for t in self.tracks if _keep_veh(t)]
 
     def lead(self):
         conf = [t for t in self.tracks if t.confirmed and not (C.OPTS["lead_ped_supp"] and getattr(t, "ped_like", False))]
@@ -188,9 +225,12 @@ class PedTrack:
                            else np.diag([1, 0.3, 25, 4])).astype(np.float32)            # R8-1: Z = running mean, dZ ~ 0
         kf.statePost = np.array([[det["Z"]], [det["Y"]], [0], [0]], np.float32)
         self.kf, self.box, self.misses = kf, det["box"], 0
+        self.hits = 1
         self.hist, self.confirmed = deque([1], maxlen=N_OF), False
         self.last_seen_Y = float(det["Y"])
         self.last_seen_Z = float(det["Z"])
+        self.last_seen_dY = 0.0
+        self.released = False
         self.seen_in_corridor = bool(abs(self.last_seen_Y) < C.CORRIDOR_HALF + 0.45 and self.last_seen_Z < 8.5)
 
     Z = property(lambda self: float(self.kf.statePost[0, 0]))
@@ -211,13 +251,16 @@ class PedTracker:
                 t.kf.processNoiseCov = _ped_q(t.Z, dt, v_ego)
             t.kf.predict()
         used = set()
+        fsd = bool(C.OPTS.get("fsd_smooth"))
         for t in self.tracks:
             zp, yp = float(t.kf.statePre[0, 0]), float(t.kf.statePre[1, 0])
+            z_gate = max(2.0, 0.2 * zp) + (0.25 * min(t.misses, 6) if fsd else 0.0)
+            y_gate = 1.0 + (0.15 * min(t.misses, 6) if fsd else 0.0)
             best, bi = None, None
             for i, d in enumerate(dets):
-                if i in used or abs(d["Z"] - zp) > max(2.0, 0.2 * zp) or abs(d["Y"] - yp) > 1.0:
+                if i in used or abs(d["Z"] - zp) > z_gate or abs(d["Y"] - yp) > y_gate:
                     continue
-                c = abs(d["Z"] - zp) / max(2.0, 0.2 * zp) + abs(d["Y"] - yp)
+                c = abs(d["Z"] - zp) / z_gate + abs(d["Y"] - yp)
                 if best is None or c < best:
                     best, bi = c, i
             if bi is None:
@@ -225,7 +268,14 @@ class PedTracker:
                 t.kf.statePost = t.kf.statePre.copy()
                 if C.OPTS["ped_blind_hold"]:
                     t.kf.statePost[2, 0] *= 0.75                 # R5: no evidence of range motion while coasting
-                    t.kf.statePost[3, 0] *= 0.60                 # FSD: damp lateral velocity while coasting so sidewalk misses never fly into lane
+                    exiting = (
+                        fsd and t.confirmed
+                        and abs(getattr(t, "last_seen_Y", 0.0)) >= 0.60
+                        and (getattr(t, "last_seen_Y", 0.0) * getattr(t, "last_seen_dY", 0.0) > 0.0)
+                        and abs(getattr(t, "last_seen_dY", 0.0)) >= 0.55
+                    )
+                    # Let confirmed outward-exiting crossers finish clearing the corridor; damp inward/sidewalk misses sharply
+                    t.kf.statePost[3, 0] *= (0.90 if exiting else 0.60)
                 continue
             used.add(bi)
             d = dets[bi]
@@ -238,25 +288,44 @@ class PedTracker:
             t.kf.measurementNoiseCov = np.diag([max(0.3, zr * d["Z"]) ** 2, (0.02 * d["Z"]) ** 2 + 0.01]).astype(np.float32)
             t.kf.correct(np.array([[d["Z"]], [ym]], np.float32))
             t.box, t.misses = d["box"], 0
+            t.hits = getattr(t, "hits", 0) + 1
+            t.released = False
             t.last_seen_Y = float(ym)
             t.last_seen_Z = float(d["Z"])
+            if t.hits >= 2:
+                t.last_seen_dY = float(t.kf.statePost[3, 0])
             if abs(t.last_seen_Y) < C.CORRIDOR_HALF + 0.45 and t.last_seen_Z < 8.5:
                 t.seen_in_corridor = True
             elif abs(t.last_seen_Y) > C.CORRIDOR_HALF + 0.75:
                 t.seen_in_corridor = False
             t.hist.append(1)
-            need_hits = 2 if (fast_confirm and d["Z"] < 15.0 and abs(ym) < C.CORRIDOR_HALF + 1.2) else (M_OF if C.OPTS["mofn"] else 1)
+            need_hits = 2 if (fast_confirm and d["Z"] < 16.5 and abs(ym) < C.CORRIDOR_HALF + 1.2) else (M_OF if C.OPTS["mofn"] else 1)
             t.confirmed = t.confirmed or sum(t.hist) >= need_hits
         for i, d in enumerate(dets):
             if i not in used:
                 self.tracks.append(PedTrack(d, dt, v_ego))
         # near tracks coast longer ONLY if actually observed inside the corridor near the camera blind zone;
         # outside-corridor / sidewalk detections drop quickly so they never hallucinate crossing into the lane
-        self.tracks = [t for t in self.tracks if t.misses <= (
-            60 if (C.OPTS["ped_blind_hold"] and t.confirmed and getattr(t, "seen_in_corridor", False)
-                   and getattr(t, "last_seen_Z", 99.0) < 7.8 and t.Z < 10 and abs(t.Y) < C.CORRIDOR_HALF + 0.5) else
-            18 if t.confirmed and keep(t) and abs(getattr(t, "last_seen_Y", 9.0)) < 4.5 else
-            12 if t.confirmed and t.Z < 14 and abs(getattr(t, "last_seen_Y", 9.0)) < C.CORRIDOR_HALF + 0.5 else 6)]
+        def _ped_miss_cap(t):
+            if (C.OPTS["ped_blind_hold"] and t.confirmed and getattr(t, "seen_in_corridor", False)
+                    and getattr(t, "last_seen_Z", 99.0) < 7.8 and t.Z < 10 and abs(t.Y) < C.CORRIDOR_HALF + 0.5):
+                if fsd:
+                    ls_y = float(getattr(t, "last_seen_Y", 0.0))
+                    ls_dy = float(getattr(t, "last_seen_dY", 0.0))
+                    if abs(ls_y) >= 0.60 and (ls_y * ls_dy > 0.0) and abs(ls_dy) >= 0.55:
+                        rem_y = max(0.0, C.CORRIDOR_HALF + 0.90 - abs(ls_y))
+                        t_clr = rem_y / max(0.70, min(2.0, abs(ls_dy))) + 0.35
+                        return min(28, max(10, int(round(t_clr / max(dt, 1e-3)))))
+                    if abs(ls_dy) >= 0.75:
+                        return 36
+                    return 50
+                return 60
+            if t.confirmed and keep(t) and abs(getattr(t, "last_seen_Y", 9.0)) < 4.5:
+                return 18
+            if t.confirmed and t.Z < (16.0 if fsd else 14.0) and abs(getattr(t, "last_seen_Y", 9.0)) < C.CORRIDOR_HALF + (0.65 if fsd else 0.5):
+                return 16 if fsd else 12
+            return 6
+        self.tracks = [t for t in self.tracks if t.misses <= _ped_miss_cap(t)]
 
     def confirmed(self):
         return [t for t in self.tracks if t.confirmed]
