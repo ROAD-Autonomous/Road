@@ -283,7 +283,8 @@ def parse_opt(s):
 
 
 def run_row(client, world, carla, sc, pitch_osc=False, log=print, dump_n=0, dump_root=None, stop_det=None, opt_overrides=(),
-            seg=None, record=None, expert=None, recovery=None, npc=None, rec_actors=False, real_signals=False, route9_scen9=False, quad_cam=False, strict_gt=False):
+            seg=None, record=None, expert=None, recovery=None, npc=None, rec_actors=False, real_signals=False, route9_scen9=False,
+            quad_cam=False, strict_gt=False, laps=1, stop_hint_noise=0.0, live_control=False, live_control_port=8767, weather=None, save_inst=True):
     """seg (R33 segment runner, eval/carla_segment.py): dict(start_s, end_s, jit=(lat m, yaw deg)) in full-lap route s;
     standing start at start_s (jitter applied to the spawn), ends at end_s. record: dict(dir, hz) -> carla_bridge/recorder.py
     (RGB JPEG + semantic ids + GT labels.jsonl, training data only). recovery (R36, needs expert): dict(cfg, seed) ->
@@ -317,7 +318,7 @@ def run_row(client, world, carla, sc, pitch_osc=False, log=print, dump_n=0, dump
             pts_xy, stops_cfg, dwell = CR.load_ppt(rfile)
             sgn, yerr = CR.choose_y_sign(cmap, carla, pts_xy)
             actors += busstop_props(world, carla, stops_cfg, sgn)  # R34: generated routes only (stops with 'prop')
-            pts, n_lead = CR.loop_points(pts_xy, sgn, pre_m + ego_tmp_ext)
+            pts, n_lead = CR.loop_points(pts_xy, sgn, pre_m + ego_tmp_ext, laps=laps)
             seg_stops = None
             if rseg is not None:                                  # R33: full-lap stop s, then the segment's own window
                 from eval import carla_segment as CS
@@ -378,6 +379,9 @@ def run_row(client, world, carla, sc, pitch_osc=False, log=print, dump_n=0, dump
                 pass
             npcs = NP.spawn(client, world, carla, int(npc.get("vehicles") or 0), int(npc.get("walkers") or 0),
                             int(npc.get("seed") or 0), (tf.location.x, tf.location.y), keep_clear=keep, tm_port=K.TM_PORT, log=log)
+        night_on = apply_night_lighting(world, carla, actors=[ego] + (list(npcs.vehicles) if npcs is not None else []))
+        if night_on:
+            log("  night_lighting=True: Street lights + ego/NPC LowBeam|Position ON")
         off = s_front0 - ext.x - pre_m                           # sim s of route s = 0 (ego origin at spawn, camera ext.x ahead;
                                                                  # the scored start is pre_m further along the route)
         if tl_actor is not None:                                 # s10: anchor the real stop line exactly at the sim line s
@@ -503,12 +507,30 @@ def run_row(client, world, carla, sc, pitch_osc=False, log=print, dump_n=0, dump
                                             stop_s_map=stop_map_scen, s_offset=s_off_scen)
             log(f"  route9_scen9=True: 9 PPT scenarios + 9-stop boarding active (s_offset={s_off_scen:.1f})")
         qcam = None
+        tri_rec = None
+        live_ctl = None
+        if live_control:
+            from carla_bridge.live_control import LiveControlServer
+            live_ctl = LiveControlServer(port=int(live_control_port), tm_port=K.TM_PORT, initial_weather=weather, log=log)
         if quad_cam:
             from carla_bridge.quad_cam import QuadCamViewer
             snap_path = os.path.join(dump_root or os.path.join(os.path.dirname(os.path.dirname(K.__file__)), "reports", "carla"), "tri_cam_check.jpg")
             door_snap_path = os.path.join(dump_root or os.path.join(os.path.dirname(os.path.dirname(K.__file__)), "reports", "carla"), "tri_cam_door_check.jpg")
             qcam = QuadCamViewer(world, carla, ego, show=True, save_first_path=snap_path, save_door_path=door_snap_path)
             log("  quad_cam=True: 3-way camera viewer active")
+            rec_mp4 = os.environ.get("ROAD_RECORD_MP4")
+            if rec_mp4:
+                from carla_bridge.tri_panel_recorder import TriPanelRecorder
+                tri_rec = TriPanelRecorder(
+                    world, carla, ego, rec_mp4,
+                    dash_jpg_path=os.environ.get("ROAD_DASH_JPG"),
+                    real_signals=real_signals,
+                    fps=int(os.environ.get("ROAD_RECORD_FPS", "10")),
+                    sim_dt=DT,
+                    weather=weather or "ClearNoon",
+                    env_label=os.environ.get("ROAD_RECORD_ENV"),
+                    sync_json_path=os.environ.get("ROAD_VIDEO_SYNC_JSON"),
+                )
         off_route_t = 0.0
         wrong_way_n = 0
         s_max_seen = 0.0
@@ -548,15 +570,15 @@ def run_row(client, world, carla, sc, pitch_osc=False, log=print, dump_n=0, dump
             det = None
             right_det = None
             det_mode = stop_det or sc.get("stop_det")
-            if det_mode == "onnx":
+            if det_mode in ("onnx", "onnx_front"):
                 from road_vision.perception.busstop_det import BusStopONNX, BusStopRightONNX, DEFAULT_RIGHT_MODEL, ROOT as _BS_ROOT
                 det = BusStopONNX()
-                if os.path.isfile(os.path.join(_BS_ROOT, DEFAULT_RIGHT_MODEL)):
+                if det_mode == "onnx" and os.path.isfile(os.path.join(_BS_ROOT, DEFAULT_RIGHT_MODEL)):
                     right_det = BusStopRightONNX()
             elif det_mode == "cv" or nav_q is not None:
                 from road_vision.perception.shelter import CvShelterDetector
                 det = CvShelterDetector.from_file(os.path.join(os.path.dirname(K.__file__), "shelter_params.json"))
-            gt_stops = (CR.stop_route_s(route, ppt["stops_cfg"], ppt["y_sign"], ppt["n_lead"], ppt["order"]) if rseg is None
+            gt_stops = (CR.stop_route_s(route, ppt["stops_cfg"], ppt["y_sign"], ppt["n_lead"], ppt["order"], laps=laps) if rseg is None
                         else (seg_stops or []))
             ppt["stop_s"] = dict(gt_stops)                       # GT stop s: scoring (stop_err_m) and the dump labels only
             run_stops = gt_stops
@@ -566,9 +588,16 @@ def run_row(client, world, carla, sc, pitch_osc=False, log=print, dump_n=0, dump
                     run_stops = [(k_, v_) for k_, v_ in run_stops if s_c + 5.0 < v_ < rseg["end_s"] - rseg["s0"]]
                 ppt["stop_s"] = {k_: v_ for k_, v_ in ppt["stop_s"].items() if k_ in dict(run_stops)}
                 log(f"  label stops (route s): {[(k_, round(v_, 1)) for k_, v_ in run_stops]}")
+            hint_bias_fn = None
+            if float(stop_hint_noise or 0.0) > 0.0:
+                _hn = float(stop_hint_noise)
+                # Deterministic alternating +-noise per stop for reproducible vision-vs-odometry ablation
+                hint_bias_fn = lambda idx, hn=_hn: hn if (idx % 2 == 0) else -hn
+                log(f"  stop_hint_noise=+-{_hn:.1f} m enabled (vision override ablation)")
             if run_stops:
                 dwell_s = 3.0 if C.OPTS.get("stopgo") else ppt["dwell"]
-                sm = CR.StopManager(run_stops, s_c, dwell_s, detector=det, right_detector=right_det)
+                s_est0 = s_c + (hint_bias_fn(0) if hint_bias_fn is not None else 0.0)
+                sm = CR.StopManager(run_stops, s_est0, dwell_s, detector=det, right_detector=right_det, hint_bias_fn=hint_bias_fn)
             ppt["dump_dir"] = os.path.join(dump_root or ".", f"stops_{sc['name']}_{time.strftime('%Y%m%d_%H%M%S')}")
             os.makedirs(ppt["dump_dir"], exist_ok=True)
             ppt["dump_csv"] = open(os.path.join(ppt["dump_dir"], "stops_frames.csv"), "w", encoding="utf-8")
@@ -585,7 +614,7 @@ def run_row(client, world, carla, sc, pitch_osc=False, log=print, dump_n=0, dump
         side_cars = [c for c in cars if not c.parked and c not in movers]
         parked = [c for c in cars if c.parked]; inlane = [c for c in parked if abs(c.d - EGO_D) < 1.0]
         stop_target = (min(c.s for c in inlane) - D0) if (sc.get("alt_expected") and inlane) else sc["stop_s"]
-        t_limit = sc["max_t"] + expected_wait(sc)
+        t_limit = sc["max_t"] * max(1, int(laps)) + expected_wait(sc) + (200.0 * max(1, int(laps)) if real_signals else 0.0)
         if rseg is not None:
             t_limit = min(t_limit, (rseg["end_s"] - rseg["start_s"]) / 1.5 + 30.0 * (1 + len(seg_stops or [])))
         rec = None
@@ -598,13 +627,15 @@ def run_row(client, world, carla, sc, pitch_osc=False, log=print, dump_n=0, dump
             w_ = world.get_weather() if hasattr(world, "get_weather") else None
             rec = RC.Recorder(rdir, record["hz"], dict(
                 map=MAP, row=sc["name"], segment=None if rseg is None else dict(start_s=rseg["start_s"], end_s=rseg["end_s"], jit=rseg["jit"]),
-                weather={k: getattr(w_, k) for k in ("cloudiness", "precipitation", "sun_altitude_angle", "sun_azimuth_angle",
-                                                      "fog_density", "wetness") if w_ is not None and hasattr(w_, k)},
+                weather={k: getattr(w_, k) for k in ("cloudiness", "precipitation", "precipitation_deposits",
+                                                      "sun_altitude_angle", "sun_azimuth_angle", "fog_density", "wetness")
+                         if w_ is not None and hasattr(w_, k)},
+                night_lights=bool(is_night_weather(world)),
                 camera=dict(x=m["x"], z=m["z"], pitch=m["pitch"], jitter=None), commit=RC.git_hash(os.path.dirname(K.__file__)),
                 note="CARLA GT labels, training only; never a runtime input",
                 driver="expert" if expert else "vision", expert_noise=(expert or {}).get("noise"),
                 recovery=None if not recovery else recovery.get("spec"),
-                npc=None if npcs is None else npcs.info, rec_actors=bool(rec_actors), inst=q_inst is not None,
+                npc=None if npcs is None else npcs.info, rec_actors=bool(rec_actors), inst=bool(q_inst is not None and save_inst),
                 real_signals=bool(real_signals)), DT)
             log(f"  record -> {rdir}")
         t, hint, unb, unb_src, prev_unb, prev_hits_n = 0.0, 0, 0, {}, False, 0
@@ -612,6 +643,40 @@ def run_row(client, world, carla, sc, pitch_osc=False, log=print, dump_n=0, dump
         lat_st = {}                                            # R35: junction state -> max |gt_lat|
         still_t, stop_err, s5_still, depart_t, dep_pax, dep_car, mir_n = 0.0, None, 0.0, None, None, None, 0
         tl_red_run, tl_stop_err, tl_prev, reached_end = False, None, None, False
+        # Real CARLA traffic-light compliance tracker (honest scoring for route9 --real_signals, incl. Korean RTOR law)
+        tl_real_runs, tl_real_events = 0, []
+        tl_rtor_events = []
+        tl_rtor_cross_veh_holds, tl_rtor_cross_veh_frames = 0, 0
+        _in_rtor_cross_hold, _last_rtor_cross_t = False, -99.0
+        tl_seen_red, tl_stopped_red = set(), set()
+        tl_track = None   # dict(id, actor, s_enter, entered_red, was_red, min_v_red, is_right_turn, red_pause_s, ped_conflict, ped_tl_red)
+        tl_pre_pause_s = 0.0
+        tl_pre_pause_s_pos = None
+        tl_false_frames, tl_false_events = 0, []
+        tl_haz_last_t = -1e9
+        tl_stop_pts = []
+        gt_right_turns = []
+        if real_signals and ppt is not None:
+            try:
+                from eval import carla_route as _CR_rtor
+                gt_right_turns = [(a_, b_) for a_, b_, k_, _ in _CR_rtor.route_turns(route) if k_ == "right"]
+            except Exception:
+                gt_right_turns = []
+        if real_signals and hasattr(world, "get_actors"):
+            try:
+                for _tl in world.get_actors().filter("traffic.traffic_light"):
+                    for _sw in _tl.get_stop_waypoints():
+                        tl_stop_pts.append((_tl, float(_sw.transform.location.x),
+                                            float(_sw.transform.location.y), float(_sw.transform.rotation.yaw)))
+            except Exception:
+                tl_stop_pts = []
+        try:
+            from road_vision.perception.side_vision import DwellSideMonitor
+            side_mon = DwellSideMonitor(every=4, clear_s=1.25, max_extra_s=2.5, size="192x320")
+        except ImportError:
+            side_mon = None
+        side_vision_stops = dict(door_pax_seen=0, left_veh_seen=0, veto_frames=0)
+        _side_stop_counted = set()
         tl_states = {"green": carla.TrafficLightState.Green, "yellow": carla.TrafficLightState.Yellow, "red": carla.TrafficLightState.Red}
         tl_others = []
         if (sc.get("ppt_seg") or ppt is not None) and not real_signals:   # R13-C / R14-5: real signals must not stop the row
@@ -657,6 +722,11 @@ def run_row(client, world, carla, sc, pitch_osc=False, log=print, dump_n=0, dump
             tf_e = ego.get_transform(); loc = tf_e.location; vel = ego.get_velocity(); v = A.speed(vel.x, vel.y)
             s_c, d_c, hint = gt_lateral(route, loc.x, loc.y, tf_e.rotation.yaw, ext.x, hint)          # camera / front point
             _, d_ax, _ = gt_lateral(route, loc.x, loc.y, tf_e.rotation.yaw, rear_dx, max(0, hint - int(ext.x - rear_dx)))
+            if live_ctl is not None:
+                try:
+                    live_ctl.apply_pending(world, carla, ego, route, s_c, DT, client=client)
+                except Exception as _lce:
+                    log(f"  live_control apply_pending warn: {_lce}")
             s_front = to_sim(s_c); d_rear = d_c + EGO_D
             if s_front > sc["end_s"] or (sm is not None and sm.done and rseg is None) or (
                     rseg is not None and s_c + rseg["s0"] >= rseg["end_s"]):
@@ -669,6 +739,9 @@ def run_row(client, world, carla, sc, pitch_osc=False, log=print, dump_n=0, dump
             if nav_on:
                 ctl.nav_turn = hints.step(v, DT) if hints is not None else None
                 ctl.nav_lc = lc_hints.step(v, DT) if lc_hints is not None else None
+            if qcam is not None and hasattr(ctl, "set_side_frames"):
+                _need_left = (v < 1.5) or (hasattr(ctl, "needs_rtor_left_cam") and ctl.needs_rtor_left_cam())
+                ctl.set_side_frames(left_bgr=(qcam.get_left_side() if _need_left else None))
             th, br, st, steer, accel, cdt = drv.step(img, v, side)
             nz, xlab = 0.0, None
             if xp is not None:                                   # R34: GT expert drives (data collection only); the vision
@@ -720,7 +793,7 @@ def run_row(client, world, carla, sc, pitch_osc=False, log=print, dump_n=0, dump
                 rec.write(img, seg_ids, RC.label(carla, cmap, ego, tf_e, route, s_c, s_full, v, d_c, d_ax, ahead,
                                                  getattr(getattr(ctl, "jn", None), "state", None),
                                                  None if nt_ is None else nt_.get("kind"), t, extra=xlab),
-                          inst_bgra=inst_raw, objs=objs)
+                          inst_bgra=(inst_raw if save_inst else None), objs=objs)
                 if rec_actors and r9_scen is not None:
                     if busstop_fh is None:
                         busstop_fh = open(os.path.join(rec.dir, "busstops.jsonl"), "a", encoding="utf-8")
@@ -762,18 +835,39 @@ def run_row(client, world, carla, sc, pitch_osc=False, log=print, dump_n=0, dump
                         cv2.imwrite(os.path.join(ppt["dump_dir"], fn), img, [int(cv2.IMWRITE_JPEG_QUALITY), 85])
                         ppt["dump_csv"].write(f"{fn},{t:.2f},{sid},{sm.hint():.2f},{gt_d:.2f},{v:.3f},{sm.state}\n")
                     ppt["dump_k"] += 1
-                if sm.state == "DWELL" and r9_scen is not None and r9_scen.pending_boarding(s_c) and sm.t_still >= sm.dwell_s - 0.15:
-                    if sm.t_still < 14.0:
-                        sm.t_still = sm.dwell_s - 0.15
+                depart_veto = False
+                if sm.state == "DWELL" and qcam is not None and side_mon is not None:
+                    # Pure 4-way camera vision boarding & left-lane passing-vehicle departure safety check (zero GT!)
+                    depart_veto, s_info = side_mon.step(qcam.get_right_door(), qcam.get_left_side(), DT, sm.t_still, sm.dwell_s)
+                    ctl.dbg["side_vision"] = s_info
+                    if depart_veto:
+                        side_vision_stops["veto_frames"] += 1
+                    sid_cur = sm.cur["id"] if sm.cur else None
+                    if sid_cur is not None:
+                        if s_info["ever_saw_pax"] and (sid_cur, "pax") not in _side_stop_counted:
+                            _side_stop_counted.add((sid_cur, "pax"))
+                            side_vision_stops["door_pax_seen"] += 1
+                        if s_info["ever_saw_left"] and (sid_cur, "left") not in _side_stop_counted:
+                            _side_stop_counted.add((sid_cur, "left"))
+                            side_vision_stops["left_veh_seen"] += 1
+                else:
+                    if side_mon is not None:
+                        side_mon.reset()
+                    ctl.dbg["side_vision"] = None
                 right_bgr = qcam.get_right_curb() if qcam is not None else None
-                a_cap = sm.step(img, v, DT, t, may_stop=ctl.stop_lane_ok() if hasattr(ctl, "stop_lane_ok") else True, steer=steer, right_bgr=right_bgr)
+                a_cap = sm.step(img, v, DT, t, may_stop=ctl.stop_lane_ok() if hasattr(ctl, "stop_lane_ok") else True,
+                                steer=steer, right_bgr=right_bgr, depart_veto=depart_veto)
                 ctl.dbg["stop_front_det"] = getattr(sm, "last_front_det", None)
                 ctl.dbg["stop_right_det"] = getattr(sm, "last_right_det", None)
                 if a_cap is not None and a_cap < accel:
                     accel = a_cap
+                    if sm.state == "DWELL" and hasattr(ctl, "sync_external_accel"):
+                        ctl.sync_external_accel(accel, held=True)
                     th, br, st = A.control_from_cmd(steer, accel, max_steer, v)
                     ctl.dbg["accel_src"] = "stop_mgr"           # R15: the route stop manager bound the accel
                     ctl.dbg["brake_src"] = "stop_mgr" if accel < -0.5 else None
+                elif sm.state == "DWELL" and hasattr(ctl, "sync_external_accel"):
+                    ctl.sync_external_accel(accel, held=True)
                 if sm.cur is not None and "t_stop" in sm.cur and "stop_err_m" not in sm.cur:
                     sm.cur["stop_err_m"] = round(s_c - ppt["stop_s"][sm.cur["id"]], 2)   # GT, scoring only (+ = past)
                     sm.cur["stop_gt_lat_m"] = round(float(d_ax), 2)
@@ -789,6 +883,16 @@ def run_row(client, world, carla, sc, pitch_osc=False, log=print, dump_n=0, dump
                     reached_end = True
             ctl.dbg["brake_reason"] = A.brake_reason(ctl.dbg.get("brake_src"), ctl.dbg.get("accel_src"), br, accel)
             assert br <= 0.0 or ctl.dbg["brake_reason"], "R15: brake without a reason"   # (scoring keeps brake_src)
+            if live_ctl is not None:
+                try:
+                    live_ctl.update_telemetry_from_run(
+                        t=t, frame=frame, s_c=s_c, d_ax=d_ax, v=v, steer=steer, accel=accel,
+                        th=th, br=br, cdt=cdt, dt=DT,
+                        stop_state=(sm.state if sm is not None else "DRIVE"),
+                        dbg=ctl.dbg, dbg_r25=getattr(ctl, "dbg_r25", None),
+                    )
+                except Exception:
+                    pass
             if xp is not None:                                   # R34: noise on the EXECUTED steer only (label = clean)
                 st = float(np.clip(st + nz, -1.0, 1.0)); xp_exec.append(abs(nz) > 0)
             ego.apply_control(carla.VehicleControl(throttle=th, brake=br, steer=st))
@@ -817,10 +921,57 @@ def run_row(client, world, carla, sc, pitch_osc=False, log=print, dump_n=0, dump
                 lead_haz = lead_haz or rlh
                 ped_haz = ped_haz or rph
                 occ_haz = occ_haz or roh
+            if live_ctl is not None:
+                try:
+                    llh, lph, loh = live_ctl.has_hazard(ego)
+                    lead_haz = lead_haz or llh
+                    ped_haz = ped_haz or lph
+                    occ_haz = occ_haz or loh
+                except Exception:
+                    pass
+            if npcs is not None:
+                try:
+                    _rad_n = math.radians(tf_e.rotation.yaw)
+                    _cn, _sn = math.cos(_rad_n), math.sin(_rad_n)
+                    _ex, _ey = float(loc.x), float(loc.y)
+                    for _a in npcs.walkers:
+                        if not getattr(_a, "is_alive", True):
+                            continue
+                        _al = _a.get_location()
+                        _dx0, _dy0 = float(_al.x) - _ex, float(_al.y) - _ey
+                        _dx = _cn * _dx0 + _sn * _dy0
+                        _dy = -_sn * _dx0 + _cn * _dy0
+                        if -2.0 < _dx < 50.0 and abs(_dy) < 8.5:
+                            ped_haz = True
+                            break
+                    for _a in npcs.vehicles:
+                        if not getattr(_a, "is_alive", True):
+                            continue
+                        _al = _a.get_location()
+                        _dx0, _dy0 = float(_al.x) - _ex, float(_al.y) - _ey
+                        _dx = _cn * _dx0 + _sn * _dy0
+                        _dy = -_sn * _dx0 + _cn * _dy0
+                        if 0.0 < _dx < 60.0 and abs(_dy) < 4.5:
+                            lead_haz = True
+                        _vv = _a.get_velocity() if hasattr(_a, "get_velocity") else None
+                        _sp = math.hypot(_vv.x, _vv.y) if _vv is not None else 0.0
+                        if _sp < 0.5 and -5.0 < _dx < 50.0 and abs(_dy) < 6.0:
+                            occ_haz = True
+                except Exception:
+                    pass
+            _is_cross_hold = ((dbg.get("tl") or {}).get("rtor_state") == "HOLD_CROSS_VEH")
+            if _is_cross_hold:
+                tl_rtor_cross_veh_frames += 1
+                if (not _in_rtor_cross_hold) and (t - _last_rtor_cross_t > 3.0):
+                    tl_rtor_cross_veh_holds += 1
+                    _last_rtor_cross_t = t
+            _in_rtor_cross_hold = _is_cross_hold
             for p_ in peds:
                 dx = max(0.0, p_.s - s_front, (s_front - 12.0) - p_.s); dy = max(0.0, abs(p_.d - d_rear) - 1.25)
                 ped_min = min(ped_min, math.hypot(dx, dy))
             bad = (src == "lead" and not lead_haz) or (src == "ped" and not ped_haz) or (src == "occlusion" and not occ_haz)
+            tl_ego_haz = False
+            gt_tl_now = None
             if tl_actor is not None:
                 col_ = tl_color(t); tls = sc["tlight"]["s"]
                 if tl_prev is not None and tl_prev <= tls < s_front and col_ == "red":
@@ -828,7 +979,161 @@ def run_row(client, world, carla, sc, pitch_osc=False, log=print, dump_n=0, dump
                 tl_prev = s_front
                 if col_ == "red" and v < 0.05 and tl_stop_err is None and s_front < tls + 5:
                     tl_stop_err = s_front - (tls - 1.0)
+                tl_ego_haz = (col_ in ("red", "yellow"))
+                gt_tl_now = [int(tl_actor.id), str(col_).lower()]
                 bad = bad or (src == "tl" and col_ == "green")
+            elif real_signals and hasattr(ego, "is_at_traffic_light"):
+                try:
+                    at_tl_now = bool(ego.is_at_traffic_light())
+                    tl_now = ego.get_traffic_light() if at_tl_now else None
+                    eyaw = float(tf_e.rotation.yaw)
+                    if tl_now is not None:
+                        # Only score signals governing ego's travel direction (ignore 180-deg oncoming trigger volumes)
+                        swps = tl_now.get_stop_waypoints()
+                        if swps:
+                            aligned = any(abs((eyaw - w.transform.rotation.yaw + 180.0) % 360.0 - 180.0) <= 65.0 for w in swps)
+                            if not aligned:
+                                at_tl_now, tl_now = False, None
+                    st_now = tl_now.get_state() if tl_now is not None else None
+                    is_red_now = (st_now == carla.TrafficLightState.Red)
+                    if at_tl_now and tl_now is not None and st_now is not None:
+                        gt_tl_now = [int(tl_now.id), str(st_now).split(".")[-1].lower()]
+                    if at_tl_now and st_now in (carla.TrafficLightState.Red, carla.TrafficLightState.Yellow):
+                        tl_ego_haz = True
+                    else:
+                        # Objective GT oracle: check if ANY ego-aligned RED/YELLOW stop line exists within [-3.5, 42] m ahead
+                        rad_e = math.radians(eyaw)
+                        ce, se = math.cos(rad_e), math.sin(rad_e)
+                        ex, ey = float(loc.x), float(loc.y)
+                        for _tl, _sx, _sy, _syaw in tl_stop_pts:
+                            if abs((eyaw - _syaw + 180.0) % 360.0 - 180.0) > 50.0:
+                                continue
+                            dx, dy = _sx - ex, _sy - ey
+                            fwd = dx * ce + dy * se
+                            lat_l = -dx * se + dy * ce
+                            if -3.5 <= fwd <= 42.0 and abs(lat_l) <= 4.5:
+                                _tl_st = _tl.get_state()
+                                if gt_tl_now is None:
+                                    gt_tl_now = [int(_tl.id), str(_tl_st).split(".")[-1].lower()]
+                                if _tl_st in (carla.TrafficLightState.Red, carla.TrafficLightState.Yellow):
+                                    tl_ego_haz = True
+                                    gt_tl_now = [int(_tl.id), str(_tl_st).split(".")[-1].lower()]
+                                    break
+                except Exception:
+                    at_tl_now, tl_now, is_red_now = False, None, False
+                if tl_ego_haz:
+                    tl_haz_last_t = t
+                    if v < 0.35:
+                        tl_pre_pause_s += DT
+                        tl_pre_pause_s_pos = float(s_c)
+                    elif tl_track is None and (tl_pre_pause_s_pos is None or (float(s_c) - tl_pre_pause_s_pos) > 22.0):
+                        tl_pre_pause_s = 0.0
+                        tl_pre_pause_s_pos = None
+                else:
+                    if v > 1.0 and tl_track is None:
+                        tl_pre_pause_s = 0.0
+                        tl_pre_pause_s_pos = None
+                tl_act_now = (src == "tl" or (dbg.get("v_src") == "tl" and (br > 0.05 or v < 1.5)))
+                # Allow 0.60 s green-light release reaction debounce after an active ego RED/YELLOW turns GREEN
+                tl_green_grace = (t - tl_haz_last_t) <= 0.60
+                if tl_act_now and not tl_ego_haz and not tl_green_grace:
+                    tl_false_frames += 1
+                    bad = True
+                    if not tl_false_events or (t - tl_false_events[-1]["t"] > 2.5 and abs(float(s_c) - tl_false_events[-1]["s"]) > 8.0):
+                        tl_false_events.append(dict(t=round(t, 2), s=round(float(s_c), 1), v=round(float(v), 2),
+                                                    d=(dbg.get("tl") or {}).get("d")))
+                        log(f"  FALSE TL BRAKE at t={t:.1f}s s={s_c:.1f}m v={v:.2f}m/s (no ego red/yellow ahead)")
+                tl_dbg_now = dbg.get("tl") or {}
+                ped_col_now = tl_dbg_now.get("ped_col")
+                # Check if any walker is physically inside the crosswalk zone ahead of ego (strict RTOR yield check)
+                xwalk_ped_now = False
+                if (at_tl_now or tl_track is not None) and hasattr(world, "get_actors"):
+                    try:
+                        rad_e2 = math.radians(eyaw)
+                        ce2, se2 = math.cos(rad_e2), math.sin(rad_e2)
+                        ex2, ey2 = float(loc.x), float(loc.y)
+                        for _w in world.get_actors().filter("walker.pedestrian.*"):
+                            _wl = _w.get_location()
+                            _dx, _dy = float(_wl.x) - ex2, float(_wl.y) - ey2
+                            _fwd = _dx * ce2 + _dy * se2
+                            _lat_r = -_dx * se2 + _dy * ce2   # +right in CARLA
+                            if 1.5 <= _fwd <= 18.0 and -5.5 <= _lat_r <= 3.6:
+                                xwalk_ped_now = True
+                                break
+                    except Exception:
+                        xwalk_ped_now = False
+                if at_tl_now and tl_now is not None:
+                    if tl_track is None or tl_track["id"] != tl_now.id:
+                        _is_rt = any((a_ - 28.0) <= float(s_c) <= (b_ + 6.0) for a_, b_ in gt_right_turns)
+                        tl_track = dict(
+                            id=tl_now.id, actor=tl_now, s_enter=float(s_c),
+                            entered_red=is_red_now, was_red=is_red_now, min_v_red=v if is_red_now else 99.0,
+                            is_right_turn=_is_rt,
+                            red_pause_s=(tl_pre_pause_s if is_red_now else 0.0),
+                            ped_conflict=False,
+                            ped_tl_red=(ped_col_now == "red"),
+                            ped_col_last=ped_col_now,
+                        )
+                    if is_red_now:
+                        tl_track["was_red"] = True
+                        tl_track["min_v_red"] = min(tl_track["min_v_red"], float(v))
+                        tl_seen_red.add(tl_now.id)
+                        if v < 0.35:
+                            tl_stopped_red.add(tl_now.id)
+                            tl_track["red_pause_s"] += DT
+                        elif v > 0.6 and xwalk_ped_now:
+                            tl_track["ped_conflict"] = True
+                        if ped_col_now == "red":
+                            tl_track["ped_tl_red"] = True
+                        if ped_col_now is not None:
+                            tl_track["ped_col_last"] = ped_col_now
+                elif tl_track is not None:
+                    # Real traffic-law compliance (2026 Korean Road Traffic Act [별표 2]):
+                    #  - Straight / Left: entering on RED and exiting on RED is ALWAYS an illegal violation.
+                    #  - Right Turn (strict 2026 Korean RTOR law): ALWAYS requires a mandatory full stop first
+                    #    (NO no-stop pass even when ped_tl == "red"!): legal ONLY if (1) GT right-turn intersection,
+                    #    (2) zero crosswalk pedestrian conflict, AND (3) either (ped_tl == "red" AND pause >= 1.30s)
+                    #    OR mandatory >=3.0s pause (2.80s tol).
+                    try:
+                        still_red = (tl_track["actor"].get_state() == carla.TrafficLightState.Red)
+                    except Exception:
+                        still_red = False
+                    if still_red and tl_track["entered_red"] and v > 1.0 and (s_c - tl_track["s_enter"]) > 1.5:
+                        rtor_legal = (
+                            tl_track["is_right_turn"]
+                            and (not tl_track["ped_conflict"])
+                            and (not xwalk_ped_now)
+                            and (
+                                (tl_track["ped_tl_red"] and tl_track["red_pause_s"] >= 1.30)
+                                or tl_track["red_pause_s"] >= 2.80
+                            )
+                        )
+                        rtor_st_now = (dbg.get("tl") or {}).get("rtor_state")
+                        if rtor_legal:
+                            tl_rtor_events.append(dict(
+                                t=round(t, 2), s=round(float(s_c), 1), tl_id=int(tl_track["id"]),
+                                pause_s=round(float(tl_track["red_pause_s"]), 2),
+                                ped_col=tl_track["ped_col_last"],
+                                ped_tl_red=bool(tl_track["ped_tl_red"]),
+                                rtor_state=rtor_st_now,
+                                strict_2026=True,
+                            ))
+                            log(f"  LEGAL RTOR (2026 strict) at t={t:.1f}s s={s_c:.1f}m tl_id={tl_track['id']} pause={tl_track['red_pause_s']:.2f}s ped_col={tl_track['ped_col_last']} state={rtor_st_now}")
+                        else:
+                            tl_real_runs += 1
+                            tl_red_run = True
+                            tl_real_events.append(dict(
+                                t=round(t, 2), s=round(float(s_c), 1), tl_id=int(tl_track["id"]), v=round(float(v), 2),
+                                is_right_turn=bool(tl_track["is_right_turn"]),
+                                pause_s=round(float(tl_track["red_pause_s"]), 2),
+                                ped_conflict=bool(tl_track["ped_conflict"] or xwalk_ped_now),
+                                ped_tl_red=bool(tl_track["ped_tl_red"]),
+                                rtor_state=rtor_st_now,
+                            ))
+                            log(f"  RED LIGHT VIOLATION at t={t:.1f}s s={s_c:.1f}m tl_id={tl_track['id']} v={v:.2f}m/s (rt={tl_track['is_right_turn']} pause={tl_track['red_pause_s']:.2f}s ped_red={tl_track['ped_tl_red']} ped={tl_track['ped_conflict']})")
+                    tl_track = None
+                    tl_pre_pause_s = 0.0
+                    tl_pre_pause_s_pos = None
             if bad and not prev_unb:
                 unb_src[src] = unb_src.get(src, 0) + 1
             unb += int(bad and not prev_unb); prev_unb = bad
@@ -848,9 +1153,31 @@ def run_row(client, world, carla, sc, pitch_osc=False, log=print, dump_n=0, dump
                              ego_yaw=tf_e.rotation.yaw, ego_ext=(ext.x, ext.y),
                              stop_state=(sm.state if sm is not None else "DRIVE"))
             if qcam is not None:
-                qcam.step(img, v, steer, wp_cmd=ctl.dbg_r25.get("wp_cmd", "S"),
-                          stop_state=(sm.state if sm is not None else "DRIVE"),
-                          dbg=ctl.dbg, dbg_r25=ctl.dbg_r25)
+                grid_bgr = qcam.step(img, v, steer, wp_cmd=ctl.dbg_r25.get("wp_cmd", "S"),
+                                     stop_state=(sm.state if sm is not None else "DRIVE"),
+                                     dbg=ctl.dbg, dbg_r25=ctl.dbg_r25)
+                if tri_rec is not None:
+                    wp_last_ = getattr(ctl, "_wp_last", None) or {}
+                    tri_rec.step(
+                        grid_bgr,
+                        t=t,
+                        v=v,
+                        s_m=float(s_c + (rseg["s0"] if rseg is not None else 0.0)),
+                        route_len=float(route.length),
+                        wp_cmd=ctl.dbg_r25.get("wp_cmd", "S"),
+                        stop_state=(sm.state if sm is not None else "DRIVE"),
+                        dbg=ctl.dbg,
+                        stops_done=(len(sm.records) if sm is not None else 0),
+                        stops_total=(len(sm.stops) if sm is not None else 9),
+                        r9_scen=r9_scen,
+                        front_bgr=img,
+                        aux_seg=wp_last_.get("aux_seg"),
+                        aux_crop_top=float(wp_last_.get("crop_top", 0.45)),
+                        steer_rad=steer,
+                        dbg_r25=ctl.dbg_r25,
+                        gt_tl=gt_tl_now,
+                        qcam=qcam,
+                    )
             s_max_seen = max(s_max_seen, float(s_c))
             try:
                 wp_map = cmap.get_waypoint(loc, project_to_road=True, lane_type=carla.LaneType.Driving)
@@ -877,10 +1204,11 @@ def run_row(client, world, carla, sc, pitch_osc=False, log=print, dump_n=0, dump
             # R14 stuck abort: standing still > STUCK_S while the planner is not deliberately stopping (it asks to drive,
             # or its stop reason is an unneeded brake by the GT hazard rules) and no bus-stop dwell is running
             deliberate = (sm is not None and sm.state == "DWELL") or (accel < -0.5 and not bad and not (
-                src == "tl" and tl_actor is None and not real_signals)) or (   # R15: a tl hold with no scenario light is never deliberate unless real_signals
+                src == "tl" and tl_actor is None and not real_signals)) or (   # R15: a tl hold with no ego red light is NEVER deliberate
+                real_signals and tl_ego_haz and (dbg.get("v_src") == "tl" or src == "tl")) or (
                 sc["stop_s"] is not None and stop_err is not None) or (
                 xp is not None and (bool(xinfo.get("xp_red")) or (xinfo.get("xp_gap") is not None and xinfo["xp_gap"] < 14.0))
-            ) or (bool(npcs is not None and src == "lead" and v < STUCK_V))
+            ) or (bool((npcs is not None or (live_ctl is not None and (live_ctl.dynamic_actors() or live_ctl._active_events))) and src in ("lead", "ped", "tl") and v < STUCK_V))
             if scon is not None:
                 scon.step(t, v, br, th, DT, deliberate, accel)
             if getattr(ctl, "fs_stuck", False):                 # R26 fs_recover: a guard stop past fs_stop_cap is stuck,
@@ -930,7 +1258,22 @@ def run_row(client, world, carla, sc, pitch_osc=False, log=print, dump_n=0, dump
                  ped_min_dist_m=round(float(ped_min), 2) if peds else None,
                  min_gap_m=round(float(min(gaps)), 2) if gaps and min(gaps) < 1e6 else None,
                  stop_err_m=None if stop_err is None else round(float(stop_err), 2),
-                 tl_red_run=tl_red_run if tl_actor is not None else None,
+                 tl_red_run=tl_red_run if (tl_actor is not None or real_signals) else None,
+                 tl_red_runs=int(tl_real_runs) if real_signals else (int(bool(tl_red_run)) if tl_actor is not None else None),
+                 tl_red_stops=len(tl_stopped_red) if real_signals else None,
+                 tl_red_seen=len(tl_seen_red) if real_signals else None,
+                 tl_red_events=tl_real_events if real_signals else None,
+                 tl_rtor_ok=len(tl_rtor_events) if real_signals else None,
+                 tl_rtor_events=tl_rtor_events if real_signals else None,
+                 tl_rtor_cross_veh_holds=int(tl_rtor_cross_veh_holds) if real_signals else None,
+                 tl_rtor_cross_veh_frames=int(tl_rtor_cross_veh_frames) if real_signals else None,
+                 tl_false_stops=len(tl_false_events) if real_signals else None,
+                 tl_false_brake_s=round(tl_false_frames * DT, 2) if real_signals else None,
+                 tl_false_events=tl_false_events if real_signals else None,
+                 tl_timeout_holds=int((getattr(ctl, "tl", None) or {}).get("released", 0)) if real_signals else None,
+                 laps=int(laps),
+                 stop_hint_noise=float(stop_hint_noise or 0.0),
+                 side_vision=dict(side_vision_stops, rtor_cross_veh_holds=int(tl_rtor_cross_veh_holds)) if qcam is not None else None,
                  tl_stop_err_m=None if tl_stop_err is None else round(float(tl_stop_err), 2),
                  ctl_fps_mean=round(float(1.0 / ct.mean()), 1) if len(ct) else None, route_len_m=round(route.length, 1),
                  lat_ref="rear_axle", rear_axle_dx_m=round(rear_dx, 3), cam_fwd_m=round(cam_fwd_used, 3), preroll=pre, dump=dumper.dir if dumper else None)
@@ -982,6 +1325,13 @@ def run_row(client, world, carla, sc, pitch_osc=False, log=print, dump_n=0, dump
         r["pass_strict"], r["pass_2m"] = judge(r)
         return r
     finally:
+        if "live_ctl" in locals() and live_ctl is not None:
+            try:
+                live_ctl.cleanup(client=client, world=world, carla=carla)
+            except Exception:
+                pass
+        if "tri_rec" in locals() and tri_rec is not None:
+            tri_rec.close(frames_csv_path=(os.path.join(dumper.dir, "frames.csv") if dumper is not None else None))
         if "qcam" in locals() and qcam is not None:
             qcam.close()
         if "r9_scen" in locals() and r9_scen is not None:
@@ -1088,14 +1438,92 @@ def hy2_cfg(a, rep=0):
                 rec_actors=bool(getattr(a, "rec_actors", False)), real_signals=bool(getattr(a, "real_signals", False)))
 
 
+CUSTOM_WEATHER_PRESETS = {
+    "ClearNoon": dict(cloudiness=10.0, precipitation=0.0, precipitation_deposits=0.0, wind_intensity=5.0,
+                      sun_azimuth_angle=220.0, sun_altitude_angle=75.0, fog_density=2.0, wetness=0.0),
+    "CloudyNoon": dict(cloudiness=80.0, precipitation=0.0, precipitation_deposits=0.0, wind_intensity=10.0,
+                       sun_azimuth_angle=220.0, sun_altitude_angle=75.0, fog_density=5.0, wetness=0.0),
+    "WetNoon": dict(cloudiness=20.0, precipitation=0.0, precipitation_deposits=50.0, wind_intensity=5.0,
+                    sun_azimuth_angle=220.0, sun_altitude_angle=75.0, fog_density=3.0, wetness=60.0),
+    "SoftRainNoon": dict(cloudiness=70.0, precipitation=30.0, precipitation_deposits=40.0, wind_intensity=25.0,
+                         sun_azimuth_angle=220.0, sun_altitude_angle=70.0, fog_density=10.0, wetness=50.0),
+    "MidRainyNoon": dict(cloudiness=85.0, precipitation=60.0, precipitation_deposits=60.0, wind_intensity=45.0,
+                         sun_azimuth_angle=220.0, sun_altitude_angle=65.0, fog_density=18.0, wetness=75.0),
+    "HardRainNoon": dict(cloudiness=95.0, precipitation=100.0, precipitation_deposits=85.0, wind_intensity=80.0,
+                         sun_azimuth_angle=220.0, sun_altitude_angle=60.0, fog_density=25.0, wetness=100.0),
+    "ClearSunset": dict(cloudiness=15.0, precipitation=0.0, precipitation_deposits=0.0, wind_intensity=5.0,
+                        sun_azimuth_angle=260.0, sun_altitude_angle=8.0, fog_density=4.0, wetness=0.0),
+    "ClearNight": dict(cloudiness=10.0, precipitation=0.0, precipitation_deposits=0.0, wind_intensity=5.0,
+                       sun_azimuth_angle=220.0, sun_altitude_angle=-90.0, fog_density=4.0, wetness=0.0),
+    "MidRainyNight": dict(cloudiness=80.0, precipitation=60.0, precipitation_deposits=60.0, wind_intensity=60.0,
+                          sun_azimuth_angle=-1.0, sun_altitude_angle=-90.0, fog_density=60.0, wetness=80.0),
+    "WetNight": dict(cloudiness=35.0, precipitation=0.0, precipitation_deposits=45.0, wind_intensity=10.0,
+                     sun_azimuth_angle=220.0, sun_altitude_angle=-90.0, fog_density=8.0, wetness=60.0),
+    "HardRainNight": dict(cloudiness=95.0, precipitation=100.0, precipitation_deposits=85.0, wind_intensity=80.0,
+                          sun_azimuth_angle=220.0, sun_altitude_angle=-90.0, fog_density=25.0, wetness=100.0),
+}
+
+
+def is_night_weather(world):
+    """True when the active CARLA weather has sun_altitude_angle < 5.0 deg."""
+    try:
+        w = world.get_weather()
+        return float(getattr(w, "sun_altitude_angle", 90.0)) < 5.0
+    except Exception:
+        return False
+
+
+def apply_night_lighting(world, carla, actors=None, force_night=None):
+    """Toggle CARLA street lights + vehicle LowBeam|Position automatically when sun_altitude_angle < 5.0."""
+    night = is_night_weather(world) if force_night is None else bool(force_night)
+    try:
+        lm = world.get_lightmanager()
+        grp = getattr(getattr(carla, "LightGroup", None), "Street", None)
+        if lm is not None and grp is not None:
+            lights = lm.get_all_lights(grp)
+            if night:
+                lm.turn_on(lights)
+            else:
+                lm.turn_off(lights)
+            if hasattr(world, "wait_for_tick"):
+                time.sleep(0.15)
+    except Exception:
+        pass
+    try:
+        vls_cls = getattr(carla, "VehicleLightState", None)
+        if vls_cls is not None:
+            target = (vls_cls(vls_cls.LowBeam | vls_cls.Position) if night else vls_cls.NONE)
+            veh_list = actors if actors is not None else (
+                list(world.get_actors().filter("vehicle.*")) if hasattr(world, "get_actors") else []
+            )
+            for a_ in veh_list:
+                if a_ is not None and hasattr(a_, "set_light_state"):
+                    try:
+                        a_.set_light_state(target)
+                    except Exception:
+                        pass
+    except Exception:
+        pass
+    return night
+
+
 def apply_weather(world, carla, name):
-    """HYBRID2 --weather: a carla.WeatherParameters preset by name (e.g. ClearNoon, WetCloudyNoon); None = unchanged."""
+    """HYBRID2 --weather: a carla.WeatherParameters preset (or custom night/rain preset) + auto night lights."""
     if not name:
         return None
     w = getattr(carla.WeatherParameters, name, None)
     if w is None:
-        raise SystemExit(f"--weather {name!r}: not a carla.WeatherParameters preset")
+        spec = CUSTOM_WEATHER_PRESETS.get(name)
+        if spec is None:
+            raise SystemExit(f"--weather {name!r}: not a carla.WeatherParameters preset")
+        try:
+            w = carla.WeatherParameters(**spec)
+        except TypeError:
+            w = carla.WeatherParameters()
+            for k_, v_ in spec.items():
+                setattr(w, k_, v_)
     world.set_weather(w)
+    apply_night_lighting(world, carla)
     return name
 
 
@@ -1120,7 +1548,12 @@ def run_segments(client, world, carla, a, want):
                         record=None if not a.record else dict(dir=a.record, hz=a.rec_hz),
                         expert=expert_cfg(a, rep=k), recovery=recovery_cfg(a, rep=k),
                         route9_scen9=bool(getattr(a, "route9_scen9", False)),
-                        strict_gt=bool(getattr(a, "strict_gt", False)), **hy2_cfg(a, rep=k))
+                        quad_cam=bool(getattr(a, "quad_cam", False)),
+                        strict_gt=bool(getattr(a, "strict_gt", False)),
+                        live_control=bool(getattr(a, "live_control", False)),
+                        live_control_port=int(getattr(a, "live_control_port", 8767)),
+                        weather=a.weather,
+                        save_inst=not bool(getattr(a, "no_save_inst", False)), **hy2_cfg(a, rep=k))
             sg = r.get("segment", {})
             row = CS.rep_row(k, a.start_s, a.end_s, jit, r, sg.get("max_abs_gt_lat_m") or 0.0, sg.get("reached_end", False),
                              sg.get("s_reached") or a.start_s, by_state=sg.get("max_lat_by_state"), dump=r.get("dump"))
@@ -1146,8 +1579,8 @@ def main():
     ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "reports", "carla"))
     ap.add_argument("--dump", type=int, default=0, help="every N frames save raw + overlay png; frames.csv every frame "
                     "(reports/carla/dump_<row>_<ts>/)")
-    ap.add_argument("--stop_det", default="none", choices=["none", "cv", "onnx"], help="R14: stop-position detector for route "
-                    "rows; none = nav-hint fallback (default), cv = untuned OpenCV shelter detector, onnx = BusStopONNX")
+    ap.add_argument("--stop_det", default="none", choices=["none", "cv", "onnx", "onnx_front"], help="R14: stop-position detector for route "
+                    "rows; none = nav-hint fallback (default), cv = OpenCV shelter, onnx = dual front+right, onnx_front = front only")
     def _opt_arg(s):
         try:
             return parse_opt(s)
@@ -1188,6 +1621,11 @@ def main():
     ap.add_argument("--route9_scen9", action="store_true", help="Integrated 9 PPT scenarios across route9 9 bus stops")
     ap.add_argument("--quad_cam", action="store_true", help="Show 3-way/4-way camera viewer stream during CARLA run")
     ap.add_argument("--strict_gt", action="store_true", help="Strict GT benchmark mode: abort on >4.5m off-route for 2s and log wrong-way time")
+    ap.add_argument("--laps", type=int, default=1, help="Number of continuous loop laps for route rows (default 1; e.g. 2 for multi-lap)")
+    ap.add_argument("--stop_hint_noise", type=float, default=0.0, help="Inject +-N m deterministic odometry bias per stop for vision ablation")
+    ap.add_argument("--no_save_inst", action="store_true", help="With --rec_actors, compute visibility from instance cam in RAM without writing inst/*.png to disk")
+    ap.add_argument("--live_control", action="store_true", help="Enable interactive localhost LiveControlServer inside the CARLA tick loop")
+    ap.add_argument("--live_control_port", type=int, default=8767, help="Port for LiveControlServer HTTP API (default 8767)")
     a = ap.parse_args()
     recovery_cfg(a); hy2_cfg(a)
     if a.route_json:                                             # R34: generated loop -> row route_gen
@@ -1231,7 +1669,13 @@ def main():
                             expert=expert_cfg(a), recovery=recovery_cfg(a),
                             route9_scen9=bool(getattr(a, "route9_scen9", False)),
                             quad_cam=bool(getattr(a, "quad_cam", False)),
-                            strict_gt=bool(getattr(a, "strict_gt", False)), **hy2_cfg(a))
+                            strict_gt=bool(getattr(a, "strict_gt", False)),
+                            laps=int(getattr(a, "laps", 1)),
+                            stop_hint_noise=float(getattr(a, "stop_hint_noise", 0.0)),
+                            live_control=bool(getattr(a, "live_control", False)),
+                            live_control_port=int(getattr(a, "live_control_port", 8767)),
+                            weather=a.weather,
+                            save_inst=not bool(getattr(a, "no_save_inst", False)), **hy2_cfg(a))
             except Exception as e:                               # one broken row must not lose the others
                 traceback.print_exc()
                 sys.stdout.flush()

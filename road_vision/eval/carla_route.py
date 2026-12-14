@@ -53,9 +53,10 @@ def check_direction(cmap, carla, route_pts, step=10, max_deg=30.0):
         raise RuntimeError(f"route_ppt runs against the lane direction: median yaw difference {med:.0f} deg")
     return med
 
-def loop_points(pts, sgn, lead_m):
-    """CARLA-frame (x, y, yaw_deg) points: the closed loop rotated to begin lead_m before point 0 (stop1), one full lap,
-    then back to point 0 again. yaw = atan2 of the polyline (CARLA's left-handed frame uses the same formula)."""
+def loop_points(pts, sgn, lead_m, laps=1):
+    """CARLA-frame (x, y, yaw_deg) points: the closed loop rotated to begin lead_m before point 0 (stop1), `laps` full
+    laps, then back to point 0 again. yaw = atan2 of the polyline (CARLA's left-handed frame uses the same formula)."""
+    laps = max(1, int(laps))
     p = np.c_[pts[:, 0], sgn * pts[:, 1]]
     closed = np.hypot(*(p[0] - p[-1])) < 0.5
     if closed:                                           # closed loop: drop the duplicated end point, wrap the lead-in
@@ -64,7 +65,8 @@ def loop_points(pts, sgn, lead_m):
         n_lead, acc = 0, 0.0
         while acc < lead_m and n_lead < len(p) - 1:
             n_lead += 1; acc += seg[-n_lead]
-        q = np.r_[p[len(p) - n_lead:], p, p[:1]]
+        body = np.tile(p, (laps, 1)) if laps > 1 else p
+        q = np.r_[p[len(p) - n_lead:], body, p[:1]]
     else:                                                # open line (tests): straight 1 m lead-in along the first heading
         u = (p[1] - p[0]) / np.hypot(*(p[1] - p[0]))
         n_lead = int(math.ceil(lead_m))
@@ -73,23 +75,31 @@ def loop_points(pts, sgn, lead_m):
     yaw = np.degrees(np.arctan2(dq[:, 1], dq[:, 0]))
     return [(float(a), float(b), float(c)) for (a, b), c in zip(q, yaw)], n_lead
 
-def stop_route_s(route, stops, sgn, n_lead, order=None):
-    """Route s of each stop in `order` (default STOP_ORDER; the last one is the start stop = the lap end). R14: stops
-    are projected in order, each searched forward from the previous one (a loop that passes a place twice, as the
-    9-stop route does, must not pick the later pass): the first point within NEAR_M, refined to the local minimum."""
+def stop_route_s(route, stops, sgn, n_lead, order=None, laps=1):
+    """Route s of each stop in `order` (default STOP_ORDER; the last one is the start stop = the lap end). Supports
+    multi-lap continuous loops (`laps >= 1`): each lap projects forward from the previous stop along the route."""
     order = order or STOP_ORDER
+    laps = max(1, int(laps))
     out, i0 = [], int(n_lead)
-    for sid in order[:-1]:
-        x, y = stops[sid]["position"]
-        d = np.hypot(route.x[i0:] - x, route.y[i0:] - sgn * y)
-        near = np.flatnonzero(d < NEAR_M)
-        if near.size:
-            j = int(near[0]); j += int(np.argmin(d[j: j + 40]))
-        else:
-            j = int(np.argmin(d))
-        i0 += j
-        out.append((sid, float(route.s[i0])))
-    out.append((order[-1], float(route.s[-1])))
+    for lap in range(laps):
+        for idx_s, sid in enumerate(order):
+            is_final = (lap == laps - 1 and idx_s == len(order) - 1)
+            label_id = sid if lap == 0 else f"lap{lap + 1}_{sid}"
+            if is_final:
+                out.append((label_id, float(route.s[-1])))
+                continue
+            x, y = stops[sid]["position"]
+            # On lap start wrap-around (stop1 -> next lap), advance at least 5 pts so we don't match the start index again
+            i_search = i0 + (5 if idx_s == len(order) - 1 else 0)
+            i_search = min(i_search, len(route.x) - 1)
+            d = np.hypot(route.x[i_search:] - x, route.y[i_search:] - sgn * y)
+            near = np.flatnonzero(d < NEAR_M)
+            if near.size:
+                j = int(near[0]); j += int(np.argmin(d[j: j + 40]))
+            else:
+                j = int(np.argmin(d))
+            i0 = i_search + j
+            out.append((label_id, float(route.s[i0])))
     return out
 
 NEAR_M = 5.0
@@ -113,15 +123,18 @@ class StopManager:
     V_STOPPING = 0.25      # R15: m/s, below this the final -v^2/2d decel is not applied (creep instead)
 
     def __init__(self, stops_s, s_front0, dwell_s, detector=None, cam_fwd_front=0.0,
-                 wheelbase=6.0, l_cam=0.0, l_cg=0.0, right_detector=None):
+                 wheelbase=6.0, l_cam=0.0, l_cg=0.0, right_detector=None, hint_bias_fn=None):
         self.stops = list(stops_s); self.k = 0; self.s_est = float(s_front0); self.dwell_s = float(dwell_s)
         self.det = detector or ShelterDetector(); self.right_det = right_detector
+        self.hint_bias_fn = hint_bias_fn
         self.state = "DRIVE"; self.t_still = 0.0; self.d_vis = None
         self.records = []; self.cur = None
         self._vis_hist = []
         self._rvis_hist = []
         self.last_front_det = None
         self.last_right_det = None
+        self._a_prev = None
+        self._final_braking = False
         self.wheelbase = float(wheelbase); self.l_cam = float(l_cam); self.l_cg = float(l_cg)
 
     @property
@@ -135,9 +148,21 @@ class StopManager:
         h = self.hint()
         return h is not None and -2.0 < h < self.DUMP_M and self.state in ("DRIVE", "APPROACH")
 
-    def step(self, bgr, v, dt, t, may_stop=True, steer=0.0, right_bgr=None):
+    def _smooth_cap(self, a_raw, dt, final_stop=False):
+        """Rate-limit StopManager accel transitions to prevent PhysX low-speed jerk spikes."""
+        if self._a_prev is None or final_stop:
+            self._a_prev = float(a_raw)
+            return float(a_raw)
+        max_up = 2.8 * dt
+        max_dn = 4.5 * dt
+        a = float(np.clip(a_raw, self._a_prev - max_dn, self._a_prev + max_up))
+        self._a_prev = a
+        return a
+
+    def step(self, bgr, v, dt, t, may_stop=True, steer=0.0, right_bgr=None, depart_veto=False):
         """may_stop (R16): the planner's lane check passes (Planner.stop_lane_ok). Without it the bus creeps past the stop
-        at V_CREEP instead of stopping, and a stop passed by more than CREEP_M is skipped."""
+        at V_CREEP instead of stopping, and a stop passed by more than CREEP_M is skipped.
+        depart_veto: pure camera vision veto (e.g., RIGHT-DOOR boarding pax or LEFT-SIDE passing car)."""
         v_s = float(v)
         if self.l_cam > 0.0 and self.wheelbase > 0.1 and abs(steer) > 1e-4:
             kap = abs(math.tan(float(steer))) / self.wheelbase
@@ -155,15 +180,19 @@ class StopManager:
             self.state = "APPROACH"; self.cur = dict(id=self.stops[self.k][0], vision=False, right_cam=False, t_approach=round(t, 2))
             self._vis_hist = []
             self._rvis_hist = []
+            self._a_prev = None
+            self._final_braking = False
         if self.state == "APPROACH":
             prev_stop_s = float(self.stops[self.k - 1][1]) if self.k > 0 else 0.0
             leg_len = max(40.0, float(self.stops[self.k][1]) - prev_stop_s)
             # Tight gate on short legs (rejects stop7's -4.2 m twin shelter); grows proportionally on 250-320 m multi-turn legs
             odo_lo = min(9.5, max(1.6, self.ODO_DRIFT_FRAC * max(0.0, leg_len - 85.0) + 1.4))
+            gate_hi = 7.5 if self.hint_bias_fn is not None else self.DET_GATE_HI
+            rgate_hi = 6.5 if self.hint_bias_fn is not None else self.RIGHT_GATE_HI
             det = self.det.detect(bgr) if bgr is not None else None
-            if det is not None and (h - odo_lo) <= det["dist_m"] <= (h + self.DET_GATE_HI):
+            if det is not None and (h - odo_lo) <= det["dist_m"] <= (h + gate_hi):
                 self.last_front_det = det
-            if det is not None and v > 0.5 and abs(steer) < 0.22 and (h - odo_lo) <= det["dist_m"] <= (h + self.DET_GATE_HI):
+            if det is not None and v > 0.5 and abs(steer) < 0.22 and (h - odo_lo) <= det["dist_m"] <= (h + gate_hi):
                 g_pos = self.s_est + float(det["dist_m"])
                 self._vis_hist = (self._vis_hist + [g_pos])[-3:]
                 if len(self._vis_hist) == 3 and (max(self._vis_hist) - min(self._vis_hist)) <= 2.5:
@@ -176,14 +205,14 @@ class StopManager:
             # Right-curb camera (0.70 m MAE, 99.4% prec) native shelter confirmation & fine stopping alignment
             if self.right_det is not None and right_bgr is not None:
                 rdet = self.right_det.detect(right_bgr)
-                if rdet is not None and (h - odo_lo) <= rdet["dist_m"] <= (h + self.RIGHT_GATE_HI):
+                if rdet is not None and (h - odo_lo) <= rdet["dist_m"] <= (h + rgate_hi):
                     self.last_right_det = rdet
-                    if v > 0.25 and abs(steer) < 0.14 and rdet["dist_m"] <= 15.5:
+                    if v > 0.25 and abs(steer) < 0.22 and rdet["dist_m"] <= 15.5:
                         g_pos_r = self.s_est + float(rdet["dist_m"])
                         self._rvis_hist = (self._rvis_hist + [g_pos_r])[-3:]
                         if len(self._rvis_hist) >= 2 and (max(self._rvis_hist) - min(self._rvis_hist)) <= 1.6:
                             new_dr = float(np.mean(self._rvis_hist)) - self.s_est
-                            new_dr = float(np.clip(new_dr, h - odo_lo, h + 1.8))
+                            new_dr = float(np.clip(new_dr, h - odo_lo, h + (rgate_hi if self.hint_bias_fn is not None else 1.8)))
                             if self.d_vis is not None:
                                 self.d_vis = 0.30 * self.d_vis + 0.70 * new_dr
                             else:
@@ -200,32 +229,43 @@ class StopManager:
             if v < 0.14 and d <= self.STOP_TOL_M:
                 self.state = "DWELL"; self.t_still = 0.0
                 self.cur.update(t_stop=round(t, 2), d_left_m=round(d, 2))
-                return -1.6
+                return -2.0
             if d > self.CREEP_M:
-                v_prof = min(self.V_APPROACH, math.sqrt(self.V_CREEP ** 2 + 2.0 * self.A_COMF * (d - self.CREEP_M)))
+                # Target entering creep zone (d=3.0m) at v<=1.35 m/s via smooth kinetic braking while v>1.8m/s
+                v_prof = min(self.V_APPROACH, math.sqrt(1.35 ** 2 + 2.0 * self.A_COMF * (d - self.CREEP_M)))
                 a = 1.15 * (v_prof - v)
+                if 0.28 <= v <= 1.80 and -1.10 < a < -0.05:
+                    a = 0.0
                 return float(np.clip(a, -2.0, 0.85))
-            else:                                               # silky smooth single-curve stop (zero re-launch jerk spikes)
-                if d <= 0.30:
-                    a = -0.80
+            else:                                               # true PhysX coast-to-rest profile (zero wheel-lock jerk spikes)
+                if (v <= 0.26 and d <= self.STOP_TOL_M - 0.05) or d <= 0.14:
+                    a = -0.80                                   # gentle final hold once coasted down to v <= 0.26 m/s!
                 else:
-                    v_prof = math.sqrt(2.0 * 0.90 * max(d - 0.05, 0.0))
-                    a = 1.10 * (v_prof - v)
-                    if d < 1.2 and v > v_prof + 0.35:
-                        a = min(a, -v * v / (2.0 * max(d - 0.05, 0.20)))
-                return float(np.clip(a, -1.6, 0.55))
+                    # Low-speed fuso_rosa rolling drag is ~0.40 m/s^2; target 0.32 m/s^2 + 0.18m lead so stops center ~0.00m at v<=0.25!
+                    v_prof = math.sqrt(2.0 * 0.32 * max(d - 0.18, 0.0))
+                    a = 0.90 * (v_prof - v)
+                    # Only apply real kinetic braking when still in high-speed kinetic regime (v > 1.80) or clear overshoot
+                    a_need = (v * v) / (2.0 * max(d - 0.10, 0.22))
+                    if v > 1.80 and a_need > 0.80:
+                        a = min(a, -min(1.6, a_need))
+                    elif 0.26 < v <= 1.80 and a < 0.0:
+                        a = -min(1.4, a_need) if (d < 0.95 and a_need > 1.55) else 0.0
+                hi_a = 0.65 if (v < 0.30 and d > self.STOP_TOL_M - 0.05) else (0.18 if d < 2.5 else 0.45)
+                return float(np.clip(a, -1.6, hi_a))
         if self.state == "DWELL":
             if self.right_det is not None and right_bgr is not None:
                 rdet = self.right_det.detect(right_bgr)
                 if rdet is not None:
                     self.last_right_det = rdet
             self.t_still += dt
-            if self.t_still >= self.dwell_s:
+            if self.t_still >= self.dwell_s and (not depart_veto or self.t_still >= self.dwell_s + 6.0):
                 if self.cur.get("vision"):
                     self.s_est = float(self.stops[self.k][1])
+                if self.hint_bias_fn is not None:
+                    self.s_est += float(self.hint_bias_fn(self.k + 1))
                 self.cur.update(dwell_s=round(self.t_still, 2), t_depart=round(t, 2))
                 self.records.append(self.cur); self.k += 1; self.state = "DRIVE"; self.d_vis = None; self.cur = None
-                self._vis_hist = []; self._rvis_hist = []
+                self._vis_hist = []; self._rvis_hist = []; self._a_prev = None; self._final_braking = False
                 return None
             return -2.0
         return None

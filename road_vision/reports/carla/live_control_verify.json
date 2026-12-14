@@ -1,0 +1,112 @@
+{
+  "passed": true,
+  "error": null,
+  "steps": [
+    {
+      "step": "ready_3cam_bridge",
+      "vision_online": true,
+      "vision_cameras": [
+        "front",
+        "left",
+        "right_wide"
+      ],
+      "tel_cameras": {
+        "layout": "3cam_wide",
+        "count": 3,
+        "feeds": [
+          "front",
+          "left",
+          "right_wide"
+        ]
+      },
+      "tel_has_rtor": true,
+      "tel_has_ped_tl": true,
+      "tel_has_law": true,
+      "dash_status": "connected"
+    },
+    {
+      "step": "scenarios_catalog",
+      "builtin": 10,
+      "actions": [
+        "weather_change",
+        "ped_cross",
+        "ped_group_cross",
+        "veh_slow_lead",
+        "veh_hard_brake",
+        "veh_cutin",
+        "veh_parked_obstacle",
+        "veh_cross_traffic",
+        "tl_override"
+      ]
+    },
+    {
+      "step": "event_plan",
+      "plan": {
+        "id": "evt_874454",
+        "title": "E2E Dry Plan Cut-In",
+        "action_type": "veh_cutin",
+        "s_target": 46.14,
+        "d_target": 3.4,
+        "pose": {
+          "x": 0.17,
+          "y": 133.61,
+          "yaw_deg": 180.0
+        },
+        "ahead_clamped": false,
+        "actor_count": 1,
+        "hazards": [
+          "lead"
+        ],
+        "trigger": {
+          "type": "immediate"
+        }
+      }
+    },
+    {
+      "step": "custom_scenario_trigger",
+      "code": 202,
+      "custom_scenarios": 1,
+      "active": [
+        {
+          "id": "e2e_live_ped_cross_1_74460",
+          "title": "Live E2E Custom Ped Cross",
+          "type": "ped_cross",
+          "state": "ACTIVE",
+          "actors": 1,
+          "s_target": 49.1
+        }
+      ],
+      "recent": []
+    },
+    {
+      "step": "event_cancel",
+      "active_after": 0
+    },
+    {
+      "step": "weather_midrain_night",
+      "weather": "MidRainyNight",
+      "is_night": true,
+      "lights_on": true,
+      "ctl_fps": 25.7
+    },
+    {
+      "step": "reset_clear",
+      "weather": "ClearNoon",
+      "lights_on": false,
+      "npcs": {
+        "vehicles": 0,
+        "vehicles_target": 0,
+        "walkers": 0,
+        "walkers_target": 0,
+        "walkers_pending_attach": 0,
+        "walkers_pending_start": 0,
+        "seed": 42,
+        "clear_m": 35.0,
+        "cross_factor": 0.2
+      }
+    }
+  ],
+  "stray_after_cleanup": 0,
+  "carla_run_rc": 0,
+  "bridge_rc": 1
+}

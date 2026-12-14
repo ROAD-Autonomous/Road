@@ -1,0 +1,3845 @@
+{
+  "tag": "v17_final",
+  "opts": [
+    "preset=hybrid_c_active"
+  ],
+  "timestamp": "2026-12-14 15:10:28",
+  "weather_transition": {
+    "passed": true,
+    "checks": {
+      "all_transitions_applied": true,
+      "night_lights_verified": true,
+      "zero_crash": true,
+      "full_completion_strict_pass": true,
+      "zero_steering_spike": true,
+      "stable_fps": true,
+      "zero_stray_actors": true
+    },
+    "schedule": [
+      {
+        "s_m": 0.0,
+        "preset": "ClearNoon",
+        "expect_night": false
+      },
+      {
+        "s_m": 450.0,
+        "preset": "WetNoon",
+        "expect_night": false
+      },
+      {
+        "s_m": 900.0,
+        "preset": "HardRainNoon",
+        "expect_night": false
+      },
+      {
+        "s_m": 1300.0,
+        "preset": "ClearNight",
+        "expect_night": true
+      },
+      {
+        "s_m": 1600.0,
+        "preset": "HardRainNight",
+        "expect_night": true
+      }
+    ],
+    "transitions": [
+      {
+        "trigger_s_m": 0.0,
+        "preset": "ClearNoon",
+        "expect_night": false,
+        "posted": true,
+        "verified": true,
+        "applied_sim_t": null,
+        "applied_s_m": null,
+        "is_night": false,
+        "lights_on": false,
+        "ctl_fps": null
+      },
+      {
+        "trigger_s_m": 450.0,
+        "preset": "WetNoon",
+        "expect_night": false,
+        "post_code": 202,
+        "posted": true,
+        "posted_s_m": 451.7,
+        "posted_sim_t": 128.9,
+        "verified": true,
+        "applied_sim_t": 129.15,
+        "applied_s_m": 453.3,
+        "is_night": false,
+        "lights_on": false,
+        "ctl_fps": 24.4
+      },
+      {
+        "trigger_s_m": 900.0,
+        "preset": "HardRainNoon",
+        "expect_night": false,
+        "post_code": 202,
+        "posted": true,
+        "posted_s_m": 900.4,
+        "posted_sim_t": 262.15,
+        "verified": true,
+        "applied_sim_t": 262.4,
+        "applied_s_m": 902.1,
+        "is_night": false,
+        "lights_on": false,
+        "ctl_fps": 23.5
+      },
+      {
+        "trigger_s_m": 1300.0,
+        "preset": "ClearNight",
+        "expect_night": true,
+        "post_code": 202,
+        "posted": true,
+        "posted_s_m": 1301.0,
+        "posted_sim_t": 415.6,
+        "verified": true,
+        "applied_sim_t": 415.85,
+        "applied_s_m": 1302.1,
+        "is_night": true,
+        "lights_on": true,
+        "ctl_fps": 24.8
+      },
+      {
+        "trigger_s_m": 1600.0,
+        "preset": "HardRainNight",
+        "expect_night": true,
+        "post_code": 202,
+        "posted": true,
+        "posted_s_m": 1600.1,
+        "posted_sim_t": 526.7,
+        "verified": true,
+        "applied_sim_t": 526.95,
+        "applied_s_m": 1601.0,
+        "is_night": true,
+        "lights_on": true,
+        "ctl_fps": 26.6
+      }
+    ],
+    "steering_spike_analysis": {
+      "available": true,
+      "window_s": 2.0,
+      "spike_1tick_rad_thresh": 0.22,
+      "max_1tick_steer_jump_rad": 0.045,
+      "max_steer_rate_rads": 0.9,
+      "zero_steering_spike": true,
+      "per_transition": [
+        {
+          "preset": "WetNoon",
+          "trigger_s_m": 450.0,
+          "t_center_s": 129.15,
+          "matched": true,
+          "max_1tick_steer_jump_rad": 0.045,
+          "max_steer_rate_rads": 0.9,
+          "max_abs_lat_m": 0.564,
+          "min_v_mps": 5.02,
+          "spike_detected": false
+        },
+        {
+          "preset": "HardRainNoon",
+          "trigger_s_m": 900.0,
+          "t_center_s": 262.4,
+          "matched": true,
+          "max_1tick_steer_jump_rad": 0.045,
+          "max_steer_rate_rads": 0.9,
+          "max_abs_lat_m": 0.282,
+          "min_v_mps": 4.95,
+          "spike_detected": false
+        },
+        {
+          "preset": "ClearNight",
+          "trigger_s_m": 1300.0,
+          "t_center_s": 415.85,
+          "matched": true,
+          "max_1tick_steer_jump_rad": 0.045,
+          "max_steer_rate_rads": 0.9,
+          "max_abs_lat_m": 1.753,
+          "min_v_mps": 3.84,
+          "spike_detected": false
+        },
+        {
+          "preset": "HardRainNight",
+          "trigger_s_m": 1600.0,
+          "t_center_s": 526.95,
+          "matched": true,
+          "max_1tick_steer_jump_rad": 0.0179,
+          "max_steer_rate_rads": 0.358,
+          "max_abs_lat_m": 0.642,
+          "min_v_mps": 0.04,
+          "spike_detected": false
+        }
+      ]
+    },
+    "fps_telemetry": {
+      "samples": 444,
+      "mean_ctl_fps": 19.1,
+      "min_sample_ctl_fps": 20.5,
+      "p05_sample_ctl_fps": 21.1,
+      "mean_wall_fps": 14.8
+    },
+    "live_errors": [],
+    "stray_after_cleanup": 0,
+    "result": {
+      "scenario": "route9",
+      "map": "Town10HD_Opt",
+      "pitch_osc": false,
+      "approx": null,
+      "sim_time_s": 598.85,
+      "frames": 11977,
+      "collision": false,
+      "collision_actors": [],
+      "static_contact": [],
+      "guard_stuck_s": 0.0,
+      "guard_stuck_first_t": null,
+      "unnecessary_brakes": 0,
+      "unnecessary_by_src": {},
+      "lane_departures": 3536,
+      "mean_lat_err_m": 0.398,
+      "ped_min_dist_m": null,
+      "min_gap_m": null,
+      "stop_err_m": null,
+      "tl_red_run": false,
+      "tl_red_runs": 0,
+      "tl_red_stops": 5,
+      "tl_red_seen": 6,
+      "tl_red_events": [],
+      "tl_rtor_ok": 0,
+      "tl_rtor_events": [],
+      "tl_rtor_cross_veh_holds": 0,
+      "tl_rtor_cross_veh_frames": 0,
+      "tl_false_stops": 0,
+      "tl_false_brake_s": 0.0,
+      "tl_false_events": [],
+      "tl_timeout_holds": 0,
+      "laps": 1,
+      "stop_hint_noise": 0.0,
+      "side_vision": {
+        "door_pax_seen": 8,
+        "left_veh_seen": 1,
+        "veto_frames": 479,
+        "rtor_cross_veh_holds": 0
+      },
+      "tl_stop_err_m": null,
+      "ctl_fps_mean": 19.1,
+      "route_len_m": 1867.6,
+      "lat_ref": "rear_axle",
+      "rear_axle_dx_m": -2.615,
+      "cam_fwd_m": 7.751,
+      "preroll": {
+        "t_s": 9.05,
+        "route_m": 47.0,
+        "v_start": 7.42,
+        "v0": 8.0,
+        "lat_start_m": -0.759,
+        "reached_v0": true,
+        "hits": 0
+      },
+      "dump": "C:\\Users\\lsy\\Projects\\Road\\road_vision\\reports\\carla\\dump_route9_20261214_123927",
+      "route_complete": true,
+      "aborted": null,
+      "stops": [
+        {
+          "id": "stop2",
+          "vision": true,
+          "right_cam": true,
+          "t_approach": 7.3,
+          "t_stop": 22.85,
+          "d_left_m": 0.1,
+          "stop_err_m": 0.48,
+          "stop_gt_lat_m": 0.86,
+          "dwell_s": 3.65,
+          "t_depart": 26.5
+        },
+        {
+          "id": "stop3",
+          "vision": true,
+          "right_cam": true,
+          "t_approach": 29.25,
+          "t_stop": 45.9,
+          "d_left_m": 0.09,
+          "stop_err_m": 0.21,
+          "stop_gt_lat_m": 0.94,
+          "dwell_s": 5.6,
+          "t_depart": 51.5
+        },
+        {
+          "id": "stop4",
+          "vision": true,
+          "right_cam": true,
+          "t_approach": 128.6,
+          "t_stop": 146.05,
+          "d_left_m": 0.13,
+          "stop_err_m": -0.1,
+          "stop_gt_lat_m": -0.14,
+          "dwell_s": 3.05,
+          "t_depart": 149.1
+        },
+        {
+          "id": "stop5",
+          "vision": true,
+          "right_cam": true,
+          "t_approach": 225.2,
+          "t_stop": 243.7,
+          "d_left_m": 0.02,
+          "stop_err_m": -0.12,
+          "stop_gt_lat_m": 0.13,
+          "dwell_s": 3.05,
+          "t_depart": 246.75
+        },
+        {
+          "id": "stop6",
+          "vision": true,
+          "right_cam": true,
+          "t_approach": 288.05,
+          "t_stop": 306.35,
+          "d_left_m": 0.12,
+          "stop_err_m": -0.06,
+          "stop_gt_lat_m": 0.01,
+          "dwell_s": 3.05,
+          "t_depart": 309.4
+        },
+        {
+          "id": "stop7",
+          "vision": true,
+          "right_cam": true,
+          "t_approach": 336.0,
+          "t_stop": 350.45,
+          "d_left_m": 0.12,
+          "stop_err_m": -0.25,
+          "stop_gt_lat_m": 0.04,
+          "dwell_s": 3.05,
+          "t_depart": 353.5
+        },
+        {
+          "id": "stop8",
+          "vision": true,
+          "right_cam": true,
+          "t_approach": 460.4,
+          "t_stop": 480.05,
+          "d_left_m": 0.14,
+          "stop_err_m": -0.14,
+          "stop_gt_lat_m": 0.13,
+          "dwell_s": 3.05,
+          "t_depart": 483.1
+        },
+        {
+          "id": "stop9",
+          "vision": true,
+          "right_cam": true,
+          "t_approach": 526.35,
+          "t_stop": 541.0,
+          "d_left_m": 0.14,
+          "stop_err_m": -0.01,
+          "stop_gt_lat_m": 0.07,
+          "dwell_s": 3.05,
+          "t_depart": 544.05
+        },
+        {
+          "id": "stop1",
+          "vision": true,
+          "right_cam": true,
+          "t_approach": 582.45,
+          "t_stop": 595.75,
+          "d_left_m": 0.14,
+          "stop_err_m": 1.02,
+          "stop_gt_lat_m": 0.16,
+          "dwell_s": 3.05,
+          "t_depart": 598.8
+        }
+      ],
+      "stops_done": 9,
+      "stops_total": 9,
+      "stop_detector": "onnx_busstop",
+      "y_sign": 1,
+      "y_fit_median_m": {
+        "1": 0.033,
+        "-1": 20.849
+      },
+      "yaw_diff_median_deg": 0.3,
+      "stop_route_s": {
+        "stop2": 174.0,
+        "stop3": 237.9,
+        "stop4": 506.9,
+        "stop5": 802.8,
+        "stop6": 1120.8,
+        "stop7": 1234.7,
+        "stop8": 1525.7,
+        "stop9": 1655.6,
+        "stop1": 1867.6
+      },
+      "stops_dump": "C:\\Users\\lsy\\Projects\\Road\\road_vision\\reports\\carla\\stops_route9_20261214_123927",
+      "note": "CARLA 미검증; stop position = nav-hint fallback unless vision=True",
+      "route9_scenarios": {
+        "passed": 9,
+        "total": 9,
+        "duplicate_shelters": 0,
+        "boarding": {
+          "boarded": 14,
+          "spawned": 14,
+          "premature_moves": 0,
+          "stops": {
+            "stop2": {
+              "spawned": 2,
+              "boarded": 2
+            },
+            "stop3": {
+              "spawned": 2,
+              "boarded": 2
+            },
+            "stop4": {
+              "spawned": 1,
+              "boarded": 1
+            },
+            "stop5": {
+              "spawned": 2,
+              "boarded": 2
+            },
+            "stop6": {
+              "spawned": 1,
+              "boarded": 1
+            },
+            "stop7": {
+              "spawned": 2,
+              "boarded": 2
+            },
+            "stop8": {
+              "spawned": 1,
+              "boarded": 1
+            },
+            "stop9": {
+              "spawned": 1,
+              "boarded": 1
+            },
+            "stop1": {
+              "spawned": 2,
+              "boarded": 2
+            }
+          }
+        },
+        "scenarios": {
+          "S4": {
+            "title": "Normal Bus Stop",
+            "loc": "stop2",
+            "status": "PASS",
+            "stop_err_m": 0.48,
+            "stop_gt_lat_m": 0.86,
+            "dwell_s": 3.65,
+            "boarded": "2/2"
+          },
+          "S5": {
+            "title": "Boarding & Safe Departure",
+            "loc": "stop3",
+            "status": "PASS",
+            "stop_err_m": 0.21,
+            "stop_gt_lat_m": 0.94,
+            "dwell_s": 5.6,
+            "boarded": "2/2"
+          },
+          "S1": {
+            "title": "Jaywalking Pedestrian",
+            "loc": "leg2",
+            "status": "PASS",
+            "min_dist_m": 4.54,
+            "brake_reacted": true,
+            "ttc_trigger_s": 3.52,
+            "stutters": 0
+          },
+          "S7": {
+            "title": "Traffic Congestion / Slow Lead",
+            "loc": "leg3",
+            "status": "PASS",
+            "min_gap_m": 15.17,
+            "brake_reacted": true,
+            "max_lat_m": 1.43
+          },
+          "S8": {
+            "title": "Lead Sudden Braking",
+            "loc": "leg4",
+            "status": "PASS",
+            "min_gap_m": 17.36,
+            "brake_reacted": true,
+            "max_lat_m": 0.81
+          },
+          "S6": {
+            "title": "Blocked Bus Stop",
+            "loc": "stop6",
+            "status": "PASS",
+            "stop_err_m": -0.06,
+            "stop_gt_lat_m": 0.01,
+            "dwell_s": 3.05,
+            "boarded": "1/1",
+            "min_gap_m": 13.3,
+            "brake_reacted": true
+          },
+          "S2": {
+            "title": "Late Crosswalk Entry",
+            "loc": "leg6",
+            "status": "PASS",
+            "min_dist_m": 3.69,
+            "brake_reacted": true,
+            "ttc_trigger_s": 3.49,
+            "stutters": 0
+          },
+          "S3": {
+            "title": "Occluded Pedestrian",
+            "loc": "leg7",
+            "status": "PASS",
+            "min_dist_m": 3.65,
+            "brake_reacted": true,
+            "ttc_trigger_s": 4.05,
+            "stutters": 0
+          },
+          "S9": {
+            "title": "Adjacent Cut-in",
+            "loc": "leg8",
+            "status": "PASS",
+            "min_gap_m": 13.85,
+            "brake_reacted": true,
+            "max_lat_m": 0.07
+          }
+        }
+      },
+      "s_reached_m": 1868.6,
+      "p95_lat_err_m": 1.59,
+      "wrong_way_s": 13.45,
+      "wrong_way_share": 0.0225,
+      "pass_strict": false,
+      "pass_2m": false,
+      "fsd_comfort": {
+        "sim_time_s": 598.8,
+        "avg_speed_kmh": 10.87,
+        "avg_moving_speed_kmh": 14.76,
+        "mean_abs_accel": 0.552,
+        "p95_abs_accel": 2.413,
+        "rms_jerk_ms3": 7.3,
+        "p95_abs_jerk_ms3": 14.53,
+        "straight_lat_m": 0.291,
+        "steer_rate_rms": 0.218,
+        "steer_rev_per_min": 46.8,
+        "hard_decel_spikes": 21,
+        "chatter_switches": 11,
+        "stutter_count": 0,
+        "stutter_samples": [],
+        "pre_stop_ped_aeb": 0,
+        "pre_stop_ped_stops": [],
+        "corner_count": 23,
+        "corner_vmin_mean_kmh": 16.0,
+        "corner_vmin_min_kmh": 10.5,
+        "brake_frames_by_src": {
+          "stop_mgr": 628,
+          "tl": 2354,
+          "ped": 66,
+          "lead": 40
+        },
+        "stops_mae_m": 0.27
+      },
+      "fsd_score": {
+        "safety_30": 30.0,
+        "smoothness_30": 28.6,
+        "stops_boarding_15": 14.47,
+        "lateral_15": 7.42,
+        "scenarios_fps_10": 10.0,
+        "total_100": 90.5
+      },
+      "fsd_v2_strict": {
+        "safety_30": 30.0,
+        "smoothness_30": 28.6,
+        "stops_boarding_15": 14.47,
+        "lateral_15": 7.42,
+        "scenarios_7": 7.0,
+        "fps_3": 3.0,
+        "scenarios_fps_10": 10.0,
+        "completion_ratio": 1.0,
+        "stops_ok": 9,
+        "strict_pass": true,
+        "total_100": 90.5
+      },
+      "stops_ok": 9,
+      "rtor_cross_veh_holds": 0,
+      "wall_time_s": 927.4,
+      "raw_json": "carla_20261214_125443.json",
+      "stray_after_cleanup": 0,
+      "carla_run_rc": 0
+    }
+  },
+  "multiseed": {
+    "config": {
+      "weathers": [
+        "ClearNoon",
+        "ClearNight",
+        "MidRainyNight",
+        "HardRainNight"
+      ],
+      "seeds": [
+        101,
+        202
+      ],
+      "npc_vehicles": 12,
+      "npc_walkers": 24
+    },
+    "runs": [
+      {
+        "weather": "ClearNoon",
+        "seed": 101,
+        "result": {
+          "scenario": "route9",
+          "map": "Town10HD_Opt",
+          "pitch_osc": false,
+          "approx": null,
+          "sim_time_s": 601.3,
+          "frames": 12026,
+          "collision": false,
+          "collision_actors": [],
+          "static_contact": [],
+          "guard_stuck_s": 0.0,
+          "guard_stuck_first_t": null,
+          "unnecessary_brakes": 2,
+          "unnecessary_by_src": {
+            "lead": 2
+          },
+          "lane_departures": 3133,
+          "mean_lat_err_m": 0.376,
+          "ped_min_dist_m": null,
+          "min_gap_m": null,
+          "stop_err_m": null,
+          "tl_red_run": false,
+          "tl_red_runs": 0,
+          "tl_red_stops": 5,
+          "tl_red_seen": 5,
+          "tl_red_events": [],
+          "tl_rtor_ok": 0,
+          "tl_rtor_events": [],
+          "tl_rtor_cross_veh_holds": 0,
+          "tl_rtor_cross_veh_frames": 0,
+          "tl_false_stops": 0,
+          "tl_false_brake_s": 0.0,
+          "tl_false_events": [],
+          "tl_timeout_holds": 0,
+          "laps": 1,
+          "stop_hint_noise": 0.0,
+          "side_vision": {
+            "door_pax_seen": 8,
+            "left_veh_seen": 2,
+            "veto_frames": 591,
+            "rtor_cross_veh_holds": 0
+          },
+          "tl_stop_err_m": null,
+          "ctl_fps_mean": 19.2,
+          "route_len_m": 1867.6,
+          "lat_ref": "rear_axle",
+          "rear_axle_dx_m": -2.615,
+          "cam_fwd_m": 7.751,
+          "preroll": {
+            "t_s": 9.0,
+            "route_m": 47.0,
+            "v_start": 7.42,
+            "v0": 8.0,
+            "lat_start_m": -0.755,
+            "reached_v0": true,
+            "hits": 0
+          },
+          "dump": "C:\\Users\\lsy\\Projects\\Road\\road_vision\\reports\\carla\\dump_route9_20261214_125457",
+          "route_complete": true,
+          "aborted": null,
+          "stops": [
+            {
+              "id": "stop2",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 7.45,
+              "t_stop": 24.0,
+              "d_left_m": 0.35,
+              "stop_err_m": 0.05,
+              "stop_gt_lat_m": 0.87,
+              "dwell_s": 4.85,
+              "t_depart": 28.85
+            },
+            {
+              "id": "stop3",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 31.6,
+              "t_stop": 48.4,
+              "d_left_m": 0.11,
+              "stop_err_m": 0.22,
+              "stop_gt_lat_m": 0.94,
+              "dwell_s": 5.6,
+              "t_depart": 54.0
+            },
+            {
+              "id": "stop4",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 130.8,
+              "t_stop": 148.3,
+              "d_left_m": 0.12,
+              "stop_err_m": -0.16,
+              "stop_gt_lat_m": -0.2,
+              "dwell_s": 3.05,
+              "t_depart": 151.35
+            },
+            {
+              "id": "stop5",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 227.15,
+              "t_stop": 244.95,
+              "d_left_m": 0.09,
+              "stop_err_m": -0.15,
+              "stop_gt_lat_m": 0.11,
+              "dwell_s": 3.05,
+              "t_depart": 248.0
+            },
+            {
+              "id": "stop6",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 289.55,
+              "t_stop": 309.6,
+              "d_left_m": 0.14,
+              "stop_err_m": -0.25,
+              "stop_gt_lat_m": 0.02,
+              "dwell_s": 3.05,
+              "t_depart": 312.65
+            },
+            {
+              "id": "stop7",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 337.6,
+              "t_stop": 352.8,
+              "d_left_m": 0.21,
+              "stop_err_m": -0.59,
+              "stop_gt_lat_m": 0.07,
+              "dwell_s": 3.25,
+              "t_depart": 356.05
+            },
+            {
+              "id": "stop8",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 458.4,
+              "t_stop": 472.75,
+              "d_left_m": 0.14,
+              "stop_err_m": 0.12,
+              "stop_gt_lat_m": 0.0,
+              "dwell_s": 3.05,
+              "t_depart": 475.8
+            },
+            {
+              "id": "stop9",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 527.8,
+              "t_stop": 543.8,
+              "d_left_m": 0.13,
+              "stop_err_m": 0.01,
+              "stop_gt_lat_m": -0.03,
+              "dwell_s": 3.05,
+              "t_depart": 546.85
+            },
+            {
+              "id": "stop1",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 582.9,
+              "t_stop": 597.8,
+              "d_left_m": 0.08,
+              "stop_err_m": 0.83,
+              "stop_gt_lat_m": 0.18,
+              "dwell_s": 3.45,
+              "t_depart": 601.25
+            }
+          ],
+          "stops_done": 9,
+          "stops_total": 9,
+          "stop_detector": "onnx_busstop",
+          "y_sign": 1,
+          "y_fit_median_m": {
+            "1": 0.033,
+            "-1": 20.849
+          },
+          "yaw_diff_median_deg": 0.3,
+          "stop_route_s": {
+            "stop2": 174.0,
+            "stop3": 237.9,
+            "stop4": 506.9,
+            "stop5": 802.8,
+            "stop6": 1120.8,
+            "stop7": 1234.7,
+            "stop8": 1525.7,
+            "stop9": 1655.6,
+            "stop1": 1867.6
+          },
+          "stops_dump": "C:\\Users\\lsy\\Projects\\Road\\road_vision\\reports\\carla\\stops_route9_20261214_125457",
+          "note": "CARLA 미검증; stop position = nav-hint fallback unless vision=True",
+          "route9_scenarios": {
+            "passed": 9,
+            "total": 9,
+            "duplicate_shelters": 0,
+            "boarding": {
+              "boarded": 14,
+              "spawned": 14,
+              "premature_moves": 0,
+              "stops": {
+                "stop2": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop3": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop4": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop5": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop6": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop7": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop8": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop9": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop1": {
+                  "spawned": 2,
+                  "boarded": 2
+                }
+              }
+            },
+            "scenarios": {
+              "S4": {
+                "title": "Normal Bus Stop",
+                "loc": "stop2",
+                "status": "PASS",
+                "stop_err_m": 0.05,
+                "stop_gt_lat_m": 0.87,
+                "dwell_s": 4.85,
+                "boarded": "2/2"
+              },
+              "S5": {
+                "title": "Boarding & Safe Departure",
+                "loc": "stop3",
+                "status": "PASS",
+                "stop_err_m": 0.22,
+                "stop_gt_lat_m": 0.94,
+                "dwell_s": 5.6,
+                "boarded": "2/2"
+              },
+              "S1": {
+                "title": "Jaywalking Pedestrian",
+                "loc": "leg2",
+                "status": "PASS",
+                "min_dist_m": 4.53,
+                "brake_reacted": true,
+                "ttc_trigger_s": 3.48,
+                "stutters": 1
+              },
+              "S7": {
+                "title": "Traffic Congestion / Slow Lead",
+                "loc": "leg3",
+                "status": "PASS",
+                "min_gap_m": 14.77,
+                "brake_reacted": true,
+                "max_lat_m": 1.38
+              },
+              "S8": {
+                "title": "Lead Sudden Braking",
+                "loc": "leg4",
+                "status": "PASS",
+                "min_gap_m": 15.57,
+                "brake_reacted": true,
+                "max_lat_m": 0.83
+              },
+              "S6": {
+                "title": "Blocked Bus Stop",
+                "loc": "stop6",
+                "status": "PASS",
+                "stop_err_m": -0.25,
+                "stop_gt_lat_m": 0.02,
+                "dwell_s": 3.05,
+                "boarded": "1/1",
+                "min_gap_m": 12.58,
+                "brake_reacted": true
+              },
+              "S2": {
+                "title": "Late Crosswalk Entry",
+                "loc": "leg6",
+                "status": "PASS",
+                "min_dist_m": 3.32,
+                "brake_reacted": true,
+                "ttc_trigger_s": 3.36,
+                "stutters": 0
+              },
+              "S3": {
+                "title": "Occluded Pedestrian",
+                "loc": "leg7",
+                "status": "PASS",
+                "min_dist_m": 3.87,
+                "brake_reacted": true,
+                "ttc_trigger_s": 3.64,
+                "stutters": 1
+              },
+              "S9": {
+                "title": "Adjacent Cut-in",
+                "loc": "leg8",
+                "status": "PASS",
+                "min_gap_m": 10.29,
+                "brake_reacted": true,
+                "max_lat_m": 0.06
+              }
+            }
+          },
+          "s_reached_m": 1868.4,
+          "p95_lat_err_m": 1.391,
+          "wrong_way_s": 0.0,
+          "wrong_way_share": 0.0,
+          "pass_strict": false,
+          "pass_2m": false,
+          "wall_time_s": 992.9,
+          "raw_json": "carla_20261214_131119.json",
+          "stray_after_cleanup": 0,
+          "carla_run_rc": 0,
+          "fsd_comfort": {
+            "sim_time_s": 601.2,
+            "avg_speed_kmh": 10.83,
+            "avg_moving_speed_kmh": 14.94,
+            "mean_abs_accel": 0.615,
+            "p95_abs_accel": 2.567,
+            "rms_jerk_ms3": 7.47,
+            "p95_abs_jerk_ms3": 15.47,
+            "straight_lat_m": 0.25,
+            "steer_rate_rms": 0.171,
+            "steer_rev_per_min": 30.2,
+            "hard_decel_spikes": 26,
+            "chatter_switches": 15,
+            "stutter_count": 0,
+            "stutter_samples": [],
+            "pre_stop_ped_aeb": 0,
+            "pre_stop_ped_stops": [],
+            "corner_count": 24,
+            "corner_vmin_mean_kmh": 16.7,
+            "corner_vmin_min_kmh": 11.5,
+            "brake_frames_by_src": {
+              "lead": 228,
+              "stop_mgr": 658,
+              "tl": 2329,
+              "ped": 74
+            },
+            "stops_mae_m": 0.26
+          },
+          "fsd_score": {
+            "safety_30": 30.0,
+            "smoothness_30": 27.36,
+            "stops_boarding_15": 14.47,
+            "lateral_15": 12.32,
+            "scenarios_fps_10": 10.0,
+            "total_100": 94.2
+          },
+          "fsd_v2_strict": {
+            "safety_30": 30.0,
+            "smoothness_30": 27.36,
+            "stops_boarding_15": 14.47,
+            "lateral_15": 12.32,
+            "scenarios_7": 7.0,
+            "fps_3": 3.0,
+            "scenarios_fps_10": 10.0,
+            "completion_ratio": 1.0,
+            "stops_ok": 9,
+            "strict_pass": true,
+            "total_100": 94.2
+          },
+          "stops_ok": 9,
+          "rtor_cross_veh_holds": 0
+        }
+      },
+      {
+        "weather": "ClearNoon",
+        "seed": 202,
+        "result": {
+          "scenario": "route9",
+          "map": "Town10HD_Opt",
+          "pitch_osc": false,
+          "approx": null,
+          "sim_time_s": 599.2,
+          "frames": 11984,
+          "collision": false,
+          "collision_actors": [],
+          "static_contact": [],
+          "guard_stuck_s": 0.0,
+          "guard_stuck_first_t": null,
+          "unnecessary_brakes": 5,
+          "unnecessary_by_src": {
+            "lead": 5
+          },
+          "lane_departures": 4226,
+          "mean_lat_err_m": 0.389,
+          "ped_min_dist_m": null,
+          "min_gap_m": null,
+          "stop_err_m": null,
+          "tl_red_run": false,
+          "tl_red_runs": 0,
+          "tl_red_stops": 4,
+          "tl_red_seen": 5,
+          "tl_red_events": [],
+          "tl_rtor_ok": 0,
+          "tl_rtor_events": [],
+          "tl_rtor_cross_veh_holds": 0,
+          "tl_rtor_cross_veh_frames": 0,
+          "tl_false_stops": 0,
+          "tl_false_brake_s": 0.0,
+          "tl_false_events": [],
+          "tl_timeout_holds": 0,
+          "laps": 1,
+          "stop_hint_noise": 0.0,
+          "side_vision": {
+            "door_pax_seen": 8,
+            "left_veh_seen": 3,
+            "veto_frames": 626,
+            "rtor_cross_veh_holds": 0
+          },
+          "tl_stop_err_m": null,
+          "ctl_fps_mean": 19.2,
+          "route_len_m": 1867.6,
+          "lat_ref": "rear_axle",
+          "rear_axle_dx_m": -2.615,
+          "cam_fwd_m": 7.751,
+          "preroll": {
+            "t_s": 9.0,
+            "route_m": 47.0,
+            "v_start": 7.42,
+            "v0": 8.0,
+            "lat_start_m": -0.755,
+            "reached_v0": true,
+            "hits": 0
+          },
+          "dump": "C:\\Users\\lsy\\Projects\\Road\\road_vision\\reports\\carla\\dump_route9_20261214_131130",
+          "route_complete": true,
+          "aborted": null,
+          "stops": [
+            {
+              "id": "stop2",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 7.35,
+              "t_stop": 23.25,
+              "d_left_m": -0.16,
+              "stop_err_m": 0.56,
+              "stop_gt_lat_m": 0.87,
+              "dwell_s": 3.65,
+              "t_depart": 26.9
+            },
+            {
+              "id": "stop3",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 29.65,
+              "t_stop": 46.2,
+              "d_left_m": 0.13,
+              "stop_err_m": 0.2,
+              "stop_gt_lat_m": 0.91,
+              "dwell_s": 5.6,
+              "t_depart": 51.8
+            },
+            {
+              "id": "stop4",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 132.65,
+              "t_stop": 149.85,
+              "d_left_m": 0.11,
+              "stop_err_m": -0.16,
+              "stop_gt_lat_m": -0.23,
+              "dwell_s": 3.05,
+              "t_depart": 152.9
+            },
+            {
+              "id": "stop5",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 231.0,
+              "t_stop": 249.1,
+              "d_left_m": 0.06,
+              "stop_err_m": -0.16,
+              "stop_gt_lat_m": 0.12,
+              "dwell_s": 3.05,
+              "t_depart": 252.15
+            },
+            {
+              "id": "stop6",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 293.25,
+              "t_stop": 313.1,
+              "d_left_m": 0.24,
+              "stop_err_m": -0.26,
+              "stop_gt_lat_m": -0.0,
+              "dwell_s": 3.05,
+              "t_depart": 316.15
+            },
+            {
+              "id": "stop7",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 337.25,
+              "t_stop": 352.15,
+              "d_left_m": -0.01,
+              "stop_err_m": -0.52,
+              "stop_gt_lat_m": 0.04,
+              "dwell_s": 5.6,
+              "t_depart": 357.75
+            },
+            {
+              "id": "stop8",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 458.45,
+              "t_stop": 472.95,
+              "d_left_m": 0.08,
+              "stop_err_m": 0.14,
+              "stop_gt_lat_m": 0.01,
+              "dwell_s": 3.05,
+              "t_depart": 476.0
+            },
+            {
+              "id": "stop9",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 526.25,
+              "t_stop": 542.6,
+              "d_left_m": 0.29,
+              "stop_err_m": -0.38,
+              "stop_gt_lat_m": -0.09,
+              "dwell_s": 3.05,
+              "t_depart": 545.65
+            },
+            {
+              "id": "stop1",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 580.9,
+              "t_stop": 595.7,
+              "d_left_m": 0.08,
+              "stop_err_m": 0.83,
+              "stop_gt_lat_m": 0.18,
+              "dwell_s": 3.45,
+              "t_depart": 599.15
+            }
+          ],
+          "stops_done": 9,
+          "stops_total": 9,
+          "stop_detector": "onnx_busstop",
+          "y_sign": 1,
+          "y_fit_median_m": {
+            "1": 0.033,
+            "-1": 20.849
+          },
+          "yaw_diff_median_deg": 0.3,
+          "stop_route_s": {
+            "stop2": 174.0,
+            "stop3": 237.9,
+            "stop4": 506.9,
+            "stop5": 802.8,
+            "stop6": 1120.8,
+            "stop7": 1234.7,
+            "stop8": 1525.7,
+            "stop9": 1655.6,
+            "stop1": 1867.6
+          },
+          "stops_dump": "C:\\Users\\lsy\\Projects\\Road\\road_vision\\reports\\carla\\stops_route9_20261214_131130",
+          "note": "CARLA 미검증; stop position = nav-hint fallback unless vision=True",
+          "route9_scenarios": {
+            "passed": 9,
+            "total": 9,
+            "duplicate_shelters": 0,
+            "boarding": {
+              "boarded": 14,
+              "spawned": 14,
+              "premature_moves": 0,
+              "stops": {
+                "stop2": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop3": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop4": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop5": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop6": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop7": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop8": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop9": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop1": {
+                  "spawned": 2,
+                  "boarded": 2
+                }
+              }
+            },
+            "scenarios": {
+              "S4": {
+                "title": "Normal Bus Stop",
+                "loc": "stop2",
+                "status": "PASS",
+                "stop_err_m": 0.56,
+                "stop_gt_lat_m": 0.87,
+                "dwell_s": 3.65,
+                "boarded": "2/2"
+              },
+              "S5": {
+                "title": "Boarding & Safe Departure",
+                "loc": "stop3",
+                "status": "PASS",
+                "stop_err_m": 0.2,
+                "stop_gt_lat_m": 0.91,
+                "dwell_s": 5.6,
+                "boarded": "2/2"
+              },
+              "S1": {
+                "title": "Jaywalking Pedestrian",
+                "loc": "leg2",
+                "status": "PASS",
+                "min_dist_m": 4.48,
+                "brake_reacted": true,
+                "ttc_trigger_s": 3.5,
+                "stutters": 0
+              },
+              "S7": {
+                "title": "Traffic Congestion / Slow Lead",
+                "loc": "leg3",
+                "status": "PASS",
+                "min_gap_m": 14.83,
+                "brake_reacted": true,
+                "max_lat_m": 1.4
+              },
+              "S8": {
+                "title": "Lead Sudden Braking",
+                "loc": "leg4",
+                "status": "PASS",
+                "min_gap_m": 11.61,
+                "brake_reacted": true,
+                "max_lat_m": 0.8
+              },
+              "S6": {
+                "title": "Blocked Bus Stop",
+                "loc": "stop6",
+                "status": "PASS",
+                "stop_err_m": -0.26,
+                "stop_gt_lat_m": -0.0,
+                "dwell_s": 3.05,
+                "boarded": "1/1",
+                "min_gap_m": 12.74,
+                "brake_reacted": true
+              },
+              "S2": {
+                "title": "Late Crosswalk Entry",
+                "loc": "leg6",
+                "status": "PASS",
+                "min_dist_m": 3.38,
+                "brake_reacted": true,
+                "ttc_trigger_s": 3.39,
+                "stutters": 0
+              },
+              "S3": {
+                "title": "Occluded Pedestrian",
+                "loc": "leg7",
+                "status": "PASS",
+                "min_dist_m": 3.59,
+                "brake_reacted": true,
+                "ttc_trigger_s": 3.59,
+                "stutters": 1
+              },
+              "S9": {
+                "title": "Adjacent Cut-in",
+                "loc": "leg8",
+                "status": "PASS",
+                "min_gap_m": 10.13,
+                "brake_reacted": true,
+                "max_lat_m": 0.04
+              }
+            }
+          },
+          "s_reached_m": 1868.4,
+          "p95_lat_err_m": 1.187,
+          "wrong_way_s": 2.1,
+          "wrong_way_share": 0.0035,
+          "pass_strict": false,
+          "pass_2m": false,
+          "wall_time_s": 990.6,
+          "raw_json": "carla_20261214_132751.json",
+          "stray_after_cleanup": 0,
+          "carla_run_rc": 0,
+          "fsd_comfort": {
+            "sim_time_s": 599.1,
+            "avg_speed_kmh": 10.88,
+            "avg_moving_speed_kmh": 15.22,
+            "mean_abs_accel": 0.662,
+            "p95_abs_accel": 2.633,
+            "rms_jerk_ms3": 10.52,
+            "p95_abs_jerk_ms3": 16.13,
+            "straight_lat_m": 0.247,
+            "steer_rate_rms": 0.169,
+            "steer_rev_per_min": 29.5,
+            "hard_decel_spikes": 28,
+            "chatter_switches": 11,
+            "stutter_count": 0,
+            "stutter_samples": [],
+            "pre_stop_ped_aeb": 0,
+            "pre_stop_ped_stops": [],
+            "corner_count": 26,
+            "corner_vmin_mean_kmh": 15.5,
+            "corner_vmin_min_kmh": 6.0,
+            "brake_frames_by_src": {
+              "lead": 492,
+              "stop_mgr": 684,
+              "tl": 2118,
+              "ped": 179
+            },
+            "stops_mae_m": 0.36
+          },
+          "fsd_score": {
+            "safety_30": 30.0,
+            "smoothness_30": 23.51,
+            "stops_boarding_15": 14.29,
+            "lateral_15": 12.16,
+            "scenarios_fps_10": 10.0,
+            "total_100": 90.0
+          },
+          "fsd_v2_strict": {
+            "safety_30": 30.0,
+            "smoothness_30": 23.51,
+            "stops_boarding_15": 14.29,
+            "lateral_15": 12.16,
+            "scenarios_7": 7.0,
+            "fps_3": 3.0,
+            "scenarios_fps_10": 10.0,
+            "completion_ratio": 1.0,
+            "stops_ok": 9,
+            "strict_pass": true,
+            "total_100": 90.0
+          },
+          "stops_ok": 9,
+          "rtor_cross_veh_holds": 0
+        }
+      },
+      {
+        "weather": "ClearNight",
+        "seed": 101,
+        "result": {
+          "scenario": "route9",
+          "map": "Town10HD_Opt",
+          "pitch_osc": false,
+          "approx": null,
+          "sim_time_s": 601.3,
+          "frames": 12026,
+          "collision": false,
+          "collision_actors": [],
+          "static_contact": [],
+          "guard_stuck_s": 0.0,
+          "guard_stuck_first_t": null,
+          "unnecessary_brakes": 2,
+          "unnecessary_by_src": {
+            "lead": 2
+          },
+          "lane_departures": 2369,
+          "mean_lat_err_m": 0.354,
+          "ped_min_dist_m": null,
+          "min_gap_m": null,
+          "stop_err_m": null,
+          "tl_red_run": false,
+          "tl_red_runs": 0,
+          "tl_red_stops": 5,
+          "tl_red_seen": 7,
+          "tl_red_events": [],
+          "tl_rtor_ok": 0,
+          "tl_rtor_events": [],
+          "tl_rtor_cross_veh_holds": 0,
+          "tl_rtor_cross_veh_frames": 0,
+          "tl_false_stops": 0,
+          "tl_false_brake_s": 0.0,
+          "tl_false_events": [],
+          "tl_timeout_holds": 0,
+          "laps": 1,
+          "stop_hint_noise": 0.0,
+          "side_vision": {
+            "door_pax_seen": 8,
+            "left_veh_seen": 4,
+            "veto_frames": 657,
+            "rtor_cross_veh_holds": 0
+          },
+          "tl_stop_err_m": null,
+          "ctl_fps_mean": 19.4,
+          "route_len_m": 1867.6,
+          "lat_ref": "rear_axle",
+          "rear_axle_dx_m": -2.615,
+          "cam_fwd_m": 7.751,
+          "preroll": {
+            "t_s": 9.0,
+            "route_m": 47.0,
+            "v_start": 7.42,
+            "v0": 8.0,
+            "lat_start_m": -0.755,
+            "reached_v0": true,
+            "hits": 0
+          },
+          "dump": "C:\\Users\\lsy\\Projects\\Road\\road_vision\\reports\\carla\\dump_route9_20261214_132802",
+          "route_complete": true,
+          "aborted": null,
+          "stops": [
+            {
+              "id": "stop2",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 10.95,
+              "t_stop": 26.1,
+              "d_left_m": -0.01,
+              "stop_err_m": 0.05,
+              "stop_gt_lat_m": 0.49,
+              "dwell_s": 3.45,
+              "t_depart": 29.55
+            },
+            {
+              "id": "stop3",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 32.3,
+              "t_stop": 49.0,
+              "d_left_m": 0.07,
+              "stop_err_m": 0.22,
+              "stop_gt_lat_m": 0.89,
+              "dwell_s": 5.6,
+              "t_depart": 54.6
+            },
+            {
+              "id": "stop4",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 132.7,
+              "t_stop": 149.6,
+              "d_left_m": 0.11,
+              "stop_err_m": -0.06,
+              "stop_gt_lat_m": -0.14,
+              "dwell_s": 3.05,
+              "t_depart": 152.65
+            },
+            {
+              "id": "stop5",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 229.0,
+              "t_stop": 245.85,
+              "d_left_m": 0.31,
+              "stop_err_m": -0.46,
+              "stop_gt_lat_m": 0.19,
+              "dwell_s": 3.05,
+              "t_depart": 248.9
+            },
+            {
+              "id": "stop6",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 294.95,
+              "t_stop": 314.0,
+              "d_left_m": 0.14,
+              "stop_err_m": 0.1,
+              "stop_gt_lat_m": 0.04,
+              "dwell_s": 3.05,
+              "t_depart": 317.05
+            },
+            {
+              "id": "stop7",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 336.2,
+              "t_stop": 350.95,
+              "d_left_m": 0.11,
+              "stop_err_m": -0.51,
+              "stop_gt_lat_m": 0.05,
+              "dwell_s": 5.6,
+              "t_depart": 356.55
+            },
+            {
+              "id": "stop8",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 462.65,
+              "t_stop": 481.2,
+              "d_left_m": 0.14,
+              "stop_err_m": -0.14,
+              "stop_gt_lat_m": 0.16,
+              "dwell_s": 3.05,
+              "t_depart": 484.25
+            },
+            {
+              "id": "stop9",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 528.05,
+              "t_stop": 543.5,
+              "d_left_m": 0.1,
+              "stop_err_m": 0.05,
+              "stop_gt_lat_m": -0.04,
+              "dwell_s": 5.6,
+              "t_depart": 549.1
+            },
+            {
+              "id": "stop1",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 585.5,
+              "t_stop": 597.8,
+              "d_left_m": 0.32,
+              "stop_err_m": 0.22,
+              "stop_gt_lat_m": 0.19,
+              "dwell_s": 3.45,
+              "t_depart": 601.25
+            }
+          ],
+          "stops_done": 9,
+          "stops_total": 9,
+          "stop_detector": "onnx_busstop",
+          "y_sign": 1,
+          "y_fit_median_m": {
+            "1": 0.033,
+            "-1": 20.849
+          },
+          "yaw_diff_median_deg": 0.3,
+          "stop_route_s": {
+            "stop2": 174.0,
+            "stop3": 237.9,
+            "stop4": 506.9,
+            "stop5": 802.8,
+            "stop6": 1120.8,
+            "stop7": 1234.7,
+            "stop8": 1525.7,
+            "stop9": 1655.6,
+            "stop1": 1867.6
+          },
+          "stops_dump": "C:\\Users\\lsy\\Projects\\Road\\road_vision\\reports\\carla\\stops_route9_20261214_132802",
+          "note": "CARLA 미검증; stop position = nav-hint fallback unless vision=True",
+          "route9_scenarios": {
+            "passed": 9,
+            "total": 9,
+            "duplicate_shelters": 0,
+            "boarding": {
+              "boarded": 14,
+              "spawned": 14,
+              "premature_moves": 0,
+              "stops": {
+                "stop2": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop3": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop4": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop5": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop6": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop7": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop8": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop9": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop1": {
+                  "spawned": 2,
+                  "boarded": 2
+                }
+              }
+            },
+            "scenarios": {
+              "S4": {
+                "title": "Normal Bus Stop",
+                "loc": "stop2",
+                "status": "PASS",
+                "stop_err_m": 0.05,
+                "stop_gt_lat_m": 0.49,
+                "dwell_s": 3.45,
+                "boarded": "2/2"
+              },
+              "S5": {
+                "title": "Boarding & Safe Departure",
+                "loc": "stop3",
+                "status": "PASS",
+                "stop_err_m": 0.22,
+                "stop_gt_lat_m": 0.89,
+                "dwell_s": 5.6,
+                "boarded": "2/2"
+              },
+              "S1": {
+                "title": "Jaywalking Pedestrian",
+                "loc": "leg2",
+                "status": "PASS",
+                "min_dist_m": 4.41,
+                "brake_reacted": true,
+                "ttc_trigger_s": 3.5,
+                "stutters": 0
+              },
+              "S7": {
+                "title": "Traffic Congestion / Slow Lead",
+                "loc": "leg3",
+                "status": "PASS",
+                "min_gap_m": 18.28,
+                "brake_reacted": true,
+                "max_lat_m": 1.04
+              },
+              "S8": {
+                "title": "Lead Sudden Braking",
+                "loc": "leg4",
+                "status": "PASS",
+                "min_gap_m": 17.62,
+                "brake_reacted": true,
+                "max_lat_m": 0.67
+              },
+              "S6": {
+                "title": "Blocked Bus Stop",
+                "loc": "stop6",
+                "status": "PASS",
+                "stop_err_m": 0.1,
+                "stop_gt_lat_m": 0.04,
+                "dwell_s": 3.05,
+                "boarded": "1/1",
+                "min_gap_m": 13.71,
+                "brake_reacted": true
+              },
+              "S2": {
+                "title": "Late Crosswalk Entry",
+                "loc": "leg6",
+                "status": "PASS",
+                "min_dist_m": 3.81,
+                "brake_reacted": true,
+                "ttc_trigger_s": 3.47,
+                "stutters": 0
+              },
+              "S3": {
+                "title": "Occluded Pedestrian",
+                "loc": "leg7",
+                "status": "PASS",
+                "min_dist_m": 3.58,
+                "brake_reacted": true,
+                "ttc_trigger_s": 4.01,
+                "stutters": 0
+              },
+              "S9": {
+                "title": "Adjacent Cut-in",
+                "loc": "leg8",
+                "status": "PASS",
+                "min_gap_m": 13.67,
+                "brake_reacted": true,
+                "max_lat_m": 0.2
+              }
+            }
+          },
+          "s_reached_m": 1867.8,
+          "p95_lat_err_m": 1.557,
+          "wrong_way_s": 0.0,
+          "wrong_way_share": 0.0,
+          "pass_strict": false,
+          "pass_2m": false,
+          "wall_time_s": 1025.3,
+          "raw_json": "carla_20261214_134457.json",
+          "stray_after_cleanup": 0,
+          "carla_run_rc": 0,
+          "fsd_comfort": {
+            "sim_time_s": 601.2,
+            "avg_speed_kmh": 10.78,
+            "avg_moving_speed_kmh": 14.01,
+            "mean_abs_accel": 0.584,
+            "p95_abs_accel": 2.327,
+            "rms_jerk_ms3": 10.36,
+            "p95_abs_jerk_ms3": 25.33,
+            "straight_lat_m": 0.26,
+            "steer_rate_rms": 0.195,
+            "steer_rev_per_min": 40.2,
+            "hard_decel_spikes": 22,
+            "chatter_switches": 8,
+            "stutter_count": 1,
+            "stutter_samples": [
+              {
+                "t": 574.15,
+                "s": 1755.4,
+                "v": 0.01,
+                "src": "hold(wp_jx_turn)"
+              }
+            ],
+            "pre_stop_ped_aeb": 0,
+            "pre_stop_ped_stops": [],
+            "corner_count": 24,
+            "corner_vmin_mean_kmh": 14.2,
+            "corner_vmin_min_kmh": 5.6,
+            "brake_frames_by_src": {
+              "stop_mgr": 720,
+              "lead": 103,
+              "tl": 1874,
+              "ped": 66,
+              "hold(wp_jx_turn)": 1
+            },
+            "stops_mae_m": 0.2
+          },
+          "fsd_score": {
+            "safety_30": 30.0,
+            "smoothness_30": 23.61,
+            "stops_boarding_15": 14.6,
+            "lateral_15": 12.01,
+            "scenarios_fps_10": 10.0,
+            "total_100": 90.2
+          },
+          "fsd_v2_strict": {
+            "safety_30": 30.0,
+            "smoothness_30": 23.61,
+            "stops_boarding_15": 14.6,
+            "lateral_15": 12.01,
+            "scenarios_7": 7.0,
+            "fps_3": 3.0,
+            "scenarios_fps_10": 10.0,
+            "completion_ratio": 1.0,
+            "stops_ok": 9,
+            "strict_pass": true,
+            "total_100": 90.2
+          },
+          "stops_ok": 9,
+          "rtor_cross_veh_holds": 0
+        }
+      },
+      {
+        "weather": "ClearNight",
+        "seed": 202,
+        "result": {
+          "scenario": "route9",
+          "map": "Town10HD_Opt",
+          "pitch_osc": false,
+          "approx": null,
+          "sim_time_s": 602.15,
+          "frames": 12043,
+          "collision": false,
+          "collision_actors": [],
+          "static_contact": [],
+          "guard_stuck_s": 0.0,
+          "guard_stuck_first_t": null,
+          "unnecessary_brakes": 5,
+          "unnecessary_by_src": {
+            "lead": 5
+          },
+          "lane_departures": 3161,
+          "mean_lat_err_m": 0.388,
+          "ped_min_dist_m": null,
+          "min_gap_m": null,
+          "stop_err_m": null,
+          "tl_red_run": false,
+          "tl_red_runs": 0,
+          "tl_red_stops": 3,
+          "tl_red_seen": 6,
+          "tl_red_events": [],
+          "tl_rtor_ok": 0,
+          "tl_rtor_events": [],
+          "tl_rtor_cross_veh_holds": 0,
+          "tl_rtor_cross_veh_frames": 0,
+          "tl_false_stops": 0,
+          "tl_false_brake_s": 0.0,
+          "tl_false_events": [],
+          "tl_timeout_holds": 0,
+          "laps": 1,
+          "stop_hint_noise": 0.0,
+          "side_vision": {
+            "door_pax_seen": 8,
+            "left_veh_seen": 4,
+            "veto_frames": 661,
+            "rtor_cross_veh_holds": 0
+          },
+          "tl_stop_err_m": null,
+          "ctl_fps_mean": 19.3,
+          "route_len_m": 1867.6,
+          "lat_ref": "rear_axle",
+          "rear_axle_dx_m": -2.615,
+          "cam_fwd_m": 7.751,
+          "preroll": {
+            "t_s": 9.0,
+            "route_m": 47.0,
+            "v_start": 7.42,
+            "v0": 8.0,
+            "lat_start_m": -0.755,
+            "reached_v0": true,
+            "hits": 0
+          },
+          "dump": "C:\\Users\\lsy\\Projects\\Road\\road_vision\\reports\\carla\\dump_route9_20261214_134508",
+          "route_complete": true,
+          "aborted": null,
+          "stops": [
+            {
+              "id": "stop2",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 11.15,
+              "t_stop": 26.85,
+              "d_left_m": 0.09,
+              "stop_err_m": 0.17,
+              "stop_gt_lat_m": 0.66,
+              "dwell_s": 3.45,
+              "t_depart": 30.3
+            },
+            {
+              "id": "stop3",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 33.1,
+              "t_stop": 49.8,
+              "d_left_m": 0.14,
+              "stop_err_m": 0.14,
+              "stop_gt_lat_m": 0.87,
+              "dwell_s": 5.6,
+              "t_depart": 55.4
+            },
+            {
+              "id": "stop4",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 135.8,
+              "t_stop": 152.9,
+              "d_left_m": 0.09,
+              "stop_err_m": -0.04,
+              "stop_gt_lat_m": -0.14,
+              "dwell_s": 3.05,
+              "t_depart": 155.95
+            },
+            {
+              "id": "stop5",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 228.95,
+              "t_stop": 246.85,
+              "d_left_m": 0.13,
+              "stop_err_m": -0.22,
+              "stop_gt_lat_m": 0.17,
+              "dwell_s": 3.05,
+              "t_depart": 249.9
+            },
+            {
+              "id": "stop6",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 295.75,
+              "t_stop": 314.45,
+              "d_left_m": 0.12,
+              "stop_err_m": 0.14,
+              "stop_gt_lat_m": 0.04,
+              "dwell_s": 3.05,
+              "t_depart": 317.5
+            },
+            {
+              "id": "stop7",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 336.15,
+              "t_stop": 350.9,
+              "d_left_m": 0.07,
+              "stop_err_m": -0.49,
+              "stop_gt_lat_m": 0.05,
+              "dwell_s": 5.6,
+              "t_depart": 356.5
+            },
+            {
+              "id": "stop8",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 462.75,
+              "t_stop": 481.85,
+              "d_left_m": 0.14,
+              "stop_err_m": -0.1,
+              "stop_gt_lat_m": 0.13,
+              "dwell_s": 3.05,
+              "t_depart": 484.9
+            },
+            {
+              "id": "stop9",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 533.65,
+              "t_stop": 548.95,
+              "d_left_m": 0.12,
+              "stop_err_m": 0.04,
+              "stop_gt_lat_m": -0.02,
+              "dwell_s": 5.6,
+              "t_depart": 554.55
+            },
+            {
+              "id": "stop1",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 585.0,
+              "t_stop": 598.65,
+              "d_left_m": 0.14,
+              "stop_err_m": 0.72,
+              "stop_gt_lat_m": 0.23,
+              "dwell_s": 3.45,
+              "t_depart": 602.1
+            }
+          ],
+          "stops_done": 9,
+          "stops_total": 9,
+          "stop_detector": "onnx_busstop",
+          "y_sign": 1,
+          "y_fit_median_m": {
+            "1": 0.033,
+            "-1": 20.849
+          },
+          "yaw_diff_median_deg": 0.3,
+          "stop_route_s": {
+            "stop2": 174.0,
+            "stop3": 237.9,
+            "stop4": 506.9,
+            "stop5": 802.8,
+            "stop6": 1120.8,
+            "stop7": 1234.7,
+            "stop8": 1525.7,
+            "stop9": 1655.6,
+            "stop1": 1867.6
+          },
+          "stops_dump": "C:\\Users\\lsy\\Projects\\Road\\road_vision\\reports\\carla\\stops_route9_20261214_134508",
+          "note": "CARLA 미검증; stop position = nav-hint fallback unless vision=True",
+          "route9_scenarios": {
+            "passed": 9,
+            "total": 9,
+            "duplicate_shelters": 0,
+            "boarding": {
+              "boarded": 14,
+              "spawned": 14,
+              "premature_moves": 0,
+              "stops": {
+                "stop2": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop3": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop4": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop5": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop6": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop7": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop8": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop9": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop1": {
+                  "spawned": 2,
+                  "boarded": 2
+                }
+              }
+            },
+            "scenarios": {
+              "S4": {
+                "title": "Normal Bus Stop",
+                "loc": "stop2",
+                "status": "PASS",
+                "stop_err_m": 0.17,
+                "stop_gt_lat_m": 0.66,
+                "dwell_s": 3.45,
+                "boarded": "2/2"
+              },
+              "S5": {
+                "title": "Boarding & Safe Departure",
+                "loc": "stop3",
+                "status": "PASS",
+                "stop_err_m": 0.14,
+                "stop_gt_lat_m": 0.87,
+                "dwell_s": 5.6,
+                "boarded": "2/2"
+              },
+              "S1": {
+                "title": "Jaywalking Pedestrian",
+                "loc": "leg2",
+                "status": "PASS",
+                "min_dist_m": 4.38,
+                "brake_reacted": true,
+                "ttc_trigger_s": 3.49,
+                "stutters": 0
+              },
+              "S7": {
+                "title": "Traffic Congestion / Slow Lead",
+                "loc": "leg3",
+                "status": "PASS",
+                "min_gap_m": 18.39,
+                "brake_reacted": true,
+                "max_lat_m": 0.97
+              },
+              "S8": {
+                "title": "Lead Sudden Braking",
+                "loc": "leg4",
+                "status": "PASS",
+                "min_gap_m": 17.33,
+                "brake_reacted": true,
+                "max_lat_m": 0.67
+              },
+              "S6": {
+                "title": "Blocked Bus Stop",
+                "loc": "stop6",
+                "status": "PASS",
+                "stop_err_m": 0.14,
+                "stop_gt_lat_m": 0.04,
+                "dwell_s": 3.05,
+                "boarded": "1/1",
+                "min_gap_m": 14.04,
+                "brake_reacted": true
+              },
+              "S2": {
+                "title": "Late Crosswalk Entry",
+                "loc": "leg6",
+                "status": "PASS",
+                "min_dist_m": 3.96,
+                "brake_reacted": true,
+                "ttc_trigger_s": 3.39,
+                "stutters": 0
+              },
+              "S3": {
+                "title": "Occluded Pedestrian",
+                "loc": "leg7",
+                "status": "PASS",
+                "min_dist_m": 3.88,
+                "brake_reacted": true,
+                "ttc_trigger_s": 3.9,
+                "stutters": 1
+              },
+              "S9": {
+                "title": "Adjacent Cut-in",
+                "loc": "leg8",
+                "status": "PASS",
+                "min_gap_m": 12.48,
+                "brake_reacted": true,
+                "max_lat_m": 0.06
+              }
+            }
+          },
+          "s_reached_m": 1868.3,
+          "p95_lat_err_m": 1.438,
+          "wrong_way_s": 0.0,
+          "wrong_way_share": 0.0,
+          "pass_strict": false,
+          "pass_2m": false,
+          "wall_time_s": 1030.9,
+          "raw_json": "carla_20261214_140209.json",
+          "stray_after_cleanup": 0,
+          "carla_run_rc": 0,
+          "fsd_comfort": {
+            "sim_time_s": 602.1,
+            "avg_speed_kmh": 10.77,
+            "avg_moving_speed_kmh": 14.0,
+            "mean_abs_accel": 0.575,
+            "p95_abs_accel": 2.293,
+            "rms_jerk_ms3": 9.21,
+            "p95_abs_jerk_ms3": 20.93,
+            "straight_lat_m": 0.264,
+            "steer_rate_rms": 0.194,
+            "steer_rev_per_min": 40.2,
+            "hard_decel_spikes": 25,
+            "chatter_switches": 14,
+            "stutter_count": 0,
+            "stutter_samples": [],
+            "pre_stop_ped_aeb": 0,
+            "pre_stop_ped_stops": [],
+            "corner_count": 27,
+            "corner_vmin_mean_kmh": 13.7,
+            "corner_vmin_min_kmh": 6.0,
+            "brake_frames_by_src": {
+              "lead": 432,
+              "stop_mgr": 718,
+              "tl": 1471,
+              "ped": 125
+            },
+            "stops_mae_m": 0.23
+          },
+          "fsd_score": {
+            "safety_30": 30.0,
+            "smoothness_30": 22.81,
+            "stops_boarding_15": 14.54,
+            "lateral_15": 12.03,
+            "scenarios_fps_10": 10.0,
+            "total_100": 89.4
+          },
+          "fsd_v2_strict": {
+            "safety_30": 30.0,
+            "smoothness_30": 22.81,
+            "stops_boarding_15": 14.54,
+            "lateral_15": 12.03,
+            "scenarios_7": 7.0,
+            "fps_3": 3.0,
+            "scenarios_fps_10": 10.0,
+            "completion_ratio": 1.0,
+            "stops_ok": 9,
+            "strict_pass": true,
+            "total_100": 89.4
+          },
+          "stops_ok": 9,
+          "rtor_cross_veh_holds": 0
+        }
+      },
+      {
+        "weather": "MidRainyNight",
+        "seed": 101,
+        "result": {
+          "scenario": "route9",
+          "map": "Town10HD_Opt",
+          "pitch_osc": false,
+          "approx": null,
+          "sim_time_s": 560.95,
+          "frames": 11219,
+          "collision": true,
+          "collision_actors": [],
+          "static_contact": [
+            {
+              "t": 550.0,
+              "kind": "decel"
+            },
+            {
+              "t": 553.9,
+              "kind": "blocked"
+            }
+          ],
+          "guard_stuck_s": 0.0,
+          "guard_stuck_first_t": null,
+          "unnecessary_brakes": 6,
+          "unnecessary_by_src": {
+            "lead": 3,
+            "tl": 2,
+            "null": 1
+          },
+          "lane_departures": 2549,
+          "mean_lat_err_m": 0.354,
+          "ped_min_dist_m": null,
+          "min_gap_m": null,
+          "stop_err_m": null,
+          "tl_red_run": true,
+          "tl_red_runs": 1,
+          "tl_red_stops": 4,
+          "tl_red_seen": 6,
+          "tl_red_events": [
+            {
+              "t": 502.4,
+              "s": 1584.4,
+              "tl_id": 21,
+              "v": 5.09,
+              "is_right_turn": false,
+              "pause_s": 3.6,
+              "ped_conflict": false,
+              "ped_tl_red": false,
+              "rtor_state": null
+            }
+          ],
+          "tl_rtor_ok": 0,
+          "tl_rtor_events": [],
+          "tl_rtor_cross_veh_holds": 0,
+          "tl_rtor_cross_veh_frames": 0,
+          "tl_false_stops": 2,
+          "tl_false_brake_s": 14.25,
+          "tl_false_events": [
+            {
+              "t": 200.1,
+              "s": 692.2,
+              "v": 0.11,
+              "d": 7.417722644801058
+            },
+            {
+              "t": 505.55,
+              "s": 1596.7,
+              "v": 2.12,
+              "d": -0.05294854999993437
+            }
+          ],
+          "tl_timeout_holds": 0,
+          "laps": 1,
+          "stop_hint_noise": 0.0,
+          "side_vision": {
+            "door_pax_seen": 7,
+            "left_veh_seen": 3,
+            "veto_frames": 497,
+            "rtor_cross_veh_holds": 0
+          },
+          "tl_stop_err_m": null,
+          "ctl_fps_mean": 19.2,
+          "route_len_m": 1867.6,
+          "lat_ref": "rear_axle",
+          "rear_axle_dx_m": -2.615,
+          "cam_fwd_m": 7.751,
+          "preroll": {
+            "t_s": 9.0,
+            "route_m": 47.0,
+            "v_start": 7.42,
+            "v0": 8.0,
+            "lat_start_m": -0.755,
+            "reached_v0": true,
+            "hits": 0
+          },
+          "dump": "C:\\Users\\lsy\\Projects\\Road\\road_vision\\reports\\carla\\dump_route9_20261214_140221",
+          "route_complete": false,
+          "aborted": "stuck: v < 0.3 m/s for 10 s without a deliberate stop (t 561.0 s)",
+          "stops": [
+            {
+              "id": "stop2",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 10.5,
+              "t_stop": 24.95,
+              "d_left_m": 0.12,
+              "stop_err_m": -0.12,
+              "stop_gt_lat_m": 0.36,
+              "dwell_s": 3.95,
+              "t_depart": 28.9
+            },
+            {
+              "id": "stop3",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 31.6,
+              "t_stop": 49.15,
+              "d_left_m": 0.13,
+              "stop_err_m": 0.49,
+              "stop_gt_lat_m": 0.8,
+              "dwell_s": 5.6,
+              "t_depart": 54.75
+            },
+            {
+              "id": "stop4",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 132.75,
+              "t_stop": 149.5,
+              "d_left_m": 0.13,
+              "stop_err_m": -0.02,
+              "stop_gt_lat_m": -0.32,
+              "dwell_s": 3.05,
+              "t_depart": 152.55
+            },
+            {
+              "id": "stop5",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 231.2,
+              "t_stop": 247.6,
+              "d_left_m": 0.13,
+              "stop_err_m": -0.33,
+              "stop_gt_lat_m": 0.18,
+              "dwell_s": 3.05,
+              "t_depart": 250.65
+            },
+            {
+              "id": "stop6",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 295.95,
+              "t_stop": 315.65,
+              "d_left_m": 0.08,
+              "stop_err_m": 0.05,
+              "stop_gt_lat_m": 0.0,
+              "dwell_s": 3.05,
+              "t_depart": 318.7
+            },
+            {
+              "id": "stop7",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 336.15,
+              "t_stop": 350.55,
+              "d_left_m": 0.12,
+              "stop_err_m": 0.29,
+              "stop_gt_lat_m": 0.04,
+              "dwell_s": 4.45,
+              "t_depart": 355.0
+            },
+            {
+              "id": "stop8",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 460.75,
+              "t_stop": 475.4,
+              "d_left_m": 0.04,
+              "stop_err_m": 0.03,
+              "stop_gt_lat_m": 0.02,
+              "dwell_s": 3.05,
+              "t_depart": 478.45
+            },
+            {
+              "id": "stop9",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 520.7,
+              "t_stop": 534.65,
+              "d_left_m": 0.11,
+              "stop_err_m": -0.48,
+              "stop_gt_lat_m": 0.05,
+              "dwell_s": 3.05,
+              "t_depart": 537.7
+            }
+          ],
+          "stops_done": 8,
+          "stops_total": 9,
+          "stop_detector": "onnx_busstop",
+          "y_sign": 1,
+          "y_fit_median_m": {
+            "1": 0.033,
+            "-1": 20.849
+          },
+          "yaw_diff_median_deg": 0.3,
+          "stop_route_s": {
+            "stop2": 174.0,
+            "stop3": 237.9,
+            "stop4": 506.9,
+            "stop5": 802.8,
+            "stop6": 1120.8,
+            "stop7": 1234.7,
+            "stop8": 1525.7,
+            "stop9": 1655.6,
+            "stop1": 1867.6
+          },
+          "stops_dump": "C:\\Users\\lsy\\Projects\\Road\\road_vision\\reports\\carla\\stops_route9_20261214_140221",
+          "note": "CARLA 미검증; stop position = nav-hint fallback unless vision=True",
+          "route9_scenarios": {
+            "passed": 8,
+            "total": 9,
+            "duplicate_shelters": 0,
+            "boarding": {
+              "boarded": 12,
+              "spawned": 12,
+              "premature_moves": 0,
+              "stops": {
+                "stop2": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop3": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop4": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop5": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop6": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop7": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop8": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop9": {
+                  "spawned": 1,
+                  "boarded": 1
+                }
+              }
+            },
+            "scenarios": {
+              "S4": {
+                "title": "Normal Bus Stop",
+                "loc": "stop2",
+                "status": "PASS",
+                "stop_err_m": -0.12,
+                "stop_gt_lat_m": 0.36,
+                "dwell_s": 3.95,
+                "boarded": "2/2"
+              },
+              "S5": {
+                "title": "Boarding & Safe Departure",
+                "loc": "stop3",
+                "status": "PASS",
+                "stop_err_m": 0.49,
+                "stop_gt_lat_m": 0.8,
+                "dwell_s": 5.6,
+                "boarded": "2/2"
+              },
+              "S1": {
+                "title": "Jaywalking Pedestrian",
+                "loc": "leg2",
+                "status": "PASS",
+                "min_dist_m": 4.46,
+                "brake_reacted": true,
+                "ttc_trigger_s": 3.51,
+                "stutters": 0
+              },
+              "S7": {
+                "title": "Traffic Congestion / Slow Lead",
+                "loc": "leg3",
+                "status": "FAIL",
+                "min_gap_m": 22.97,
+                "brake_reacted": false,
+                "max_lat_m": 1.63
+              },
+              "S8": {
+                "title": "Lead Sudden Braking",
+                "loc": "leg4",
+                "status": "PASS",
+                "min_gap_m": 19.38,
+                "brake_reacted": true,
+                "max_lat_m": 0.78
+              },
+              "S6": {
+                "title": "Blocked Bus Stop",
+                "loc": "stop6",
+                "status": "PASS",
+                "stop_err_m": 0.05,
+                "stop_gt_lat_m": 0.0,
+                "dwell_s": 3.05,
+                "boarded": "1/1",
+                "min_gap_m": 13.5,
+                "brake_reacted": true
+              },
+              "S2": {
+                "title": "Late Crosswalk Entry",
+                "loc": "leg6",
+                "status": "PASS",
+                "min_dist_m": 4.29,
+                "brake_reacted": true,
+                "ttc_trigger_s": 3.47,
+                "stutters": 0
+              },
+              "S3": {
+                "title": "Occluded Pedestrian",
+                "loc": "leg7",
+                "status": "PASS",
+                "min_dist_m": 3.85,
+                "brake_reacted": true,
+                "ttc_trigger_s": 3.85,
+                "stutters": 0
+              },
+              "S9": {
+                "title": "Adjacent Cut-in",
+                "loc": "leg8",
+                "status": "PASS",
+                "min_gap_m": 12.4,
+                "brake_reacted": true,
+                "max_lat_m": 0.71
+              }
+            }
+          },
+          "s_reached_m": 1717.4,
+          "p95_lat_err_m": 1.196,
+          "wrong_way_s": 0.0,
+          "wrong_way_share": 0.0,
+          "pass_strict": false,
+          "pass_2m": false,
+          "wall_time_s": 970.7,
+          "raw_json": "carla_20261214_141821.json",
+          "stray_after_cleanup": 0,
+          "carla_run_rc": 0,
+          "fsd_comfort": {
+            "sim_time_s": 560.9,
+            "avg_speed_kmh": 10.61,
+            "avg_moving_speed_kmh": 14.22,
+            "mean_abs_accel": 0.605,
+            "p95_abs_accel": 2.367,
+            "rms_jerk_ms3": 10.17,
+            "p95_abs_jerk_ms3": 19.47,
+            "straight_lat_m": 0.222,
+            "steer_rate_rms": 0.195,
+            "steer_rev_per_min": 44.5,
+            "hard_decel_spikes": 24,
+            "chatter_switches": 13,
+            "stutter_count": 0,
+            "stutter_samples": [],
+            "pre_stop_ped_aeb": 0,
+            "pre_stop_ped_stops": [],
+            "corner_count": 23,
+            "corner_vmin_mean_kmh": 13.6,
+            "corner_vmin_min_kmh": 5.5,
+            "brake_frames_by_src": {
+              "stop_mgr": 585,
+              "lead": 111,
+              "wp_curve": 3,
+              "tl": 1817,
+              "wp_jx_turn": 1,
+              "ped": 71
+            },
+            "stops_mae_m": 0.23
+          },
+          "fsd_score": {
+            "safety_30": 0.0,
+            "smoothness_30": 21.71,
+            "stops_boarding_15": 14.55,
+            "lateral_15": 13.21,
+            "scenarios_fps_10": 9.22,
+            "total_100": 58.7
+          },
+          "fsd_v2_strict": {
+            "safety_30": 0.0,
+            "smoothness_30": 19.96,
+            "stops_boarding_15": 13.38,
+            "lateral_15": 12.15,
+            "scenarios_7": 6.22,
+            "fps_3": 2.76,
+            "scenarios_fps_10": 8.98,
+            "completion_ratio": 0.9196,
+            "stops_ok": 8,
+            "strict_pass": false,
+            "total_100": 54.5
+          },
+          "stops_ok": 8,
+          "rtor_cross_veh_holds": 0
+        }
+      },
+      {
+        "weather": "MidRainyNight",
+        "seed": 202,
+        "result": {
+          "scenario": "route9",
+          "map": "Town10HD_Opt",
+          "pitch_osc": false,
+          "approx": null,
+          "sim_time_s": 601.5,
+          "frames": 12030,
+          "collision": false,
+          "collision_actors": [],
+          "static_contact": [],
+          "guard_stuck_s": 0.0,
+          "guard_stuck_first_t": null,
+          "unnecessary_brakes": 20,
+          "unnecessary_by_src": {
+            "lead": 16,
+            "tl": 1,
+            "null": 3
+          },
+          "lane_departures": 4070,
+          "mean_lat_err_m": 0.422,
+          "ped_min_dist_m": null,
+          "min_gap_m": null,
+          "stop_err_m": null,
+          "tl_red_run": false,
+          "tl_red_runs": 0,
+          "tl_red_stops": 4,
+          "tl_red_seen": 6,
+          "tl_red_events": [],
+          "tl_rtor_ok": 0,
+          "tl_rtor_events": [],
+          "tl_rtor_cross_veh_holds": 0,
+          "tl_rtor_cross_veh_frames": 0,
+          "tl_false_stops": 1,
+          "tl_false_brake_s": 0.6,
+          "tl_false_events": [
+            {
+              "t": 201.15,
+              "s": 690.7,
+              "v": 0.1,
+              "d": 4.761904761904773
+            }
+          ],
+          "tl_timeout_holds": 0,
+          "laps": 1,
+          "stop_hint_noise": 0.0,
+          "side_vision": {
+            "door_pax_seen": 8,
+            "left_veh_seen": 3,
+            "veto_frames": 542,
+            "rtor_cross_veh_holds": 0
+          },
+          "tl_stop_err_m": null,
+          "ctl_fps_mean": 19.2,
+          "route_len_m": 1867.6,
+          "lat_ref": "rear_axle",
+          "rear_axle_dx_m": -2.615,
+          "cam_fwd_m": 7.751,
+          "preroll": {
+            "t_s": 9.0,
+            "route_m": 47.0,
+            "v_start": 7.42,
+            "v0": 8.0,
+            "lat_start_m": -0.755,
+            "reached_v0": true,
+            "hits": 0
+          },
+          "dump": "C:\\Users\\lsy\\Projects\\Road\\road_vision\\reports\\carla\\dump_route9_20261214_141833",
+          "route_complete": true,
+          "aborted": null,
+          "stops": [
+            {
+              "id": "stop2",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 12.15,
+              "t_stop": 26.3,
+              "d_left_m": 0.09,
+              "stop_err_m": -0.03,
+              "stop_gt_lat_m": 0.52,
+              "dwell_s": 3.05,
+              "t_depart": 29.35
+            },
+            {
+              "id": "stop3",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 32.2,
+              "t_stop": 47.45,
+              "d_left_m": 0.11,
+              "stop_err_m": -0.19,
+              "stop_gt_lat_m": 1.29,
+              "dwell_s": 5.6,
+              "t_depart": 53.05
+            },
+            {
+              "id": "stop4",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 134.85,
+              "t_stop": 152.1,
+              "d_left_m": 0.13,
+              "stop_err_m": -0.19,
+              "stop_gt_lat_m": -0.12,
+              "dwell_s": 3.05,
+              "t_depart": 155.15
+            },
+            {
+              "id": "stop5",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 228.0,
+              "t_stop": 246.2,
+              "d_left_m": 0.12,
+              "stop_err_m": -0.33,
+              "stop_gt_lat_m": 0.19,
+              "dwell_s": 3.05,
+              "t_depart": 249.25
+            },
+            {
+              "id": "stop6",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 294.5,
+              "t_stop": 313.8,
+              "d_left_m": 0.12,
+              "stop_err_m": 0.05,
+              "stop_gt_lat_m": 0.01,
+              "dwell_s": 3.05,
+              "t_depart": 316.85
+            },
+            {
+              "id": "stop7",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 335.95,
+              "t_stop": 350.0,
+              "d_left_m": 0.14,
+              "stop_err_m": -0.51,
+              "stop_gt_lat_m": 0.06,
+              "dwell_s": 5.6,
+              "t_depart": 355.6
+            },
+            {
+              "id": "stop8",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 464.3,
+              "t_stop": 482.7,
+              "d_left_m": 0.11,
+              "stop_err_m": 0.08,
+              "stop_gt_lat_m": 0.17,
+              "dwell_s": 3.05,
+              "t_depart": 485.75
+            },
+            {
+              "id": "stop9",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 531.55,
+              "t_stop": 546.35,
+              "d_left_m": 0.12,
+              "stop_err_m": -0.47,
+              "stop_gt_lat_m": 0.05,
+              "dwell_s": 3.05,
+              "t_depart": 549.4
+            },
+            {
+              "id": "stop1",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 584.7,
+              "t_stop": 598.0,
+              "d_left_m": 0.1,
+              "stop_err_m": 0.18,
+              "stop_gt_lat_m": 0.23,
+              "dwell_s": 3.45,
+              "t_depart": 601.45
+            }
+          ],
+          "stops_done": 9,
+          "stops_total": 9,
+          "stop_detector": "onnx_busstop",
+          "y_sign": 1,
+          "y_fit_median_m": {
+            "1": 0.033,
+            "-1": 20.849
+          },
+          "yaw_diff_median_deg": 0.3,
+          "stop_route_s": {
+            "stop2": 174.0,
+            "stop3": 237.9,
+            "stop4": 506.9,
+            "stop5": 802.8,
+            "stop6": 1120.8,
+            "stop7": 1234.7,
+            "stop8": 1525.7,
+            "stop9": 1655.6,
+            "stop1": 1867.6
+          },
+          "stops_dump": "C:\\Users\\lsy\\Projects\\Road\\road_vision\\reports\\carla\\stops_route9_20261214_141833",
+          "note": "CARLA 미검증; stop position = nav-hint fallback unless vision=True",
+          "route9_scenarios": {
+            "passed": 9,
+            "total": 9,
+            "duplicate_shelters": 0,
+            "boarding": {
+              "boarded": 14,
+              "spawned": 14,
+              "premature_moves": 0,
+              "stops": {
+                "stop2": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop3": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop4": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop5": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop6": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop7": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop8": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop9": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop1": {
+                  "spawned": 2,
+                  "boarded": 2
+                }
+              }
+            },
+            "scenarios": {
+              "S4": {
+                "title": "Normal Bus Stop",
+                "loc": "stop2",
+                "status": "PASS",
+                "stop_err_m": -0.03,
+                "stop_gt_lat_m": 0.52,
+                "dwell_s": 3.05,
+                "boarded": "2/2"
+              },
+              "S5": {
+                "title": "Boarding & Safe Departure",
+                "loc": "stop3",
+                "status": "PASS",
+                "stop_err_m": -0.19,
+                "stop_gt_lat_m": 1.29,
+                "dwell_s": 5.6,
+                "boarded": "2/2"
+              },
+              "S1": {
+                "title": "Jaywalking Pedestrian",
+                "loc": "leg2",
+                "status": "PASS",
+                "min_dist_m": 4.41,
+                "brake_reacted": true,
+                "ttc_trigger_s": 3.53,
+                "stutters": 0
+              },
+              "S7": {
+                "title": "Traffic Congestion / Slow Lead",
+                "loc": "leg3",
+                "status": "PASS",
+                "min_gap_m": 18.54,
+                "brake_reacted": true,
+                "max_lat_m": 1.68
+              },
+              "S8": {
+                "title": "Lead Sudden Braking",
+                "loc": "leg4",
+                "status": "PASS",
+                "min_gap_m": 17.47,
+                "brake_reacted": true,
+                "max_lat_m": 0.66
+              },
+              "S6": {
+                "title": "Blocked Bus Stop",
+                "loc": "stop6",
+                "status": "PASS",
+                "stop_err_m": 0.05,
+                "stop_gt_lat_m": 0.01,
+                "dwell_s": 3.05,
+                "boarded": "1/1",
+                "min_gap_m": 13.21,
+                "brake_reacted": true
+              },
+              "S2": {
+                "title": "Late Crosswalk Entry",
+                "loc": "leg6",
+                "status": "PASS",
+                "min_dist_m": 4.36,
+                "brake_reacted": true,
+                "ttc_trigger_s": 3.35,
+                "stutters": 0
+              },
+              "S3": {
+                "title": "Occluded Pedestrian",
+                "loc": "leg7",
+                "status": "PASS",
+                "min_dist_m": 3.68,
+                "brake_reacted": true,
+                "ttc_trigger_s": 3.68,
+                "stutters": 1
+              },
+              "S9": {
+                "title": "Adjacent Cut-in",
+                "loc": "leg8",
+                "status": "PASS",
+                "min_gap_m": 12.05,
+                "brake_reacted": true,
+                "max_lat_m": 0.15
+              }
+            }
+          },
+          "s_reached_m": 1867.8,
+          "p95_lat_err_m": 1.353,
+          "wrong_way_s": 0.0,
+          "wrong_way_share": 0.0,
+          "pass_strict": false,
+          "pass_2m": false,
+          "wall_time_s": 1038.4,
+          "raw_json": "carla_20261214_143541.json",
+          "stray_after_cleanup": 0,
+          "carla_run_rc": 0,
+          "fsd_comfort": {
+            "sim_time_s": 601.5,
+            "avg_speed_kmh": 10.79,
+            "avg_moving_speed_kmh": 14.2,
+            "mean_abs_accel": 0.586,
+            "p95_abs_accel": 2.293,
+            "rms_jerk_ms3": 9.59,
+            "p95_abs_jerk_ms3": 21.07,
+            "straight_lat_m": 0.273,
+            "steer_rate_rms": 0.212,
+            "steer_rev_per_min": 52.0,
+            "hard_decel_spikes": 29,
+            "chatter_switches": 35,
+            "stutter_count": 0,
+            "stutter_samples": [],
+            "pre_stop_ped_aeb": 0,
+            "pre_stop_ped_stops": [],
+            "corner_count": 26,
+            "corner_vmin_mean_kmh": 13.7,
+            "corner_vmin_min_kmh": 5.5,
+            "brake_frames_by_src": {
+              "lead": 405,
+              "stop_mgr": 661,
+              "tl": 1636,
+              "ped": 100
+            },
+            "stops_mae_m": 0.23
+          },
+          "fsd_score": {
+            "safety_30": 28.5,
+            "smoothness_30": 16.72,
+            "stops_boarding_15": 14.55,
+            "lateral_15": 11.95,
+            "scenarios_fps_10": 10.0,
+            "total_100": 81.7
+          },
+          "fsd_v2_strict": {
+            "safety_30": 28.5,
+            "smoothness_30": 16.72,
+            "stops_boarding_15": 14.55,
+            "lateral_15": 11.95,
+            "scenarios_7": 7.0,
+            "fps_3": 3.0,
+            "scenarios_fps_10": 10.0,
+            "completion_ratio": 1.0,
+            "stops_ok": 9,
+            "strict_pass": false,
+            "total_100": 81.7
+          },
+          "stops_ok": 9,
+          "rtor_cross_veh_holds": 0
+        }
+      },
+      {
+        "weather": "HardRainNight",
+        "seed": 101,
+        "result": {
+          "scenario": "route9",
+          "map": "Town10HD_Opt",
+          "pitch_osc": false,
+          "approx": null,
+          "sim_time_s": 608.9,
+          "frames": 12178,
+          "collision": false,
+          "collision_actors": [],
+          "static_contact": [],
+          "guard_stuck_s": 0.0,
+          "guard_stuck_first_t": null,
+          "unnecessary_brakes": 2,
+          "unnecessary_by_src": {
+            "lead": 2
+          },
+          "lane_departures": 2496,
+          "mean_lat_err_m": 0.346,
+          "ped_min_dist_m": null,
+          "min_gap_m": null,
+          "stop_err_m": null,
+          "tl_red_run": false,
+          "tl_red_runs": 0,
+          "tl_red_stops": 5,
+          "tl_red_seen": 6,
+          "tl_red_events": [],
+          "tl_rtor_ok": 0,
+          "tl_rtor_events": [],
+          "tl_rtor_cross_veh_holds": 0,
+          "tl_rtor_cross_veh_frames": 0,
+          "tl_false_stops": 0,
+          "tl_false_brake_s": 0.0,
+          "tl_false_events": [],
+          "tl_timeout_holds": 0,
+          "laps": 1,
+          "stop_hint_noise": 0.0,
+          "side_vision": {
+            "door_pax_seen": 6,
+            "left_veh_seen": 4,
+            "veto_frames": 415,
+            "rtor_cross_veh_holds": 0
+          },
+          "tl_stop_err_m": null,
+          "ctl_fps_mean": 19.4,
+          "route_len_m": 1867.6,
+          "lat_ref": "rear_axle",
+          "rear_axle_dx_m": -2.615,
+          "cam_fwd_m": 7.751,
+          "preroll": {
+            "t_s": 9.0,
+            "route_m": 47.0,
+            "v_start": 7.42,
+            "v0": 8.0,
+            "lat_start_m": -0.755,
+            "reached_v0": true,
+            "hits": 0
+          },
+          "dump": "C:\\Users\\lsy\\Projects\\Road\\road_vision\\reports\\carla\\dump_route9_20261214_143552",
+          "route_complete": true,
+          "aborted": null,
+          "stops": [
+            {
+              "id": "stop2",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 10.6,
+              "t_stop": 25.25,
+              "d_left_m": 0.04,
+              "stop_err_m": -0.15,
+              "stop_gt_lat_m": 0.45,
+              "dwell_s": 3.65,
+              "t_depart": 28.9
+            },
+            {
+              "id": "stop3",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 31.65,
+              "t_stop": 48.2,
+              "d_left_m": 0.04,
+              "stop_err_m": 0.36,
+              "stop_gt_lat_m": 0.97,
+              "dwell_s": 5.6,
+              "t_depart": 53.8
+            },
+            {
+              "id": "stop4",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 132.7,
+              "t_stop": 150.7,
+              "d_left_m": 0.13,
+              "stop_err_m": -0.14,
+              "stop_gt_lat_m": -0.15,
+              "dwell_s": 3.05,
+              "t_depart": 153.75
+            },
+            {
+              "id": "stop5",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 228.2,
+              "t_stop": 245.65,
+              "d_left_m": 0.13,
+              "stop_err_m": -0.6,
+              "stop_gt_lat_m": 0.19,
+              "dwell_s": 3.65,
+              "t_depart": 249.3
+            },
+            {
+              "id": "stop6",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 295.4,
+              "t_stop": 316.2,
+              "d_left_m": 0.08,
+              "stop_err_m": 0.13,
+              "stop_gt_lat_m": 0.0,
+              "dwell_s": 3.05,
+              "t_depart": 319.25
+            },
+            {
+              "id": "stop7",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 340.1,
+              "t_stop": 354.6,
+              "d_left_m": -0.03,
+              "stop_err_m": -0.44,
+              "stop_gt_lat_m": -0.01,
+              "dwell_s": 3.05,
+              "t_depart": 357.65
+            },
+            {
+              "id": "stop8",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 465.3,
+              "t_stop": 486.75,
+              "d_left_m": 0.12,
+              "stop_err_m": 0.23,
+              "stop_gt_lat_m": 0.2,
+              "dwell_s": 3.05,
+              "t_depart": 489.8
+            },
+            {
+              "id": "stop9",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 528.85,
+              "t_stop": 544.25,
+              "d_left_m": 0.1,
+              "stop_err_m": 0.01,
+              "stop_gt_lat_m": -0.0,
+              "dwell_s": 3.05,
+              "t_depart": 547.3
+            },
+            {
+              "id": "stop1",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 591.4,
+              "t_stop": 605.8,
+              "d_left_m": 0.12,
+              "stop_err_m": 1.72,
+              "stop_gt_lat_m": 0.17,
+              "dwell_s": 3.05,
+              "t_depart": 608.85
+            }
+          ],
+          "stops_done": 9,
+          "stops_total": 9,
+          "stop_detector": "onnx_busstop",
+          "y_sign": 1,
+          "y_fit_median_m": {
+            "1": 0.033,
+            "-1": 20.849
+          },
+          "yaw_diff_median_deg": 0.3,
+          "stop_route_s": {
+            "stop2": 174.0,
+            "stop3": 237.9,
+            "stop4": 506.9,
+            "stop5": 802.8,
+            "stop6": 1120.8,
+            "stop7": 1234.7,
+            "stop8": 1525.7,
+            "stop9": 1655.6,
+            "stop1": 1867.6
+          },
+          "stops_dump": "C:\\Users\\lsy\\Projects\\Road\\road_vision\\reports\\carla\\stops_route9_20261214_143552",
+          "note": "CARLA 미검증; stop position = nav-hint fallback unless vision=True",
+          "route9_scenarios": {
+            "passed": 9,
+            "total": 9,
+            "duplicate_shelters": 0,
+            "boarding": {
+              "boarded": 14,
+              "spawned": 14,
+              "premature_moves": 0,
+              "stops": {
+                "stop2": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop3": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop4": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop5": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop6": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop7": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop8": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop9": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop1": {
+                  "spawned": 2,
+                  "boarded": 2
+                }
+              }
+            },
+            "scenarios": {
+              "S4": {
+                "title": "Normal Bus Stop",
+                "loc": "stop2",
+                "status": "PASS",
+                "stop_err_m": -0.15,
+                "stop_gt_lat_m": 0.45,
+                "dwell_s": 3.65,
+                "boarded": "2/2"
+              },
+              "S5": {
+                "title": "Boarding & Safe Departure",
+                "loc": "stop3",
+                "status": "PASS",
+                "stop_err_m": 0.36,
+                "stop_gt_lat_m": 0.97,
+                "dwell_s": 5.6,
+                "boarded": "2/2"
+              },
+              "S1": {
+                "title": "Jaywalking Pedestrian",
+                "loc": "leg2",
+                "status": "PASS",
+                "min_dist_m": 4.39,
+                "brake_reacted": true,
+                "ttc_trigger_s": 3.58,
+                "stutters": 0
+              },
+              "S7": {
+                "title": "Traffic Congestion / Slow Lead",
+                "loc": "leg3",
+                "status": "PASS",
+                "min_gap_m": 17.75,
+                "brake_reacted": true,
+                "max_lat_m": 1.04
+              },
+              "S8": {
+                "title": "Lead Sudden Braking",
+                "loc": "leg4",
+                "status": "PASS",
+                "min_gap_m": 18.52,
+                "brake_reacted": true,
+                "max_lat_m": 0.65
+              },
+              "S6": {
+                "title": "Blocked Bus Stop",
+                "loc": "stop6",
+                "status": "PASS",
+                "stop_err_m": 0.13,
+                "stop_gt_lat_m": 0.0,
+                "dwell_s": 3.05,
+                "boarded": "1/1",
+                "min_gap_m": 13.52,
+                "brake_reacted": true
+              },
+              "S2": {
+                "title": "Late Crosswalk Entry",
+                "loc": "leg6",
+                "status": "PASS",
+                "min_dist_m": 4.18,
+                "brake_reacted": true,
+                "ttc_trigger_s": 3.52,
+                "stutters": 0
+              },
+              "S3": {
+                "title": "Occluded Pedestrian",
+                "loc": "leg7",
+                "status": "PASS",
+                "min_dist_m": 3.95,
+                "brake_reacted": true,
+                "ttc_trigger_s": 4.04,
+                "stutters": 1
+              },
+              "S9": {
+                "title": "Adjacent Cut-in",
+                "loc": "leg8",
+                "status": "PASS",
+                "min_gap_m": 13.86,
+                "brake_reacted": true,
+                "max_lat_m": 0.05
+              }
+            }
+          },
+          "s_reached_m": 1869.3,
+          "p95_lat_err_m": 1.263,
+          "wrong_way_s": 0.0,
+          "wrong_way_share": 0.0,
+          "pass_strict": false,
+          "pass_2m": false,
+          "wall_time_s": 1048.2,
+          "raw_json": "carla_20261214_145310.json",
+          "stray_after_cleanup": 0,
+          "carla_run_rc": 0,
+          "fsd_comfort": {
+            "sim_time_s": 608.9,
+            "avg_speed_kmh": 10.67,
+            "avg_moving_speed_kmh": 13.71,
+            "mean_abs_accel": 0.56,
+            "p95_abs_accel": 2.267,
+            "rms_jerk_ms3": 9.49,
+            "p95_abs_jerk_ms3": 21.47,
+            "straight_lat_m": 0.263,
+            "steer_rate_rms": 0.23,
+            "steer_rev_per_min": 62.0,
+            "hard_decel_spikes": 26,
+            "chatter_switches": 31,
+            "stutter_count": 0,
+            "stutter_samples": [],
+            "pre_stop_ped_aeb": 0,
+            "pre_stop_ped_stops": [],
+            "corner_count": 23,
+            "corner_vmin_mean_kmh": 14.4,
+            "corner_vmin_min_kmh": 5.6,
+            "brake_frames_by_src": {
+              "lead": 145,
+              "stop_mgr": 624,
+              "tl": 1665,
+              "ped": 116
+            },
+            "stops_mae_m": 0.42
+          },
+          "fsd_score": {
+            "safety_30": 30.0,
+            "smoothness_30": 23.94,
+            "stops_boarding_15": 14.16,
+            "lateral_15": 13.08,
+            "scenarios_fps_10": 10.0,
+            "total_100": 91.2
+          },
+          "fsd_v2_strict": {
+            "safety_30": 30.0,
+            "smoothness_30": 23.94,
+            "stops_boarding_15": 14.16,
+            "lateral_15": 13.08,
+            "scenarios_7": 7.0,
+            "fps_3": 3.0,
+            "scenarios_fps_10": 10.0,
+            "completion_ratio": 1.0,
+            "stops_ok": 9,
+            "strict_pass": true,
+            "total_100": 91.2
+          },
+          "stops_ok": 9,
+          "rtor_cross_veh_holds": 0
+        }
+      },
+      {
+        "weather": "HardRainNight",
+        "seed": 202,
+        "result": {
+          "scenario": "route9",
+          "map": "Town10HD_Opt",
+          "pitch_osc": false,
+          "approx": null,
+          "sim_time_s": 602.15,
+          "frames": 12043,
+          "collision": false,
+          "collision_actors": [],
+          "static_contact": [],
+          "guard_stuck_s": 0.0,
+          "guard_stuck_first_t": null,
+          "unnecessary_brakes": 1,
+          "unnecessary_by_src": {
+            "lead": 1
+          },
+          "lane_departures": 2803,
+          "mean_lat_err_m": 0.39,
+          "ped_min_dist_m": null,
+          "min_gap_m": null,
+          "stop_err_m": null,
+          "tl_red_run": false,
+          "tl_red_runs": 0,
+          "tl_red_stops": 5,
+          "tl_red_seen": 6,
+          "tl_red_events": [],
+          "tl_rtor_ok": 0,
+          "tl_rtor_events": [],
+          "tl_rtor_cross_veh_holds": 0,
+          "tl_rtor_cross_veh_frames": 0,
+          "tl_false_stops": 0,
+          "tl_false_brake_s": 0.0,
+          "tl_false_events": [],
+          "tl_timeout_holds": 0,
+          "laps": 1,
+          "stop_hint_noise": 0.0,
+          "side_vision": {
+            "door_pax_seen": 6,
+            "left_veh_seen": 3,
+            "veto_frames": 396,
+            "rtor_cross_veh_holds": 0
+          },
+          "tl_stop_err_m": null,
+          "ctl_fps_mean": 19.4,
+          "route_len_m": 1867.6,
+          "lat_ref": "rear_axle",
+          "rear_axle_dx_m": -2.615,
+          "cam_fwd_m": 7.751,
+          "preroll": {
+            "t_s": 9.0,
+            "route_m": 47.0,
+            "v_start": 7.42,
+            "v0": 8.0,
+            "lat_start_m": -0.755,
+            "reached_v0": true,
+            "hits": 0
+          },
+          "dump": "C:\\Users\\lsy\\Projects\\Road\\road_vision\\reports\\carla\\dump_route9_20261214_145322",
+          "route_complete": true,
+          "aborted": null,
+          "stops": [
+            {
+              "id": "stop2",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 11.2,
+              "t_stop": 26.25,
+              "d_left_m": 0.04,
+              "stop_err_m": -0.19,
+              "stop_gt_lat_m": 0.82,
+              "dwell_s": 3.05,
+              "t_depart": 29.3
+            },
+            {
+              "id": "stop3",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 32.2,
+              "t_stop": 51.3,
+              "d_left_m": 0.07,
+              "stop_err_m": 0.9,
+              "stop_gt_lat_m": 0.99,
+              "dwell_s": 4.45,
+              "t_depart": 55.75
+            },
+            {
+              "id": "stop4",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 138.15,
+              "t_stop": 154.9,
+              "d_left_m": 0.09,
+              "stop_err_m": -0.06,
+              "stop_gt_lat_m": -0.25,
+              "dwell_s": 3.05,
+              "t_depart": 157.95
+            },
+            {
+              "id": "stop5",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 228.4,
+              "t_stop": 245.65,
+              "d_left_m": 0.11,
+              "stop_err_m": -0.87,
+              "stop_gt_lat_m": 0.17,
+              "dwell_s": 3.25,
+              "t_depart": 248.9
+            },
+            {
+              "id": "stop6",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 295.0,
+              "t_stop": 313.9,
+              "d_left_m": 0.08,
+              "stop_err_m": 0.11,
+              "stop_gt_lat_m": 0.03,
+              "dwell_s": 3.05,
+              "t_depart": 316.95
+            },
+            {
+              "id": "stop7",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 336.25,
+              "t_stop": 350.75,
+              "d_left_m": 0.06,
+              "stop_err_m": -0.32,
+              "stop_gt_lat_m": 0.0,
+              "dwell_s": 3.05,
+              "t_depart": 353.8
+            },
+            {
+              "id": "stop8",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 465.85,
+              "t_stop": 483.25,
+              "d_left_m": 0.14,
+              "stop_err_m": -0.02,
+              "stop_gt_lat_m": 0.14,
+              "dwell_s": 3.05,
+              "t_depart": 486.3
+            },
+            {
+              "id": "stop9",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 528.2,
+              "t_stop": 543.25,
+              "d_left_m": 0.08,
+              "stop_err_m": 0.1,
+              "stop_gt_lat_m": -0.04,
+              "dwell_s": 3.05,
+              "t_depart": 546.3
+            },
+            {
+              "id": "stop1",
+              "vision": true,
+              "right_cam": true,
+              "t_approach": 584.65,
+              "t_stop": 599.05,
+              "d_left_m": 0.12,
+              "stop_err_m": 1.82,
+              "stop_gt_lat_m": 0.15,
+              "dwell_s": 3.05,
+              "t_depart": 602.1
+            }
+          ],
+          "stops_done": 9,
+          "stops_total": 9,
+          "stop_detector": "onnx_busstop",
+          "y_sign": 1,
+          "y_fit_median_m": {
+            "1": 0.033,
+            "-1": 20.849
+          },
+          "yaw_diff_median_deg": 0.3,
+          "stop_route_s": {
+            "stop2": 174.0,
+            "stop3": 237.9,
+            "stop4": 506.9,
+            "stop5": 802.8,
+            "stop6": 1120.8,
+            "stop7": 1234.7,
+            "stop8": 1525.7,
+            "stop9": 1655.6,
+            "stop1": 1867.6
+          },
+          "stops_dump": "C:\\Users\\lsy\\Projects\\Road\\road_vision\\reports\\carla\\stops_route9_20261214_145322",
+          "note": "CARLA 미검증; stop position = nav-hint fallback unless vision=True",
+          "route9_scenarios": {
+            "passed": 8,
+            "total": 9,
+            "duplicate_shelters": 0,
+            "boarding": {
+              "boarded": 13,
+              "spawned": 14,
+              "premature_moves": 0,
+              "stops": {
+                "stop2": {
+                  "spawned": 2,
+                  "boarded": 1
+                },
+                "stop3": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop4": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop5": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop6": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop7": {
+                  "spawned": 2,
+                  "boarded": 2
+                },
+                "stop8": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop9": {
+                  "spawned": 1,
+                  "boarded": 1
+                },
+                "stop1": {
+                  "spawned": 2,
+                  "boarded": 2
+                }
+              }
+            },
+            "scenarios": {
+              "S4": {
+                "title": "Normal Bus Stop",
+                "loc": "stop2",
+                "status": "FAIL",
+                "stop_err_m": -0.19,
+                "stop_gt_lat_m": 0.82,
+                "dwell_s": 3.05,
+                "boarded": "1/2"
+              },
+              "S5": {
+                "title": "Boarding & Safe Departure",
+                "loc": "stop3",
+                "status": "PASS",
+                "stop_err_m": 0.9,
+                "stop_gt_lat_m": 0.99,
+                "dwell_s": 4.45,
+                "boarded": "2/2"
+              },
+              "S1": {
+                "title": "Jaywalking Pedestrian",
+                "loc": "leg2",
+                "status": "PASS",
+                "min_dist_m": 4.37,
+                "brake_reacted": true,
+                "ttc_trigger_s": 3.56,
+                "stutters": 0
+              },
+              "S7": {
+                "title": "Traffic Congestion / Slow Lead",
+                "loc": "leg3",
+                "status": "PASS",
+                "min_gap_m": 18.44,
+                "brake_reacted": true,
+                "max_lat_m": 1.24
+              },
+              "S8": {
+                "title": "Lead Sudden Braking",
+                "loc": "leg4",
+                "status": "PASS",
+                "min_gap_m": 18.06,
+                "brake_reacted": true,
+                "max_lat_m": 0.69
+              },
+              "S6": {
+                "title": "Blocked Bus Stop",
+                "loc": "stop6",
+                "status": "PASS",
+                "stop_err_m": 0.11,
+                "stop_gt_lat_m": 0.03,
+                "dwell_s": 3.05,
+                "boarded": "1/1",
+                "min_gap_m": 13.77,
+                "brake_reacted": true
+              },
+              "S2": {
+                "title": "Late Crosswalk Entry",
+                "loc": "leg6",
+                "status": "PASS",
+                "min_dist_m": 4.5,
+                "brake_reacted": true,
+                "ttc_trigger_s": 3.44,
+                "stutters": 0
+              },
+              "S3": {
+                "title": "Occluded Pedestrian",
+                "loc": "leg7",
+                "status": "PASS",
+                "min_dist_m": 4.01,
+                "brake_reacted": true,
+                "ttc_trigger_s": 3.98,
+                "stutters": 0
+              },
+              "S9": {
+                "title": "Adjacent Cut-in",
+                "loc": "leg8",
+                "status": "PASS",
+                "min_gap_m": 13.61,
+                "brake_reacted": true,
+                "max_lat_m": 0.05
+              }
+            }
+          },
+          "s_reached_m": 1869.4,
+          "p95_lat_err_m": 1.417,
+          "wrong_way_s": 0.0,
+          "wrong_way_share": 0.0,
+          "pass_strict": false,
+          "pass_2m": false,
+          "wall_time_s": 1036.0,
+          "raw_json": "carla_20261214_151027.json",
+          "stray_after_cleanup": 0,
+          "carla_run_rc": 0,
+          "fsd_comfort": {
+            "sim_time_s": 602.1,
+            "avg_speed_kmh": 10.78,
+            "avg_moving_speed_kmh": 13.8,
+            "mean_abs_accel": 0.558,
+            "p95_abs_accel": 2.267,
+            "rms_jerk_ms3": 8.74,
+            "p95_abs_jerk_ms3": 17.73,
+            "straight_lat_m": 0.289,
+            "steer_rate_rms": 0.241,
+            "steer_rev_per_min": 71.3,
+            "hard_decel_spikes": 25,
+            "chatter_switches": 10,
+            "stutter_count": 0,
+            "stutter_samples": [],
+            "pre_stop_ped_aeb": 0,
+            "pre_stop_ped_stops": [],
+            "corner_count": 27,
+            "corner_vmin_mean_kmh": 13.2,
+            "corner_vmin_min_kmh": 5.4,
+            "brake_frames_by_src": {
+              "lead": 91,
+              "stop_mgr": 581,
+              "tl": 1721,
+              "ped": 186
+            },
+            "stops_mae_m": 0.49
+          },
+          "fsd_score": {
+            "safety_30": 30.0,
+            "smoothness_30": 25.84,
+            "stops_boarding_15": 13.81,
+            "lateral_15": 12.08,
+            "scenarios_fps_10": 9.22,
+            "total_100": 91.0
+          },
+          "fsd_v2_strict": {
+            "safety_30": 30.0,
+            "smoothness_30": 25.84,
+            "stops_boarding_15": 13.81,
+            "lateral_15": 12.08,
+            "scenarios_7": 6.22,
+            "fps_3": 3.0,
+            "scenarios_fps_10": 9.22,
+            "completion_ratio": 1.0,
+            "stops_ok": 9,
+            "strict_pass": true,
+            "total_100": 91.0
+          },
+          "stops_ok": 9,
+          "rtor_cross_veh_holds": 0
+        }
+      }
+    ],
+    "summary": {
+      "overall": {
+        "runs": 8,
+        "completed": 7,
+        "strict_pass": 6,
+        "strict_pass_rate": 0.75,
+        "safety_pass": 7,
+        "safety_pass_rate": 0.875,
+        "mean_fsd_v2_strict": 85.28,
+        "min_fsd_v2_strict": 54.5,
+        "max_fsd_v2_strict": 94.2,
+        "mean_fsd_legacy": 85.8,
+        "collisions": 1,
+        "static_contacts": 2,
+        "tl_red_stops": 35,
+        "tl_red_runs": 1,
+        "tl_false_stops": 3,
+        "tl_rtor_ok": 0,
+        "rtor_cross_veh_holds": 0,
+        "mean_lat_err_m": 0.377,
+        "max_p95_lat_err_m": 1.557,
+        "mean_ctl_fps": 19.3,
+        "min_ctl_fps": 19.2
+      },
+      "by_weather": {
+        "ClearNoon": {
+          "runs": 2,
+          "completed": 2,
+          "strict_pass": 2,
+          "strict_pass_rate": 1.0,
+          "safety_pass": 2,
+          "safety_pass_rate": 1.0,
+          "mean_fsd_v2_strict": 92.1,
+          "min_fsd_v2_strict": 90.0,
+          "max_fsd_v2_strict": 94.2,
+          "mean_fsd_legacy": 92.1,
+          "collisions": 0,
+          "static_contacts": 0,
+          "tl_red_stops": 9,
+          "tl_red_runs": 0,
+          "tl_false_stops": 0,
+          "tl_rtor_ok": 0,
+          "rtor_cross_veh_holds": 0,
+          "mean_lat_err_m": 0.383,
+          "max_p95_lat_err_m": 1.391,
+          "mean_ctl_fps": 19.2,
+          "min_ctl_fps": 19.2
+        },
+        "ClearNight": {
+          "runs": 2,
+          "completed": 2,
+          "strict_pass": 2,
+          "strict_pass_rate": 1.0,
+          "safety_pass": 2,
+          "safety_pass_rate": 1.0,
+          "mean_fsd_v2_strict": 89.8,
+          "min_fsd_v2_strict": 89.4,
+          "max_fsd_v2_strict": 90.2,
+          "mean_fsd_legacy": 89.8,
+          "collisions": 0,
+          "static_contacts": 0,
+          "tl_red_stops": 8,
+          "tl_red_runs": 0,
+          "tl_false_stops": 0,
+          "tl_rtor_ok": 0,
+          "rtor_cross_veh_holds": 0,
+          "mean_lat_err_m": 0.371,
+          "max_p95_lat_err_m": 1.557,
+          "mean_ctl_fps": 19.4,
+          "min_ctl_fps": 19.3
+        },
+        "MidRainyNight": {
+          "runs": 2,
+          "completed": 1,
+          "strict_pass": 0,
+          "strict_pass_rate": 0.0,
+          "safety_pass": 1,
+          "safety_pass_rate": 0.5,
+          "mean_fsd_v2_strict": 68.1,
+          "min_fsd_v2_strict": 54.5,
+          "max_fsd_v2_strict": 81.7,
+          "mean_fsd_legacy": 70.2,
+          "collisions": 1,
+          "static_contacts": 2,
+          "tl_red_stops": 8,
+          "tl_red_runs": 1,
+          "tl_false_stops": 3,
+          "tl_rtor_ok": 0,
+          "rtor_cross_veh_holds": 0,
+          "mean_lat_err_m": 0.388,
+          "max_p95_lat_err_m": 1.353,
+          "mean_ctl_fps": 19.2,
+          "min_ctl_fps": 19.2
+        },
+        "HardRainNight": {
+          "runs": 2,
+          "completed": 2,
+          "strict_pass": 2,
+          "strict_pass_rate": 1.0,
+          "safety_pass": 2,
+          "safety_pass_rate": 1.0,
+          "mean_fsd_v2_strict": 91.1,
+          "min_fsd_v2_strict": 91.0,
+          "max_fsd_v2_strict": 91.2,
+          "mean_fsd_legacy": 91.1,
+          "collisions": 0,
+          "static_contacts": 0,
+          "tl_red_stops": 10,
+          "tl_red_runs": 0,
+          "tl_false_stops": 0,
+          "tl_rtor_ok": 0,
+          "rtor_cross_veh_holds": 0,
+          "mean_lat_err_m": 0.368,
+          "max_p95_lat_err_m": 1.417,
+          "mean_ctl_fps": 19.4,
+          "min_ctl_fps": 19.4
+        }
+      }
+    }
+  }
+}

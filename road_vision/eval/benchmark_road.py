@@ -42,10 +42,34 @@ def cleanup_carla_world(host="127.0.0.1", port=2000):
         settings.synchronous_mode = False
         settings.fixed_delta_seconds = None
         world.apply_settings(settings)
+    # Restore native CARLA Town10HD traffic light phase timings & reset timers cleanly
+    for tl in world.get_actors().filter("traffic.traffic_light"):
+        try:
+            tl.freeze(False)
+            tl.set_green_time(10.0)
+            tl.set_yellow_time(3.0)
+            tl.set_red_time(2.0)
+        except Exception:
+            pass
+    try:
+        world.reset_all_traffic_lights()
+    except Exception:
+        pass
+    try:
+        world.set_weather(carla.WeatherParameters.ClearNoon)
+    except Exception:
+        pass
+    try:
+        lm = world.get_lightmanager()
+        lm.turn_off(lm.get_all_lights(carla.LightGroup.Street))
+        time.sleep(0.25)
+    except Exception:
+        pass
     return len(stray)
 
 
-def run_once(py_exe, out_dir, opts, dump_n=0, real_signals=True, stop_det="onnx"):
+def run_once(py_exe, out_dir, opts, dump_n=0, real_signals=True, stop_det="onnx",
+             weather=None, npc_vehicles=0, npc_walkers=0, laps=1, stop_hint_noise=0.0):
     os.makedirs(out_dir, exist_ok=True)
     before = set(glob.glob(os.path.join(out_dir, "carla_*.json")))
     cmd = [
@@ -61,10 +85,22 @@ def run_once(py_exe, out_dir, opts, dump_n=0, real_signals=True, stop_det="onnx"
         cmd.append("--real_signals")
     if stop_det and stop_det != "none":
         cmd += ["--stop_det", stop_det]
+    if weather:
+        cmd += ["--weather", str(weather)]
+    if int(npc_vehicles or 0) > 0:
+        cmd += ["--npc_vehicles", str(int(npc_vehicles))]
+    if int(npc_walkers or 0) > 0:
+        cmd += ["--npc_walkers", str(int(npc_walkers))]
+    if int(laps or 1) > 1:
+        cmd += ["--laps", str(int(laps))]
+    if float(stop_hint_noise or 0.0) > 0.0:
+        cmd += ["--stop_hint_noise", str(float(stop_hint_noise))]
     if dump_n > 0:
         cmd += ["--dump", str(dump_n)]
     for o in opts:
         cmd += ["--opt", o]
+    if not real_signals:
+        cmd += ["--opt", "tlight=false"]
     t0 = time.time()
     proc = subprocess.run(cmd, cwd=REPO, text=True, encoding="utf-8", errors="replace")
     elapsed = round(time.time() - t0, 1)

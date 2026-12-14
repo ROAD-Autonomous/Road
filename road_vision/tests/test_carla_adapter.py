@@ -5,14 +5,23 @@ import numpy as np
 import pytest
 from road_vision import config as C
 from carla_bridge import adapter as A
+from carla_bridge import config as K
 from tests import fake_carla
 
-def test_camera_matches_config():
+def test_camera_matches_config(monkeypatch):
     at = A.camera_attributes()
     assert (at["image_size_x"], at["image_size_y"]) == ("640", "360")
     assert abs(float(at["fov"]) - 90.0) < 1e-3                      # F = 320 px at 640 px width
+    # Active calibrated mount (respects Fuso Rosa calib.json K.ORIGIN_H when loaded)
     m = A.camera_mount(ego_extent_x=6.1, ego_extent_z=1.6, ego_center_z=1.6)
-    assert m["x"] == pytest.approx(6.1) and m["z"] == pytest.approx(C.CAM_H) and m["pitch"] == 0.0
+    exp_z = float(C.CAM_H - (K.ORIGIN_H if K.ORIGIN_H is not None else 0.0))
+    assert m["x"] == pytest.approx(6.1) and m["z"] == pytest.approx(exp_z) and m["pitch"] == K.CAM_PITCH_DEG
+    # Uncalibrated fallback (K.ORIGIN_H=None -> derived from bbox center_z - extent_z)
+    monkeypatch.setattr(K, "ORIGIN_H", None)
+    m0 = A.camera_mount(ego_extent_x=6.1, ego_extent_z=1.6, ego_center_z=1.6)
+    assert m0["z"] == pytest.approx(C.CAM_H)
+    m1 = A.camera_mount(ego_extent_x=6.1, ego_extent_z=1.6, ego_center_z=1.8)
+    assert m1["z"] == pytest.approx(C.CAM_H - 0.2)
 
 def test_image_bgra_to_bgr():
     a = np.zeros((C.IMG_H, C.IMG_W, 4), np.uint8); a[..., 0], a[..., 1], a[..., 2], a[..., 3] = 10, 20, 30, 255
@@ -21,14 +30,29 @@ def test_image_bgra_to_bgr():
     with pytest.raises(ValueError):
         A.image_to_bgr(b"\x00" * 12)
 
-def test_control_mapping():
+def test_control_mapping(monkeypatch):
+    # 1. Active Fuso Rosa calibrated mapping (matches K.THR_MAP / K.BRK_MAP / K.WHEELBASE_EFF)
     th, br, st = A.control_from_cmd(math.radians(7.0), 0.75, max_steer_deg=70.0)
-    assert (th, br) == (0.5, 0.0) and st == pytest.approx(-0.1)     # left wheel angle -> CARLA steer negative (left)
-    th, br, st = A.control_from_cmd(-math.radians(140.0), -2.5, max_steer_deg=70.0)
-    assert (th, br) == (0.0, 0.5) and st == 1.0                     # clipped
-    assert A.control_from_cmd(0.0, -9.0)[1] == 1.0
+    exp_steer = math.atan((K.WHEELBASE_EFF / C.WHEELBASE) * math.tan(math.radians(7.0))) if K.WHEELBASE_EFF else math.radians(7.0)
+    assert th == pytest.approx(A.pedal_for(0.75, K.THR_MAP)) and br == 0.0
+    assert st == pytest.approx(K.STEER_SIGN_SIM_TO_CARLA * exp_steer / math.radians(70.0))
+    assert st < 0.0                                                 # left wheel angle -> CARLA steer negative (left)
+    th, br, st = A.control_from_cmd(-math.radians(80.0), -2.5, max_steer_deg=70.0)
+    assert th == 0.0 and br == pytest.approx(A.pedal_for(2.5, K.BRK_MAP)) and st == 1.0
+    max_brk_a = max(float(a) for _, a in K.BRK_MAP)
+    assert A.control_from_cmd(0.0, -(max_brk_a + 1.0))[1] == 1.0
     assert A.control_from_cmd(0.0, 0.05, v=1.0)[:2] == (0.0, 0.0)  # coast band
     assert A.control_from_cmd(0.0, 0.0, v=0.0)[:2] == (0.0, 1.0)   # hold at standstill
+
+    # 2. Uncalibrated linear default tables (original R8-27 linear contract)
+    monkeypatch.setattr(K, "THR_MAP", [[0.0, 0.0], [1.0, K.A_THR_MAX]])
+    monkeypatch.setattr(K, "BRK_MAP", [[0.0, 0.0], [1.0, K.A_BRK_MAX]])
+    monkeypatch.setattr(K, "WHEELBASE_EFF", None)
+    th, br, st = A.control_from_cmd(math.radians(7.0), 0.75, max_steer_deg=70.0)
+    assert (th, br) == (0.5, 0.0) and st == pytest.approx(-0.1)
+    th, br, st = A.control_from_cmd(-math.radians(140.0), -2.5, max_steer_deg=70.0)
+    assert (th, br) == (0.0, 0.5) and st == 1.0
+    assert A.control_from_cmd(0.0, -9.0)[1] == 1.0
 
 def test_route_frame_roundtrip():
     pts = [(100.0 + i * math.cos(math.radians(30)), 50.0 + i * math.sin(math.radians(30)), 30.0) for i in range(200)]

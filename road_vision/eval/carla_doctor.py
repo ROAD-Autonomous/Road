@@ -109,7 +109,8 @@ def run(carla, host=K.HOST, port=K.PORT, out=os.path.join(ROOT, "reports", "carl
         for _ in range(20):
             t1 = time.monotonic(); fr = world.tick(10.0); get_frame(q, fr); lat.append(time.monotonic() - t1)
         med = statistics.median(lat)
-        D.say("tick_latency", med < 0.5, f"중앙값 {med * 1000:.0f} ms / 20 tick (시뮬 {K.FIXED_DT * 1000:.0f} ms/tick, 실시간 배수 {K.FIXED_DT / med:.2f}x)",
+        rt_str = f"{K.FIXED_DT / med:.2f}x" if med > 0.0 else "inf"
+        D.say("tick_latency", med < 0.5, f"중앙값 {med * 1000:.0f} ms / 20 tick (시뮬 {K.FIXED_DT * 1000:.0f} ms/tick, 실시간 배수 {rt_str})",
               "느림: CarlaUE4 -quality-level=Low, 다른 GPU 프로그램 종료 (동기 모드라 점수에는 영향 없음, 시간만 늘어남)")
         # 7) control conventions on the real vehicle (2 s): steer + must turn right (yaw increases), throttle must move
         phys = ego.get_physics_control(); wh = list(phys.wheels)
