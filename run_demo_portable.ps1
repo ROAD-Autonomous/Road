@@ -16,8 +16,8 @@ $AppDir = Join-Path $Root "road_bus_app"
 $Bridge = Join-Path $AppDir "bridge.py"
 
 # 1) Verify active ONNX models are installed
-if (-not (Test-Path (Join-Path $Repo "models\wp_head_v2.onnx"))) {
-    throw "ONNX 모델이 없습니다. 먼저 .\scripts\setup_models.ps1 을 실행해 GitHub Releases에서 모델을 내려받으세요."
+if (-not (Test-Path (Join-Path $Repo "models\wp_head_aux.onnx"))) {
+    throw "v17 ONNX 모델이 없습니다. 먼저 .\scripts\setup_models.ps1 을 실행해 GitHub Releases(v17-models)에서 모델을 내려받으세요."
 }
 
 # 2) Resolve CARLA directory
@@ -91,10 +91,10 @@ if ($Interactive) {
 }
 
 Set-Location $Repo
-Write-Host "Dashboard:     http://127.0.0.1:8765"
-Write-Host "4-Cam FSD HUD: http://127.0.0.1:8766"
+Write-Host "Dashboard:         http://127.0.0.1:8765"
+Write-Host "3-Cam FSD v17 HUD: http://127.0.0.1:8766"
 if ($Interactive) {
-    Write-Host "Live Control:  $ControlUrl (Interactive Environment & FSD Telemetry HUD enabled)"
+    Write-Host "Live Control:      $ControlUrl (Interactive Environment & FSD Telemetry HUD enabled)"
 }
-Write-Host "Running ROAD Hybrid-C FSD Autonomous Bus (route9 + 9 scenarios + 4-way cam + dual bus-stop vision)..."
+Write-Host "Running ROAD Hybrid-C FSD v17 Autonomous Bus (route9 + 9 scenarios + 3-cam wide (118deg) + dual bus-stop vision)..."
 & $PythonExe @RunArgs
