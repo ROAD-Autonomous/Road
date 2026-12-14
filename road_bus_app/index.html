@@ -23,7 +23,7 @@ header{min-height:76px;display:flex;align-items:center;justify-content:space-bet
 .connection.live{color:#202020}.connection.live .dot{background:#202020}
 .connection.bad{color:#a41d2e}.connection.bad .dot{background:var(--route)}
 body.demo .connection{color:#a41d2e}body.demo .connection .dot{background:var(--route)}
-main{display:grid;grid-template-columns:230px minmax(0,1fr) 260px;align-items:stretch;min-height:calc(100vh - 76px);min-height:calc(100svh - 76px)}
+main{display:grid;grid-template-columns:230px minmax(0,1fr) 300px;align-items:stretch;min-height:calc(100vh - 76px);min-height:calc(100svh - 76px)}
 aside{min-width:0;padding:25px 10px 20px;background:var(--sidebar);border-right:1px solid var(--line)}
 .route-title{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:start;gap:12px;padding:0 8px 24px}
 .route-number{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#fff;border:1px solid #e4e4e4;color:#202020;font-size:23px;font-weight:750;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px;margin-top:3px}
@@ -80,7 +80,7 @@ body.demo .map-caption{color:#9b1d2c;border-color:#d3a7ad}
 .tools #demo{background:#f3f3f3;border-color:#e9e9e9;border-radius:20px;padding:10px 17px}
 .tools #demo:hover{background:#e9e9e9}
 .tools #demo[aria-pressed="true"]{background:#fff;border-color:#bd293c;color:#aa1c2f}
-.inspector{min-width:0;padding:28px 21px 26px;border-left:1px solid var(--line);background:#fff}
+.inspector{min-width:0;padding:28px 18px 26px;border-left:1px solid var(--line);background:#fff}
 .inspector-heading{margin-bottom:25px;padding:0 1px}
 .inspector-heading h2{font-size:18px;letter-spacing:-.4px;margin-bottom:6px}
 .inspector-heading p{font-size:12px;color:var(--muted);margin:0}
@@ -101,7 +101,7 @@ details p{margin:10px 0;line-height:1.85}
 footer{display:flex;justify-content:space-between;gap:20px;padding:17px 25px;border-top:1px solid var(--line);color:#626262;background:#fff;font-size:11px;line-height:1.8}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0)}
 .sample{color:#a41d2e;font-weight:750}
-@media(min-width:1600px){main{grid-template-columns:250px minmax(0,1fr) 280px}.workspace{padding:32px 40px}.inspector{padding:32px 24px}aside{padding-left:16px;padding-right:16px}h2{font-size:28px}}
+@media(min-width:1600px){main{grid-template-columns:250px minmax(0,1fr) 324px}.workspace{padding:32px 40px}.inspector{padding:32px 24px}aside{padding-left:16px;padding-right:16px}h2{font-size:28px}}
 @media(max-width:1099px){main{grid-template-columns:220px minmax(0,1fr)}aside{grid-column:1;grid-row:1/span 2}.workspace{grid-column:2;grid-row:1;padding:26px 24px}.inspector{grid-column:2;grid-row:2;padding:24px;border-left:0;border-top:1px solid var(--line)}.inspector-heading{margin-bottom:20px}.telemetry{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:18px;padding-bottom:20px}.telemetry>div{padding:0}.telemetry>div+div{padding:0 0 0 18px;border-top:0;border-left:1px solid var(--line)}.telemetry dd{font-size:20px}.detail code{font-size:11px}.map-shell{min-height:420px;height:auto;aspect-ratio:5/4}.map-head .muted{font-size:12px}footer{display:block}footer span{display:block}}
 @media(max-width:700px){
   header{min-height:70px;padding:max(16px,env(safe-area-inset-top)) 18px 16px;gap:12px}.brand{font-size:24px}.brand small{display:none}.connection{font-size:12px;gap:8px}
@@ -136,17 +136,17 @@ footer{display:flex;justify-content:space-between;gap:20px;padding:17px 25px;bor
 .fsd-hud{margin:0 0 18px;padding:0;border:1px solid #1f2937;border-radius:14px;background:linear-gradient(180deg,#0f1722 0%,#141d2b 100%);color:#e6edf7;overflow:hidden}
 .fsd-hud summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:11px 14px;color:#f4f8ff;font-size:12px;font-weight:700;letter-spacing:-.2px;list-style:none}
 .fsd-hud summary::-webkit-details-marker{display:none}
-.fsd-pill{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;background:#1e293b;color:#94a3b8;border:1px solid #334155}
+.fsd-pill{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;background:#1e293b;color:#94a3b8;border:1px solid #334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fsd-pill.on{background:#0b3b2c;color:#4ade80;border-color:#15803d}
 .fsd-pill.warn{background:#3b2809;color:#fbbf24;border-color:#b45309}
 .fsd-pill.alert{background:#450a14;color:#fb7185;border-color:#be123c}
-.fsd-body{padding:0 12px 12px;display:grid;gap:8px;font-size:11px}
-.fsd-card{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(148,163,184,.16)}
-.fsd-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.fsd-k{color:#94a3b8;font-size:10px;font-weight:600}
-.fsd-v{color:#f8fafc;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums}
-.fsd-sub{color:#94a3b8;font-size:10px;margin-top:3px;font-variant-numeric:tabular-nums}
-.fsd-grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fsd-body{padding:0 12px 12px;display:grid;gap:8px;font-size:11px;min-width:0}
+.fsd-card{min-width:0;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(148,163,184,.16);overflow:hidden}
+.fsd-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;min-width:0}
+.fsd-k{color:#94a3b8;font-size:10px;font-weight:600;line-height:1.35}
+.fsd-v{color:#f8fafc;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1.35;overflow-wrap:anywhere}
+.fsd-sub{color:#94a3b8;font-size:10px;margin-top:3px;line-height:1.4;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fsd-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .fsd-tl{display:flex;align-items:center;gap:8px}
 .fsd-lamps{display:inline-flex;gap:4px;padding:3px 6px;border-radius:999px;background:#090d14;border:1px solid #263244}
 .fsd-lamp{width:8px;height:8px;border-radius:50%;background:#263244;transition:background-color .12s,box-shadow .12s}
@@ -157,68 +157,120 @@ footer{display:flex;justify-content:space-between;gap:20px;padding:17px 25px;bor
 .fsd-meter-fill{height:100%;width:0%;border-radius:999px;background:#38bdf8;transition:width .15s ease,background-color .15s ease}
 .fsd-steer-bar{height:5px;border-radius:999px;background:#1e293b;position:relative;margin-top:5px}
 .fsd-steer-dot{position:absolute;top:-2px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#38bdf8}
-.env-panel{border:1px solid #e2e6ec;border-radius:15px;margin-top:18px;padding:0;background:#fafbfc;overflow:hidden}
-.env-panel>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;min-height:48px;background:#f4f6f9;border-bottom:1px solid transparent;font-size:13px;font-weight:700;color:#1e293b}
-.env-panel[open]>summary{border-bottom-color:#e2e6ec}
-.env-badge{font-size:11px;font-weight:650;padding:3px 9px;border-radius:999px;background:#e5e7eb;color:#475569}
+.env-panel{border:1px solid #dfe5ee;border-radius:18px;margin-top:20px;padding:0;background:#f8fafc;overflow:hidden;box-shadow:0 4px 18px rgba(15,23,42,.04)}
+.env-panel>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;min-height:54px;background:linear-gradient(180deg,#ffffff 0%,#f5f7fb 100%);border-bottom:1px solid transparent;font-size:14px;font-weight:750;letter-spacing:-.25px;color:#0f172a;list-style:none}
+.env-panel>summary::-webkit-details-marker{display:none}
+.env-panel[open]>summary{border-bottom-color:#e2e8f0}
+.env-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:650;padding:4px 10px;border-radius:999px;background:#e2e8f0;color:#475569;white-space:nowrap}
 .env-badge.live{background:#dcfce7;color:#166534}
 .env-badge.warn{background:#fef3c7;color:#92400e}
-.env-content{padding:14px 16px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
-.env-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
-.env-card h3{margin:0;font-size:13px;font-weight:750;color:#111827;display:flex;align-items:center;justify-content:space-between}
-.preset-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.preset-btn{min-height:34px;padding:6px 6px;border-radius:9px;font-size:11px;font-weight:650;border:1px solid #dbe1e8;background:#f8fafc;color:#1f2937}
-.preset-btn:hover{background:#eef2f7}
-.preset-btn.active{background:#0f172a;color:#fff;border-color:#0f172a}
-.slider-row{display:grid;grid-template-columns:92px minmax(0,1fr) 44px;align-items:center;gap:8px;font-size:11px;color:#374151}
+.env-badge.info{background:#e0f2fe;color:#0369a1}
+.env-content{padding:18px 20px 20px;display:flex;flex-direction:column;gap:16px}
+.env-section{background:#fff;border:1px solid #e2e8f0;border-radius:15px;padding:16px 18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 3px rgba(15,23,42,.03)}
+.env-sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid #f1f5f9}
+.env-sec-title{display:flex;align-items:center;gap:9px;margin:0;font-size:14px;font-weight:750;letter-spacing:-.25px;color:#0f172a}
+.env-sec-num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:#0f172a;color:#fff;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;flex:none}
+.env-sec-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.env-subgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.env-subcard{background:#f8fafc;border:1px solid #e5eaf0;border-radius:12px;padding:13px 14px;display:flex;flex-direction:column;gap:10px}
+.env-subcard h4{margin:0;font-size:12px;font-weight:750;color:#1e293b;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.preset-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.preset-btn{min-height:40px;padding:7px 8px;border-radius:11px;font-size:12px;font-weight:650;border:1px solid #dbe2ec;background:#f8fafc;color:#1e293b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.25}
+.preset-btn small{font-size:9px;font-weight:600;color:#64748b;letter-spacing:.1px}
+.preset-btn:hover{background:#eef2f7;border-color:#94a3b8}
+.preset-btn.day{background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%)}
+.preset-btn.rain{background:linear-gradient(180deg,#f0f9ff 0%,#e0f2fe 100%);border-color:#bae6fd;color:#0c4a6e}
+.preset-btn.sunset{background:linear-gradient(180deg,#fffbeb 0%,#fef3c7 100%);border-color:#fde68a;color:#92400e}
+.preset-btn.night{background:linear-gradient(180deg,#1e293b 0%,#0f172a 100%);border-color:#334155;color:#e2e8f0}
+.preset-btn.night small{color:#94a3b8}
+.preset-btn.night:hover{background:#1e293b;border-color:#64748b}
+.preset-btn.active{background:#0f172a;color:#fff;border-color:#0f172a;box-shadow:0 0 0 2px rgba(217,37,60,.25),0 2px 8px rgba(15,23,42,.18)}
+.preset-btn.active small{color:#cbd5e1}
+.preset-btn.night.active{border-color:#38bdf8;box-shadow:0 0 0 2px rgba(56,189,248,.35)}
+.slider-row{display:grid;grid-template-columns:86px minmax(0,1fr) 44px;align-items:center;gap:10px;font-size:12px;color:#334155}
 .slider-row input[type=range]{width:100%;accent-color:var(--action);margin:0}
-.slider-val{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:#111827}
-.env-check{display:flex;align-items:center;gap:7px;font-size:11px;color:#334155;cursor:pointer;line-height:1.45}
+.slider-val{text-align:right;font-weight:750;font-variant-numeric:tabular-nums;color:#0f172a;font-size:12px}
+.env-check{display:flex;align-items:center;gap:8px;font-size:11px;color:#334155;cursor:pointer;line-height:1.45}
 .env-check input{width:15px;height:15px;accent-color:var(--action);margin:0;flex:none}
 .env-inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.env-inline label{font-size:11px;color:#374151;display:inline-flex;align-items:center;gap:5px}
-.env-inline input[type=number]{width:74px;padding:5px 7px;border:1px solid #d1d5db;border-radius:8px;font-size:12px;font-variant-numeric:tabular-nums}
-.env-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
-.env-actions button{min-height:36px;padding:7px 12px;border-radius:10px;font-size:12px}
+.env-inline label{font-size:11px;font-weight:600;color:#334155;display:inline-flex;align-items:center;gap:6px}
+.env-inline input[type=number]{width:76px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;background:#fff;font-variant-numeric:tabular-nums}
+.env-inline button{min-height:32px;padding:4px 10px;border-radius:8px;font-size:11px}
+.env-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px;align-items:center}
+.env-actions button{min-height:38px;padding:8px 14px;border-radius:11px;font-size:12px;font-weight:650}
 .env-btn-primary{background:#0f172a;color:#fff;border-color:#0f172a}
 .env-btn-primary:hover{background:#1e293b;border-color:#1e293b}
+.env-btn-accent{background:var(--action);color:#fff;border-color:var(--action)}
+.env-btn-accent:hover{background:#be123c;border-color:#be123c}
 .env-btn-danger{background:#fff1f2;color:#b91c1c;border-color:#fecdd3}
 .env-btn-danger:hover{background:#ffe4e6}
-.env-feedback{grid-column:1/-1;margin:0;padding:8px 11px;border-radius:9px;background:#f1f5f9;border:1px solid #e2e8f0;font-size:11px;color:#334155;line-height:1.5}
-.env-dsl{grid-column:1/-1;border-top:1px solid #e5e7eb;padding-top:8px}
-.env-dsl summary{min-height:36px;padding:6px 0;font-size:12px;color:#334155}
-.env-dsl textarea{width:100%;min-height:92px;padding:8px 10px;border:1px solid #d1d5db;border-radius:9px;font:11px/1.5 ui-monospace,Consolas,monospace;color:#111827;background:#f8fafc;resize:vertical}
+.env-btn-sm{min-height:32px!important;padding:5px 11px!important;font-size:11px!important;border-radius:9px!important}
+.env-feedback{margin:0;padding:10px 14px;border-radius:11px;background:#f1f5f9;border:1px solid #cbd5e1;font-size:12px;font-weight:550;color:#1e293b;line-height:1.55}
+.env-events-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 12px;border-radius:11px;background:#f8fafc;border:1px solid #e2e8f0}
+.env-events-list{font-size:12px;font-weight:600;color:#334155;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.env-dsl{border-top:1px solid #e2e8f0;padding-top:10px;margin-top:2px}
+.env-dsl summary{min-height:38px;padding:6px 0;font-size:12px;font-weight:650;color:#334155}
+.env-dsl textarea{width:100%;min-height:96px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font:11px/1.55 ui-monospace,Consolas,monospace;color:#0f172a;background:#f8fafc;resize:vertical}
 .env-dsl-pills{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.env-dsl-pills button{min-height:30px;padding:4px 10px;font-size:11px;border-radius:8px}
-.env-events-list{font-size:11px;color:#475569;margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.vision-panel{margin-top:18px;border:1px solid #1f2937;border-radius:16px;background:linear-gradient(180deg,#0c121c 0%,#121b28 100%);color:#e6edf7;overflow:hidden;box-shadow:0 6px 20px rgba(15,23,42,.08)}
-.vision-panel>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;min-height:48px;color:#f8fafc;font-size:13px;font-weight:750;list-style:none}
+.env-dsl-pills button{min-height:32px;padding:4px 10px;font-size:11px;border-radius:8px}
+.vision-panel{margin-top:20px;border:1px solid #1e293b;border-radius:18px;background:linear-gradient(180deg,#0b111b 0%,#111927 100%);color:#e6edf7;overflow:hidden;box-shadow:0 10px 28px rgba(15,23,42,.12)}
+.vision-panel>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 18px;min-height:54px;color:#f8fafc;font-size:14px;font-weight:750;letter-spacing:-.2px;list-style:none;border-bottom:1px solid rgba(148,163,184,.14)}
 .vision-panel>summary::-webkit-details-marker{display:none}
+.vision-head-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .vision-head-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.vision-cam-tags{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px;font-size:10px;font-weight:700;color:#94a3b8}
-.vision-cam-tag{padding:3px 8px;border-radius:999px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.28);color:#bae6fd}
-.vision-stage{position:relative;margin:0 14px 14px;border-radius:12px;background:#070b12;border:1px solid rgba(148,163,184,.2);min-height:220px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.vision-stage img{display:block;width:100%;height:auto;max-height:540px;object-fit:contain}
-.vision-fallback{padding:28px 20px;text-align:center;color:#94a3b8;font-size:12px;line-height:1.7;max-width:440px}
-.vision-fallback strong{display:block;color:#f1f5f9;font-size:14px;margin-bottom:6px}
-.vision-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px 12px;font-size:11px;color:#94a3b8}
-.vision-foot button{min-height:32px;padding:5px 12px;border-radius:9px;background:#1e293b;border-color:#334155;color:#f1f5f9;font-size:11px}
+.vision-size-group{display:inline-flex;align-items:center;gap:3px;padding:3px;border-radius:11px;background:#070b12;border:1px solid #263449}
+.vision-size-btn{min-height:30px;padding:4px 10px;border-radius:8px;border:1px solid transparent;background:transparent;color:#94a3b8;font-size:11px;font-weight:650;line-height:1.2}
+.vision-size-btn:hover{background:#1e293b;color:#f8fafc;border-color:#334155}
+.vision-size-btn.active{background:#0ea5e9;color:#04111d;border-color:#38bdf8;font-weight:750}
+.vision-cam-tags{display:flex;gap:8px;flex-wrap:wrap;padding:10px 18px 10px;font-size:11px;font-weight:650;color:#94a3b8}
+.vision-cam-tag{padding:4px 10px;border-radius:999px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.28);color:#bae6fd}
+.vision-stage{position:relative;margin:0 16px 14px;border-radius:14px;background:#05080f;border:1px solid rgba(148,163,184,.24);min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
+.vision-stage.size-large{min-height:540px}
+.vision-stage img{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain;cursor:zoom-in}
+.vision-stage.size-large img{max-height:86vh}
+.vision-modal-bar{display:none;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:rgba(11,17,27,.96);border-bottom:1px solid rgba(148,163,184,.22);color:#f8fafc;font-size:13px;font-weight:750;flex:none}
+.vision-modal-bar button{min-height:34px;padding:6px 14px;border-radius:10px;background:#1e293b;border-color:#475569;color:#f8fafc;font-size:12px;font-weight:700}
+.vision-modal-bar button:hover{background:#334155}
+.vision-backdrop{position:fixed;inset:0;background:rgba(3,7,14,.84);backdrop-filter:blur(6px);z-index:990}
+.vision-backdrop[hidden]{display:none!important}
+.vision-stage.expanded{position:fixed;top:5vh;left:2.5vw;width:95vw;height:90vh;max-height:90vh;min-height:0;margin:0;z-index:1000;border-radius:18px;border:1px solid rgba(56,189,248,.45);box-shadow:0 24px 70px rgba(0,0,0,.65);background:#05080f;justify-content:flex-start}
+.vision-stage.expanded .vision-modal-bar{display:flex}
+.vision-stage.expanded img{flex:1 1 auto;min-height:0;width:100%;height:calc(90vh - 60px);max-height:calc(90vh - 60px);object-fit:contain;cursor:zoom-out}
+.vision-stage.expanded .vision-fallback{margin:auto}
+.vision-fallback{padding:36px 24px;text-align:center;color:#94a3b8;font-size:13px;line-height:1.75;max-width:520px}
+.vision-fallback strong{display:block;color:#f8fafc;font-size:16px;margin-bottom:8px;letter-spacing:-.2px}
+.vision-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:0 18px 14px;font-size:11px;color:#94a3b8}
+.vision-foot button{min-height:34px;padding:5px 13px;border-radius:9px;background:#1e293b;border-color:#334155;color:#f1f5f9;font-size:11px}
 .vision-foot button:hover{background:#334155}
 .fsd-rtor-card{border-color:rgba(56,189,248,.26);background:rgba(15,23,42,.55)}
-.fsd-law-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.fsd-law-item{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(148,163,184,.16);font-size:10px}
-.fsd-law-item span:first-child{color:#94a3b8;font-weight:600}
-.fsd-tl-split{display:grid;grid-template-columns:1.25fr 1fr;gap:8px}
-.scen-studio{grid-column:1/-1;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
-.scen-studio h3{margin:0;font-size:13px;font-weight:750;color:#111827;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.scen-chips{display:flex;flex-wrap:wrap;gap:6px}
-.scen-chip{min-height:32px;padding:5px 10px;border-radius:9px;font-size:11px;font-weight:650;border:1px solid #dbe1e8;background:#f8fafc;color:#1f2937}
-.scen-chip:hover{background:#eef2f7;border-color:#94a3b8}
-.scen-chip.custom{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}
-.scen-builder{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:10px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0}
-.scen-field{display:flex;flex-direction:column;gap:3px;font-size:10px;font-weight:650;color:#475569}
-.scen-field input,.scen-field select{padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#0f172a;font-size:12px;font-family:inherit}
-@media(max-width:700px){.preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.env-content{grid-template-columns:1fr}.fsd-tl-split,.fsd-law-grid{grid-template-columns:1fr}}
+.fsd-law-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.fsd-law-item{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:7px 9px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(148,163,184,.16);font-size:10px}
+.fsd-law-item span:first-child{color:#94a3b8;font-weight:600;white-space:nowrap}
+.fsd-law-item .fsd-pill{font-size:9.5px;padding:2px 7px}
+.fsd-tl-split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px}
+.scen-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px}
+.scen-chip{min-height:54px;padding:9px 11px;border-radius:11px;font-size:12px;font-weight:650;border:1px solid #dbe2ec;background:#f8fafc;color:#0f172a;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:4px;line-height:1.3}
+.scen-chip:hover{background:#eef2f7;border-color:#64748b}
+.scen-chip.custom{background:#eff6ff;border-color:#93c5fd;color:#1e40af}
+.scen-chip-cat{display:inline-flex;align-self:flex-start;padding:2px 6px;border-radius:999px;font-size:9px;font-weight:750;background:#e2e8f0;color:#475569;letter-spacing:.15px}
+.scen-chip-cat.pedestrian{background:#fce7f3;color:#9d174d}
+.scen-chip-cat.vehicle{background:#fef3c7;color:#92400e}
+.scen-chip-cat.occlusion{background:#ede9fe;color:#5b21b6}
+.scen-chip-cat.traffic_law{background:#fee2e2;color:#991b1b}
+.scen-chip-cat.environment{background:#e0f2fe;color:#075985}
+.scen-chip-cat.composite{background:#dcfce7;color:#166534}
+.scen-chip-cat.custom{background:#dbeafe;color:#1d4ed8}
+.scen-builder-2col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;padding:14px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0}
+.scen-field{display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:700;color:#334155}
+.scen-field input,.scen-field select{width:100%;min-height:38px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#0f172a;font-size:13px;font-family:inherit}
+.scen-loc-row{display:flex;gap:6px;align-items:stretch}
+.scen-loc-row select{flex:1 1 auto;min-width:0}
+.scen-loc-row button{flex:none;min-height:38px;padding:6px 10px;border-radius:9px;font-size:11px;white-space:nowrap}
+.scen-dryrun{padding:11px 14px;border-radius:11px;background:#f0f9ff;border:1px solid #bae6fd;color:#0c4a6e;font-size:12px;line-height:1.55}
+.scen-dryrun strong{display:block;font-size:12px;margin-bottom:3px;color:#0369a1}
+.scen-dryrun[hidden]{display:none!important}
+@media(max-width:980px){.preset-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.preset-btn{padding:6px 4px;font-size:11px}.scen-builder-2col{grid-template-columns:1fr}.vision-stage{min-height:300px}}
+@media(max-width:700px){.preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.env-subgrid{grid-template-columns:1fr}.fsd-tl-split,.fsd-law-grid{grid-template-columns:1fr}.scen-chips{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -241,42 +293,65 @@ footer{display:flex;justify-content:space-between;gap:20px;padding:17px 25px;bor
 
 <p class="map-attribution">항공 지도: <a href="https://carla.readthedocs.io/en/0.9.15/map_town10/" target="_blank" rel="noopener">CARLA 0.9.15 · Town10 공식 자료</a>. 실시간 위성 영상이 아닌 고정 이미지입니다.</p>
 <div class="toolbar-dock"><div class="tools"><label><input id="routeToggle" type="checkbox" checked>노선</label><button id="fit" class="icon-button" aria-label="지도 전체 보기" title="지도 전체 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg><span class="sr-only">전체 보기</span></button><button id="mapMode">도식 보기</button><button id="demo">예시 보기</button></div></div>
+<div id="visionBackdrop" class="vision-backdrop" hidden></div>
 <details id="visionPanel" class="vision-panel" open>
-<summary><span>3-Camera FSD 비전 스트림</span><span class="vision-head-meta"><span class="fsd-pill on">3-CAM WIDE</span><span id="visionConnBadge" class="fsd-pill">대기</span></span></summary>
+<summary>
+<span class="vision-head-left"><span>3-Camera FSD 비전 스트림</span><span class="fsd-pill on">3-CAM WIDE</span><span id="visionConnBadge" class="fsd-pill">대기</span></span>
+<span class="vision-head-meta">
+<span class="vision-size-group" role="group" aria-label="비전 스트림 크기">
+<button type="button" id="visionSizeNormal" class="vision-size-btn active" aria-pressed="true">기본</button>
+<button type="button" id="visionSizeLarge" class="vision-size-btn" aria-pressed="false">크게</button>
+<button type="button" id="visionExpandBtn" class="vision-size-btn" aria-pressed="false">전체화면(확대)</button>
+</span>
+</span>
+</summary>
 <div class="vision-cam-tags">
 <span class="vision-cam-tag">FRONT · YOLO11n + FSD 리본</span>
 <span class="vision-cam-tag">LEFT · 추월/교차차량 감시</span>
 <span class="vision-cam-tag">RIGHT WIDE 118° · 정류장+승하차 통합</span>
 </div>
-<div class="vision-stage">
-<img id="visionImg" alt="3-Camera FSD 실시간 비전 스트림 (Front / Left / Right Wide 118°)" hidden>
+<div id="visionStage" class="vision-stage">
+<div id="visionModalBar" class="vision-modal-bar">
+<span>ROAD 3-Camera FSD 라이브 비전 · 960×810 (FRONT · LEFT · RIGHT WIDE 118°)</span>
+<button type="button" id="visionModalClose">닫기 (ESC)</button>
+</div>
+<img id="visionImg" alt="3-Camera FSD 실시간 비전 스트림 (Front / Left / Right Wide 118°)" title="더블클릭하여 전체화면 확대/축소" hidden>
 <div id="visionFallback" class="vision-fallback">
 <strong id="visionFallbackTitle">3카메라 비전 스트림 대기 중</strong>
-<span id="visionFallbackDesc">CARLA 주행 시 <code>--quad_cam</code>(127.0.0.1:8766)이 켜지면 전면·좌측·우측 광각(118°) 통합 HUD가 자동 연결됩니다.</span>
+<span id="visionFallbackDesc">CARLA 주행 시 <code>--quad_cam</code>(127.0.0.1:8766)이 켜지면 전면·좌측·우측 광각(118°) 통합 HUD가 자동 연결됩니다. 더블클릭 또는 상단 <strong>전체화면(확대)</strong>으로 크게 볼 수 있습니다.</span>
 </div>
 </div>
 <div class="vision-foot">
-<span id="visionMetaText">카메라 구성: front · left · right_wide (사각지대 0 · 중복 door 센서 제거)</span>
+<span id="visionMetaText">카메라 구성: front · left · right_wide (960×810 · 더블클릭 확대 / ESC 닫기)</span>
 <button type="button" id="btnVisionReconnect">스트림 재확인</button>
 </div>
 </details>
-<details id="envPanel" class="env-panel">
-<summary><span>실시간 CARLA 환경 제어 · 동적 NPC &amp; 시나리오 스튜디오</span><span id="envConnBadge" class="env-badge">읽기 전용</span></summary>
+<details id="envPanel" class="env-panel" open>
+<summary><span>실시간 CARLA 환경 제어 · 시나리오 스튜디오</span><span id="envConnBadge" class="env-badge">읽기 전용</span></summary>
 <div class="env-content">
-<div class="env-card">
-<h3><span>날씨 &amp; 주·야간 조명 (10종)</span><span id="envWeatherTag" class="env-badge">ClearNoon</span></h3>
-<div class="preset-grid" id="weatherPresets">
-<button type="button" class="preset-btn" data-preset="ClearNoon">맑은 낮</button>
-<button type="button" class="preset-btn" data-preset="CloudyNoon">흐림</button>
-<button type="button" class="preset-btn" data-preset="WetNoon">젖은 노면</button>
-<button type="button" class="preset-btn" data-preset="SoftRainNoon">약한 비</button>
-<button type="button" class="preset-btn" data-preset="MidRainyNoon">중간 비</button>
-<button type="button" class="preset-btn" data-preset="HardRainNoon">폭우</button>
-<button type="button" class="preset-btn" data-preset="ClearSunset">일몰</button>
-<button type="button" class="preset-btn" data-preset="ClearNight">맑은 밤</button>
-<button type="button" class="preset-btn" data-preset="MidRainyNight">비 오는 밤</button>
-<button type="button" class="preset-btn" data-preset="HardRainNight">폭우 밤</button>
+<section class="env-section" aria-label="실시간 날씨 및 주야간 제어">
+<div class="env-sec-head">
+<h3 class="env-sec-title"><span class="env-sec-num">1</span>실시간 날씨 · 주야간 제어 &amp; 동적 NPC</h3>
+<div class="env-sec-right">
+<span id="envWeatherTag" class="env-badge info">ClearNoon</span>
+<button type="button" id="btnEnvReset" class="env-btn-danger env-btn-sm">초기화 (ClearNoon)</button>
 </div>
+</div>
+<div class="preset-grid" id="weatherPresets">
+<button type="button" class="preset-btn day" data-preset="ClearNoon">맑은 낮<small>ClearNoon</small></button>
+<button type="button" class="preset-btn day" data-preset="CloudyNoon">흐림<small>CloudyNoon</small></button>
+<button type="button" class="preset-btn rain" data-preset="WetNoon">젖은 노면<small>WetNoon</small></button>
+<button type="button" class="preset-btn rain" data-preset="SoftRainNoon">약한 비<small>SoftRain</small></button>
+<button type="button" class="preset-btn rain" data-preset="MidRainyNoon">중간 비<small>MidRain</small></button>
+<button type="button" class="preset-btn rain" data-preset="HardRainNoon">폭우<small>HardRain</small></button>
+<button type="button" class="preset-btn sunset" data-preset="ClearSunset">일몰<small>Sunset</small></button>
+<button type="button" class="preset-btn night" data-preset="ClearNight">맑은 밤<small>ClearNight</small></button>
+<button type="button" class="preset-btn night" data-preset="MidRainyNight">비 오는 밤<small>MidRainNight</small></button>
+<button type="button" class="preset-btn night" data-preset="HardRainNight">폭우 밤<small>HardRainNight</small></button>
+</div>
+<div class="env-subgrid">
+<div class="env-subcard">
+<h4><span>세부 기상 · 조명 슬라이더</span><span class="env-badge">실시간 반영</span></h4>
 <div class="slider-row"><label for="slRain">강수량</label><input id="slRain" type="range" min="0" max="100" step="1" value="0"><span id="valRain" class="slider-val">0</span></div>
 <div class="slider-row"><label for="slWet">노면 젖음</label><input id="slWet" type="range" min="0" max="100" step="1" value="0"><span id="valWet" class="slider-val">0</span></div>
 <div class="slider-row"><label for="slPuddles">물웅덩이</label><input id="slPuddles" type="range" min="0" max="100" step="1" value="0"><span id="valPuddles" class="slider-val">0</span></div>
@@ -286,8 +361,8 @@ footer{display:flex;justify-content:space-between;gap:20px;padding:17px 25px;bor
 <label class="env-check"><input id="chkNightLights" type="checkbox" checked><span>야간 가로등 + 자차/NPC 헤드라이트 자동 점등 (sun &lt; 5°)</span></label>
 <div class="env-actions"><button type="button" id="btnApplyWeather" class="env-btn-primary">커스텀 날씨 적용</button></div>
 </div>
-<div class="env-card">
-<h3><span>동적 NPC 차량 &amp; 보행자</span><span id="envNpcSummary" class="env-badge">차량 0 · 보행자 0</span></h3>
+<div class="env-subcard">
+<h4><span>동적 NPC 차량 &amp; 보행자</span><span id="envNpcSummary" class="env-badge">차량 0 · 보행자 0</span></h4>
 <div class="slider-row"><label for="slVeh">NPC 차량</label><input id="slVeh" type="range" min="0" max="30" step="1" value="0"><span id="valVeh" class="slider-val">0</span></div>
 <div class="slider-row"><label for="slWalk">길거리 보행자</label><input id="slWalk" type="range" min="0" max="50" step="1" value="0"><span id="valWalk" class="slider-val">0</span></div>
 <div class="slider-row"><label for="slCross">횡단 비율</label><input id="slCross" type="range" min="0" max="0.5" step="0.05" value="0.2"><span id="valCross" class="slider-val">0.20</span></div>
@@ -299,14 +374,30 @@ footer{display:flex;justify-content:space-between;gap:20px;padding:17px 25px;bor
 <div class="env-actions">
 <button type="button" id="btnApplyVeh" class="env-btn-primary">차량 적용</button>
 <button type="button" id="btnApplyWalk" class="env-btn-primary">보행자 적용</button>
-<button type="button" id="btnEnvReset" class="env-btn-danger">환경 초기화</button>
 </div>
-<p class="muted" style="margin:0;font-size:11px">보행자는 2-tick 상태기계로 안전하게 기동되며, 모든 스폰은 자차 안전반경 ≥35m 밖에서만 생성됩니다.</p>
+<p class="muted" style="margin:0;font-size:11px">2-tick 보행자 AI 안전 기동 · 모든 NPC는 자차 안전반경 ≥35m 밖에서만 생성됩니다.</p>
 </div>
-<div class="scen-studio">
-<h3><span>시나리오 스튜디오 (원클릭 실행 &amp; 간편 추가)</span><span id="scenCountBadge" class="env-badge">기본 10종</span></h3>
+</div>
+</section>
+<section class="env-section" aria-label="원클릭 시나리오 실행">
+<div class="env-sec-head">
+<h3 class="env-sec-title"><span class="env-sec-num">2</span>원클릭 시나리오 실행 (기본 &amp; 커스텀)</h3>
+<div class="env-sec-right">
+<span id="scenCountBadge" class="env-badge">기본 10종</span>
+<button type="button" id="btnCancelEvents" class="env-btn-danger env-btn-sm">활성 이벤트 정리 (stray=0)</button>
+</div>
+</div>
+<div class="env-events-strip">
+<div id="envEventsList" class="env-events-list">활성 이벤트 없음 · 아래 카드를 눌러 즉시 실행하세요</div>
+</div>
 <div id="scenarioLibrary" class="scen-chips"></div>
-<div class="scen-builder">
+</section>
+<section class="env-section" aria-label="새 시나리오 추가 스튜디오">
+<div class="env-sec-head">
+<h3 class="env-sec-title"><span class="env-sec-num">3</span>새 시나리오 추가 스튜디오 (Visual Builder + JSON-DSL)</h3>
+<span class="env-badge">화이트리스트 검증 · 코드 실행 없음</span>
+</div>
+<div class="scen-builder-2col">
 <label class="scen-field">시나리오 이름<input id="scTitle" type="text" value="커스텀 무단횡단" maxlength="80"></label>
 <label class="scen-field">이벤트 유형
 <select id="scAction">
@@ -321,15 +412,19 @@ footer{display:flex;justify-content:space-between;gap:20px;padding:17px 25px;bor
 <option value="weather_change">날씨 전환 (weather_change)</option>
 </select>
 </label>
-<label class="scen-field">위치 방식
+<div class="scen-field">
+<label for="scLocMode">위치 방식 · 지도 클릭 선택</label>
+<div class="scen-loc-row">
 <select id="scLocMode">
 <option value="ego_ahead">자차 전방 (ego_ahead)</option>
 <option value="route_s">노선 거리 s (route_s)</option>
 <option value="world_xy">지도 좌표 (world_xy)</option>
 </select>
-</label>
-<label class="scen-field">전방 거리 / s(m)<input id="scOffset" type="number" min="18" max="2000" value="28"></label>
-<label class="scen-field">속도(m/s)<input id="scSpeed" type="number" min="0.4" max="12" step="0.1" value="1.5"></label>
+<button type="button" id="btnPickMapLoc">지도에서 선택</button>
+</div>
+</div>
+<label class="scen-field">전방 거리 / 노선 s (m)<input id="scOffset" type="number" min="18" max="2000" value="28"></label>
+<label class="scen-field">이동 속도 (m/s)<input id="scSpeed" type="number" min="0.4" max="12" step="0.1" value="1.5"></label>
 <label class="scen-field">발동 조건
 <select id="scTrigger">
 <option value="immediate">즉시 발동</option>
@@ -339,14 +434,18 @@ footer{display:flex;justify-content:space-between;gap:20px;padding:17px 25px;bor
 </label>
 </div>
 <div class="env-actions">
-<button type="button" id="btnScBuildJson">JSON 생성</button>
-<button type="button" id="btnScPlan">사전 검증 (Dry-Run)</button>
+<button type="button" id="btnScPlan">Dry-Run 미리보기</button>
 <button type="button" id="btnScSaveRun" class="env-btn-primary">시나리오 등록</button>
-<button type="button" id="btnScRunNow" class="env-btn-primary">즉시 실행</button>
-<button type="button" id="btnCancelEvents" class="env-btn-danger">활성 이벤트 정리</button>
+<button type="button" id="btnScSaveAndRun" class="env-btn-accent">등록 후 즉시 실행</button>
+<button type="button" id="btnScRunNow">1회 즉시 주입</button>
+<button type="button" id="btnScBuildJson">JSON 동기화</button>
+</div>
+<div id="scenDryRunCard" class="scen-dryrun" hidden>
+<strong id="scenDryRunTitle">Dry-Run 실행 계획 미리보기</strong>
+<span id="scenDryRunBody"></span>
 </div>
 <details id="eventDslBox" class="env-dsl">
-<summary>고급 안전 JSON-DSL 편집기 (화이트리스트 검증 · eval/exec 없음)</summary>
+<summary>고급 안전 JSON-DSL 편집기 (복사·붙여넣기 및 원클릭 템플릿)</summary>
 <div class="env-dsl-pills">
 <button type="button" id="evtTplPed">전방 무단횡단</button>
 <button type="button" id="evtTplGroup">보행자 무리</button>
@@ -357,13 +456,11 @@ footer{display:flex;justify-content:space-between;gap:20px;padding:17px 25px;bor
 <button type="button" id="evtTplCross">RTOR 교차차량</button>
 <button type="button" id="evtTplRed">신호등 빨간불 8초</button>
 <button type="button" id="evtTplRain">야간 폭우 전환</button>
-<button type="button" id="btnPickMapLoc">지도에서 위치 선택</button>
 </div>
 <textarea id="evtJsonInput" aria-label="JSON-DSL 이벤트 명세">{"title":"전방 무단횡단","location":{"mode":"ego_ahead","offset_m":28,"d_m":-3.5},"trigger":{"type":"immediate"},"action":{"type":"ped_cross","params":{"direction":"right_to_left","speed_mps":1.5}}}</textarea>
 <div class="env-actions" style="margin-top:8px"><button type="button" id="btnSendEvent" class="env-btn-primary">JSON 이벤트 주입</button></div>
-<div id="envEventsList" class="env-events-list">활성 이벤트 없음</div>
 </details>
-</div>
+</section>
 <p id="envFeedback" class="env-feedback" role="status" aria-live="polite">실시간 제어 대기 중 · 인터랙티브 실행 시(-Interactive 또는 --control-url) 활성화됩니다.</p>
 </div>
 </details>
@@ -552,7 +649,44 @@ function installMapControls(){
   if(!calibrating||demo||mapMode!=='aerial'||imageState!=='ready'||calPoints.length>=4)return;const view=$('map').getAttribute('viewBox').split(/\s+/).map(Number),p=screenToImage([event.clientX,event.clientY],$('map').getBoundingClientRect(),view);if(!p)return;calPoints.push(p);calNotice='';if(calPoints.length===4){try{calCandidate=fitCalibration(data.stops.slice(0,4).map(s=>s.position),calPoints);}catch(e){calCandidate=null;calNotice=e.message;}}drawMap();});
 }
 
-let controlEnabled=false,visionEnabled=false,visionOnline=false,visionTimer=null,visionInFlight=false,liveState=null,liveTimer=null,liveInFlight=false,pickingEventLoc=false,slidersDirty=false,scenarioCatalog=null,lastCustomCount=-1;
+let controlEnabled=false,visionEnabled=false,visionOnline=false,visionTimer=null,visionInFlight=false,visionSize='normal',visionExpanded=false,liveState=null,liveTimer=null,liveInFlight=false,pickingEventLoc=false,slidersDirty=false,scenarioCatalog=null,lastCustomCount=-1;
+const SCEN_CAT_META={pedestrian:'보행자',vehicle:'차량',occlusion:'은폐',traffic_law:'교통법규',environment:'환경',composite:'복합',custom:'커스텀'};
+const TPL_CAT_MAP={ped:'pedestrian',group:'pedestrian',slow:'vehicle',brake:'vehicle',cutin:'vehicle',occ:'occlusion',cross:'traffic_law',red:'traffic_law',rain:'environment'};
+const PRESET_CLASS_MAP={ClearNoon:'day',CloudyNoon:'day',WetNoon:'rain',SoftRainNoon:'rain',MidRainyNoon:'rain',HardRainNoon:'rain',ClearSunset:'sunset',ClearNight:'night',MidRainyNight:'night',HardRainNight:'night'};
+function setVisionSizeMode(mode){
+ visionSize=(mode==='large')?'large':'normal';
+ if(mode==='expanded'){setVisionExpanded(true);return;}
+ setVisionExpanded(false);
+ const stage=$('visionStage');
+ if(stage){stage.className='vision-stage'+(visionSize==='large'?' size-large':'');}
+ const bn=$('visionSizeNormal'),bl=$('visionSizeLarge'),be=$('visionExpandBtn');
+ if(bn){bn.className='vision-size-btn'+(visionSize==='normal'?' active':'');bn.setAttribute('aria-pressed',String(visionSize==='normal'));}
+ if(bl){bl.className='vision-size-btn'+(visionSize==='large'?' active':'');bl.setAttribute('aria-pressed',String(visionSize==='large'));}
+ if(be){be.className='vision-size-btn';be.setAttribute('aria-pressed','false');}
+}
+function setVisionExpanded(flag){
+ visionExpanded=Boolean(flag);
+ const stage=$('visionStage'),bd=$('visionBackdrop'),bn=$('visionSizeNormal'),bl=$('visionSizeLarge'),be=$('visionExpandBtn');
+ if(stage){stage.className='vision-stage'+(visionExpanded?' expanded':(visionSize==='large'?' size-large':''));}
+ if(bd){bd.hidden=!visionExpanded;}
+ if(bn){const on=!visionExpanded&&visionSize==='normal';bn.className='vision-size-btn'+(on?' active':'');bn.setAttribute('aria-pressed',String(on));}
+ if(bl){const on=!visionExpanded&&visionSize==='large';bl.className='vision-size-btn'+(on?' active':'');bl.setAttribute('aria-pressed',String(on));}
+ if(be){be.className='vision-size-btn'+(visionExpanded?' active':'');be.setAttribute('aria-pressed',String(visionExpanded));}
+}
+function showDryRunCard(title,detail){
+ const card=$('scenDryRunCard'),tEl=$('scenDryRunTitle'),bEl=$('scenDryRunBody');
+ if(card)card.hidden=false;
+ if(tEl)tEl.textContent=title;
+ if(bEl)bEl.textContent=detail;
+}
+function localDryRunSummary(obj){
+ const loc=obj.location||{},act=obj.action||{},p=act.params||{};
+ const atype=act.type||'ped_cross';
+ const actors=atype==='ped_group_cross'?Number(p.count||3):atype==='veh_parked_obstacle'?(p.ped_emerge?2:1):(atype==='tl_override'||atype==='weather_change'?0:1);
+ const locDesc=loc.mode==='route_s'?`노선 s=${loc.s_m}m`:loc.mode==='world_xy'?`지도 좌표 (${loc.x}, ${loc.y})`:`자차 전방 +${Math.max(18,Number(loc.offset_m||28))}m`;
+ const trigDesc=obj.trigger?.type==='delay'?`${obj.trigger.delay_s||2}s 지연`:obj.trigger?.type==='distance'?`${obj.trigger.distance_m||25}m 접근 시`:'즉시 발동';
+ return `${obj.title} · 유형 ${atype} · 위치 ${locDesc} (d=${loc.d_m??0}m) · 발동 ${trigDesc} · 예상 액터 ${actors}개 (안전거리 ≥18m, 종료 시 stray=0)`;
+}
 const PRESET_DEFAULTS={ClearNoon:{rain:0,wet:0,puddles:0,fog:2,sun:45},CloudyNoon:{rain:0,wet:0,puddles:0,fog:3,sun:45},WetNoon:{rain:0,wet:40,puddles:50,fog:3,sun:45},SoftRainNoon:{rain:30,wet:30,puddles:50,fog:3,sun:45},MidRainyNoon:{rain:60,wet:60,puddles:60,fog:3,sun:45},HardRainNoon:{rain:100,wet:80,puddles:90,fog:7,sun:45},ClearSunset:{rain:0,wet:0,puddles:0,fog:2,sun:15},ClearNight:{rain:0,wet:0,puddles:0,fog:60,sun:-90},MidRainyNight:{rain:60,wet:80,puddles:60,fog:60,sun:-90},HardRainNight:{rain:100,wet:100,puddles:90,fog:100,sun:-90}};
 const EVENT_TEMPLATES={
  ped:{"title":"전방 무단횡단","location":{"mode":"ego_ahead","offset_m":28,"d_m":-3.5},"trigger":{"type":"immediate"},"action":{"type":"ped_cross","params":{"direction":"right_to_left","speed_mps":1.5}}},
@@ -645,14 +779,20 @@ function renderScenarioChips(){
  const box=$('scenarioLibrary'),cnt=$('scenCountBadge');
  if(!box)return;
  box.replaceChildren();
- const builtins=(scenarioCatalog&&scenarioCatalog.builtin)||Object.entries(EVENT_TEMPLATES).map(([k,v])=>({id:'tpl_'+k,title:v.title,builtin:true,events:[v]}));
+ const builtins=(scenarioCatalog&&scenarioCatalog.builtin)||Object.entries(EVENT_TEMPLATES).map(([k,v])=>({id:'tpl_'+k,title:v.title,category:TPL_CAT_MAP[k]||'custom',builtin:true,events:[v]}));
  const customs=(scenarioCatalog&&scenarioCatalog.custom)||[];
  if(cnt)cnt.textContent=`기본 ${builtins.length}종`+(customs.length?` · 커스텀 ${customs.length}종`:'');
  [...builtins,...customs].forEach(item=>{
   const b=document.createElement('button');
   b.type='button';
   b.className='scen-chip'+(item.builtin?'':' custom');
-  b.textContent=(item.builtin?'':'★ ')+item.title;
+  const catKey=item.builtin?(item.category||'custom'):'custom';
+  const tag=document.createElement('span');
+  tag.className='scen-chip-cat '+catKey;
+  tag.textContent=(item.builtin?'':'★ ')+(SCEN_CAT_META[catKey]||catKey);
+  const lbl=document.createElement('span');
+  lbl.textContent=item.title;
+  b.append(tag,lbl);
   b.onclick=()=>{
    const ta=$('evtJsonInput');
    if(ta&&item.events&&item.events[0])ta.value=JSON.stringify(item.events[0],null,2);
@@ -676,8 +816,9 @@ async function fetchScenarioCatalog(){
 function inverseTransformPoint(m,p){const det=m[0]*m[4]-m[1]*m[3];if(!Number.isFinite(det)||Math.abs(det)<1e-9)return null;const dx=p[0]-m[2],dy=p[1]-m[5];return [(m[4]*dx-m[1]*dy)/det,(-m[3]*dx+m[0]*dy)/det];}
 function applyPickedWorldXY(w){
  pickingEventLoc=false;
- const btn=$('btnPickMapLoc');if(btn)btn.textContent='지도에서 위치 선택';
+ const btn=$('btnPickMapLoc');if(btn)btn.textContent='지도에서 선택';
  const ta=$('evtJsonInput');if(!ta)return;
+ if($('scLocMode'))$('scLocMode').value='world_xy';
  try{const obj=JSON.parse(ta.value||'{}');obj.location={...(obj.location||{}),mode:'world_xy',x:Number(w[0].toFixed(2)),y:Number(w[1].toFixed(2))};ta.value=JSON.stringify(obj,null,2);setEnvFeedback(`지도 좌표 적용됨: CARLA (x=${w[0].toFixed(1)}, y=${w[1].toFixed(1)})`);}catch(e){setEnvFeedback('이벤트 JSON 형식을 먼저 확인하세요.');}
 }
 function setEnvFeedback(msg){const el=$('envFeedback');if(el)el.textContent=msg;}
@@ -709,7 +850,7 @@ function renderLiveHud(){
  const lp=$('hudLightPill');
  if(lp){lp.textContent=(w.is_night?'야간':'주간')+(w.lights_on?' · 조명 ON':' · 조명 OFF');lp.className='fsd-pill'+(w.lights_on?' warn':' on');}
  const wpBox=$('weatherPresets');
- if(wpBox&&typeof wpBox.querySelectorAll==='function'){wpBox.querySelectorAll('button').forEach(b=>{const on=b.dataset&&b.dataset.preset===preset;b.className='preset-btn'+(on?' active':'');});}
+ if(wpBox&&typeof wpBox.querySelectorAll==='function'){wpBox.querySelectorAll('button').forEach(b=>{const pName=b.dataset&&b.dataset.preset;const on=pName===preset;const base=PRESET_CLASS_MAP[pName]||'day';b.className='preset-btn '+base+(on?' active':'');});}
  if(!slidersDirty){
   setSliderVal('slRain','valRain',Math.round(w.precipitation||0));
   setSliderVal('slWet','valWet',Math.round(w.wetness||0));
@@ -845,7 +986,19 @@ async function sendControl(path,payload,okMsg){
 }
 function installLiveControls(){
  const vImg=$('visionImg');
- if(vImg&&vImg.addEventListener){vImg.addEventListener('error',()=>{visionOnline=false;renderVisionUI();});}
+ if(vImg&&vImg.addEventListener){
+  vImg.addEventListener('error',()=>{visionOnline=false;renderVisionUI();});
+  vImg.addEventListener('dblclick',()=>setVisionExpanded(!visionExpanded));
+ }
+ const stopSum=fn=>ev=>{if(ev&&typeof ev.preventDefault==='function')ev.preventDefault();if(ev&&typeof ev.stopPropagation==='function')ev.stopPropagation();fn();};
+ if($('visionSizeNormal'))$('visionSizeNormal').onclick=stopSum(()=>setVisionSizeMode('normal'));
+ if($('visionSizeLarge'))$('visionSizeLarge').onclick=stopSum(()=>setVisionSizeMode('large'));
+ if($('visionExpandBtn'))$('visionExpandBtn').onclick=stopSum(()=>setVisionExpanded(!visionExpanded));
+ if($('visionModalClose'))$('visionModalClose').onclick=()=>setVisionExpanded(false);
+ if($('visionBackdrop'))$('visionBackdrop').onclick=()=>setVisionExpanded(false);
+ if(typeof document.addEventListener==='function'){
+  document.addEventListener('keydown',ev=>{if(visionExpanded&&ev&&ev.key==='Escape'){setVisionExpanded(false);}});
+ }
  if($('btnVisionReconnect'))$('btnVisionReconnect').onclick=()=>{visionOnline=false;pollVisionStatus();};
  const presetBox=$('weatherPresets');
  if(presetBox&&typeof presetBox.querySelectorAll==='function'){
@@ -905,12 +1058,29 @@ function installLiveControls(){
  if($('btnScPlan'))$('btnScPlan').onclick=async()=>{
   const obj=buildScenarioPayloadFromForm();
   const ta=$('evtJsonInput');if(ta)ta.value=JSON.stringify(obj,null,2);
+  if(!controlEnabled){
+   const summary=localDryRunSummary(obj);
+   showDryRunCard('Dry-Run 로컬 스키마 미리보기 (오프라인)',summary);
+   setEnvFeedback('로컬 Dry-Run 미리보기 완료 · 실시간 CARLA 좌표 검증은 --control-url 연결 시 활성화됩니다.');
+   return;
+  }
   const res=await sendControl('/api/control/event/plan',obj,'시나리오 사전 검증 중...');
-  if(res&&res.plan){const p=res.plan;setEnvFeedback(`사전 검증 통과: ${p.title} · s=${p.s_target}m, d=${p.d_target}m, 액터 ${p.actor_count}개${p.ahead_clamped?' (안전거리 18m 보정됨)':''}`);}
+  if(res&&res.plan){
+   const p=res.plan;
+   const detail=`${p.title} · s=${p.s_target}m, d=${p.d_target}m · 액터 ${p.actor_count}개${p.ahead_clamped?' (안전거리 18m 자동 보정)':''}`;
+   showDryRunCard('Dry-Run 서버 검증 통과',detail);
+   setEnvFeedback('사전 검증 통과: '+detail);
+  }
  };
  if($('btnScSaveRun'))$('btnScSaveRun').onclick=async()=>{
   const obj=buildScenarioPayloadFromForm();
   const res=await sendControl('/api/control/scenarios',{...obj,trigger_now:false},`커스텀 시나리오 등록됨: ${obj.title}`);
+  if(res){fetchScenarioCatalog();}
+ };
+ if($('btnScSaveAndRun'))$('btnScSaveAndRun').onclick=async()=>{
+  const obj=buildScenarioPayloadFromForm();
+  const ta=$('evtJsonInput');if(ta)ta.value=JSON.stringify(obj,null,2);
+  const res=await sendControl('/api/control/scenarios',{...obj,trigger_now:true},`시나리오 등록 및 즉시 실행 요청됨: ${obj.title}`);
   if(res){fetchScenarioCatalog();}
  };
  if($('btnScRunNow'))$('btnScRunNow').onclick=()=>{
@@ -924,7 +1094,7 @@ function installLiveControls(){
  if($('btnPickMapLoc'))$('btnPickMapLoc').onclick=()=>{
   if(demo||mapMode!=='aerial'||!calibration){setEnvFeedback('항공 지도 보정 상태에서 위치 선택이 가능합니다.');return;}
   calibrating=false;pickingEventLoc=!pickingEventLoc;
-  $('btnPickMapLoc').textContent=pickingEventLoc?'지도 클릭 대기 중... (취소)':'지도에서 위치 선택';
+  $('btnPickMapLoc').textContent=pickingEventLoc?'클릭 대기 (취소)':'지도에서 선택';
   setEnvFeedback(pickingEventLoc?'항공 지도에서 이벤트 위치를 클릭하세요.':'위치 선택이 취소되었습니다.');
  };
  if($('btnSendEvent'))$('btnSendEvent').onclick=()=>{

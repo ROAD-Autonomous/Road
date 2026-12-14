@@ -17,12 +17,12 @@ class Element{
  focus(){}
 }
 function harness(protocol='file:'){
- const els=new Map(),intervals=[],timers=new Map();let seq=0,now=1000,requests=0;
- const document={getElementById:id=>{if(!els.has(id))els.set(id,new Element());return els.get(id);},createElement:t=>new Element(t),createElementNS:(_,t)=>new Element(t),activeElement:null,body:new Element('body')};
+ const els=new Map(),intervals=[],timers=new Map(),docEvents={};let seq=0,now=1000,requests=0;
+ const document={getElementById:id=>{if(!els.has(id))els.set(id,new Element());return els.get(id);},createElement:t=>new Element(t),createElementNS:(_,t)=>new Element(t),addEventListener:(k,f)=>{docEvents[k]=f;},activeElement:null,body:new Element('body')};
  const c={console,document,window:{addEventListener:()=>{}},location:{protocol},performance:{now:()=>now},AbortController,
  setTimeout:(f,n)=>{timers.set(++seq,{f,n});return seq;},clearTimeout:id=>timers.delete(id),setInterval:f=>{intervals.push(f);return intervals.length;},
  fetch:(_,opts)=>{requests++;return new Promise((resolve,reject)=>{opts.signal.addEventListener('abort',()=>reject(new Error('aborted')));});}};
- vm.createContext(c);vm.runInContext(script,c);return {c,els,intervals,timers,run:s=>vm.runInContext(s,c),setNow:n=>now=n,requests:()=>requests};
+ vm.createContext(c);vm.runInContext(script,c);return {c,els,intervals,timers,docEvents,run:s=>vm.runInContext(s,c),setNow:n=>now=n,requests:()=>requests};
 }
 let passed=0;function test(name,f){f();passed++;console.log('ok '+name);}
 const h=harness();const get=id=>h.els.get(id);
@@ -76,9 +76,28 @@ test('3-camera vision UI shows graceful offline fallback and live state without 
  h.run("visionOnline=true;renderVisionUI()");
  assert.equal(get('visionImg').hidden,false);
  assert.equal(get('visionFallback').hidden,true);
- assert.match(get('visionImg').getAttribute('src'),/^\/api\/vision\/stream\.mjpg\?t=/);
+ const initialSrc=get('visionImg').getAttribute('src');
+ assert.match(initialSrc,/^\/api\/vision\/stream\.mjpg\?t=/);
+ // Size toggles & expanded lightbox modal NEVER reload or drop the MJPEG src!
+ get('visionSizeLarge').onclick({});
+ assert.match(get('visionStage').className,/size-large/);
+ assert.equal(get('visionImg').getAttribute('src'),initialSrc);
+ get('visionExpandBtn').onclick({});
+ assert.match(get('visionStage').className,/expanded/);
+ assert.equal(get('visionBackdrop').hidden,false);
+ assert.equal(get('visionImg').getAttribute('src'),initialSrc);
+ // ESC closes modal cleanly without dropping stream
+ h.docEvents.keydown({key:'Escape'});
+ assert.equal(h.run('visionExpanded'),false);
+ assert.equal(get('visionBackdrop').hidden,true);
+ assert.equal(get('visionImg').getAttribute('src'),initialSrc);
+ // Double-click on visionImg re-expands modal cleanly
+ get('visionImg').events.dblclick();
+ assert.equal(h.run('visionExpanded'),true);
+ get('visionModalClose').onclick();
+ assert.equal(h.run('visionExpanded'),false);
 });
-test('Scenario Studio visual builder creates valid JSON-DSL payloads',()=>{
+test('Scenario Studio visual builder creates valid JSON-DSL payloads and Dry-Run preview card',()=>{
  const byId=id=>h.c.document.getElementById(id);
  byId('scTitle').value='RTOR 교차차량 테스트';
  byId('scAction').value='veh_cross_traffic';
@@ -91,6 +110,10 @@ test('Scenario Studio visual builder creates valid JSON-DSL payloads',()=>{
  assert.equal(built.location.mode,'ego_ahead');
  assert.equal(built.location.offset_m,24);
  assert.equal(built.action.params.speed_mps,6.5);
+ h.run('controlEnabled=false');
+ byId('btnScPlan').onclick();
+ assert.equal(byId('scenDryRunCard').hidden,false);
+ assert.match(byId('scenDryRunBody').textContent,/veh_cross_traffic/);
 });
 const live=harness('http:');
 test('one in-flight poll; watchdog never starts duplicate fetch',()=>{assert.equal(live.requests(),1);live.intervals[0]();live.intervals[0]();assert.equal(live.requests(),1);});
