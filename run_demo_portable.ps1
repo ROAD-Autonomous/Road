@@ -1,6 +1,8 @@
 ﻿param(
     [string]$CarlaDir = $env:CARLA_ROOT,
-    [string]$PythonExe = ""
+    [string]$PythonExe = "",
+    [switch]$Interactive,
+    [int]$ControlPort = 8767
 )
 
 $ErrorActionPreference = "Stop"
@@ -47,14 +49,23 @@ $tcp = New-Object System.Net.Sockets.TcpClient
 try { $ok = $tcp.ConnectAsync("127.0.0.1", 2000).Wait(1500) } catch { $ok = $false } finally { $tcp.Close() }
 if (-not $ok) { throw "CarlaUE4가 127.0.0.1:2000에서 응답하지 않습니다. 먼저 CarlaUE4.exe를 실행하세요." }
 
-# 5) Start Read-Only Dashboard Bridge (:8765)
+# 5) Start Dashboard Bridge (:8765 — strictly CARLA read-only; optional localhost proxy when -Interactive)
+$ControlUrl = "http://127.0.0.1:$ControlPort"
 $tcp8765 = New-Object System.Net.Sockets.TcpClient
 try { $b_ok = $tcp8765.ConnectAsync("127.0.0.1", 8765).Wait(800) } catch { $b_ok = $false } finally { $tcp8765.Close() }
 if (-not $b_ok -and (Test-Path $Bridge)) {
-    Write-Host "Starting ROAD dashboard bridge on http://127.0.0.1:8765 ..."
+    $BridgeArgs = "`"$Bridge`" --port 8765 --pythonapi `"$CarlaDir\PythonAPI`""
+    if ($Interactive) {
+        $BridgeArgs += " --control-url `"$ControlUrl`""
+        Write-Host "Starting ROAD dashboard bridge on http://127.0.0.1:8765 (control proxy -> $ControlUrl) ..."
+    } else {
+        Write-Host "Starting ROAD dashboard bridge on http://127.0.0.1:8765 (read-only) ..."
+    }
     $env:PYTHONPATH = "$AppDir;$CarlaDir\PythonAPI\carla"
-    Start-Process -FilePath $PythonExe -ArgumentList "`"$Bridge`" --port 8765 --pythonapi `"$CarlaDir\PythonAPI`"" -WindowStyle Minimized
+    Start-Process -FilePath $PythonExe -ArgumentList $BridgeArgs -WindowStyle Minimized
     Start-Sleep -Seconds 2
+} elseif ($b_ok -and $Interactive) {
+    Write-Host "Note: Port 8765 is already active. Ensure bridge.py was launched with --control-url $ControlUrl for interactive controls."
 }
 
 # 6) Launch Hybrid-C FSD Autonomous Bus
@@ -65,8 +76,25 @@ if (Test-Path "$Repo\reports\carla\calib.json") {
     $env:ROAD_CARLA_CALIB = "$Repo\reports\carla_laptop\r11_lane_only\calib.json"
 }
 
+$RunArgs = @(
+    "-m", "eval.carla_run",
+    "--rows", "route9",
+    "--large_map",
+    "--route9_scen9",
+    "--real_signals",
+    "--stop_det", "onnx",
+    "--quad_cam",
+    "--opt", "preset=hybrid_c_active"
+)
+if ($Interactive) {
+    $RunArgs += @("--live_control", "--live_control_port", "$ControlPort")
+}
+
 Set-Location $Repo
 Write-Host "Dashboard:     http://127.0.0.1:8765"
 Write-Host "4-Cam FSD HUD: http://127.0.0.1:8766"
+if ($Interactive) {
+    Write-Host "Live Control:  $ControlUrl (Interactive Environment & FSD Telemetry HUD enabled)"
+}
 Write-Host "Running ROAD Hybrid-C FSD Autonomous Bus (route9 + 9 scenarios + 4-way cam + dual bus-stop vision)..."
-& $PythonExe -m eval.carla_run --rows route9 --large_map --route9_scen9 --real_signals --stop_det onnx --quad_cam --opt preset=hybrid_c_active
+& $PythonExe @RunArgs

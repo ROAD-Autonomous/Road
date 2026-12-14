@@ -10,7 +10,9 @@ import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
+from urllib.request import Request, urlopen
 
 from core import EtaPredictor, Progress, Route, estimate, map_supported, select_hero, validate_config
 
@@ -257,7 +259,7 @@ class Observer(threading.Thread):
 
 def demo_data(c):
     # Deliberately not the supplied world coordinates or a purported Town10 path.
-    stops = copy.deepcopy(c['stops'])
+    stops = copy.deepcopy(c['stops'][:4])
     points = [[0, 0], [120, 0], [120, 80], [0, 80], [0, 0]]
     for s, p in zip(stops, points):
         s['position'] = p
@@ -269,10 +271,116 @@ def demo_data(c):
             'sim_seconds': None, 'frame': None, 'identity_notice': '', 'stale_after_seconds': c['stale_seconds'], 'eta_assumptions': c['eta']}
 
 
-def handler_for(store, port):
+CONTROL_GET_ROUTES = {
+    '/api/control/status': '/api/live/status',
+    '/api/control/scenarios': '/api/env/scenarios',
+}
+CONTROL_POST_ROUTES = {
+    '/api/control/weather': '/api/env/weather',
+    '/api/control/vehicles': '/api/env/vehicles',
+    '/api/control/walkers': '/api/env/walkers',
+    '/api/control/reset': '/api/env/reset',
+    '/api/control/event': '/api/env/event',
+    '/api/control/event/cancel': '/api/env/event/cancel',
+    '/api/control/event/plan': '/api/env/event/plan',
+    '/api/control/scenarios': '/api/env/scenarios',
+    '/api/control/scenarios/trigger': '/api/env/scenarios/trigger',
+}
+MAX_CONTROL_BODY_BYTES = 65536
+VISION_CAMERAS = ['front', 'left', 'right_wide']
+
+
+def validate_control_url(raw):
+    if raw is None or not str(raw).strip():
+        return None
+    u = urlsplit(str(raw).strip())
+    if u.scheme != 'http' or u.hostname not in ('127.0.0.1', 'localhost'):
+        raise ValueError('control-url must be local http://127.0.0.1:<port> or http://localhost:<port>')
+    if u.username is not None or u.password is not None or u.query or u.fragment or u.path not in ('', '/'):
+        raise ValueError('control-url must not contain credentials, path, query, or fragment')
+    try:
+        port = u.port
+    except ValueError:
+        raise ValueError('control-url port invalid')
+    if port is None or not 1024 <= port <= 65535:
+        raise ValueError('control-url port must be between 1024 and 65535')
+    return 'http://%s:%d' % (u.hostname, port)
+
+
+def validate_vision_url(raw):
+    if raw is None or str(raw).strip().lower() in ('', 'none', 'off', 'false'):
+        return None
+    return validate_control_url(raw)
+
+
+def _probe_vision(vision_url, timeout=0.8):
+    req = Request(vision_url + '/', method='GET')
+    try:
+        with urlopen(req, timeout=timeout) as resp:
+            resp.read(256)
+            return resp.status == 200
+    except (HTTPError, URLError, socket.timeout, TimeoutError, OSError, ValueError):
+        return False
+
+
+def _proxy_control(control_url, method, upstream_path, body_bytes=None, timeout=2.0):
+    headers = {'Accept': 'application/json'}
+    if body_bytes is not None:
+        headers['Content-Type'] = 'application/json; charset=utf-8'
+    req = Request(control_url + upstream_path, data=body_bytes, headers=headers, method=method)
+    try:
+        with urlopen(req, timeout=timeout) as resp:
+            raw = resp.read(MAX_CONTROL_BODY_BYTES * 2)
+            data = json.loads(raw.decode('utf-8')) if raw else {'ok': True}
+            if isinstance(data, dict):
+                data.setdefault('enabled', True)
+            return resp.status, data
+    except HTTPError as exc:
+        try:
+            raw = exc.read(MAX_CONTROL_BODY_BYTES)
+            data = json.loads(raw.decode('utf-8')) if raw else {'ok': False, 'error': 'control_http_error'}
+            if not isinstance(data, dict):
+                data = {'ok': False, 'error': 'control_http_error'}
+        except Exception:
+            data = {'ok': False, 'error': 'control_http_error'}
+        return exc.code, data
+    except (URLError, socket.timeout, TimeoutError, OSError, ValueError, UnicodeDecodeError):
+        return 502, {'ok': False, 'enabled': True, 'error': 'control_unreachable'}
+
+
+def handler_for(store, port, control_url=None, vision_url=None):
+    control_base = validate_control_url(control_url)
+    vision_base = validate_vision_url(vision_url)
+
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
             pass
+
+        def _stream_vision(self):
+            if not vision_base:
+                return self.reply(404, {'ok': False, 'error': 'vision_disabled'})
+            req = Request(vision_base + '/stream.mjpg', method='GET')
+            try:
+                resp = urlopen(req, timeout=2.0)
+            except (HTTPError, URLError, socket.timeout, TimeoutError, OSError, ValueError):
+                return self.reply(502, {'ok': False, 'error': 'vision_unreachable'})
+            try:
+                with resp:
+                    ctype = resp.headers.get('Content-Type') or 'multipart/x-mixed-replace; boundary=frame'
+                    self.send_response(200)
+                    self.send_header('Content-Type', ctype)
+                    self.send_header('Cache-Control', 'no-store')
+                    self.send_header('X-Content-Type-Options', 'nosniff')
+                    self.send_header('X-Frame-Options', 'DENY')
+                    self.end_headers()
+                    while True:
+                        chunk = resp.read(16384)
+                        if not chunk:
+                            break
+                        self.wfile.write(chunk)
+                        self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError, socket.timeout, TimeoutError, OSError):
+                return
 
         def reply(self, status, body, kind='application/json; charset=utf-8'):
             if not isinstance(body, bytes):
@@ -291,29 +399,79 @@ def handler_for(store, port):
             except (BrokenPipeError, ConnectionResetError, socket.timeout):
                 pass
 
-        def do_GET(self):
+        def _check_local_origin(self):
             valid_hosts = {'127.0.0.1:'+str(port), 'localhost:'+str(port)}
             host = self.headers.get('Host', '')
             origin = self.headers.get('Origin')
             if host not in valid_hosts or (origin and origin != 'http://'+host) or self.headers.get('Sec-Fetch-Site') == 'cross-site':
-                return self.reply(403, {'error':'local_same_origin_only'})
+                self.reply(403, {'error':'local_same_origin_only'})
+                return False
+            return True
+
+        def do_GET(self):
+            if not self._check_local_origin():
+                return
             path = urlsplit(self.path).path
             if path in ('/', '/index.html'):
                 return self.reply(200, (ROOT / 'index.html').read_bytes(), 'text/html; charset=utf-8')
             if path == '/api/state':
-                return self.reply(200, store.read())
+                state = store.read()
+                state['control_enabled'] = bool(control_base)
+                state['vision_enabled'] = bool(vision_base)
+                state['camera_layout'] = '3cam_wide'
+                state['cameras'] = list(VISION_CAMERAS)
+                return self.reply(200, state)
             if path == '/api/demo':
                 return self.reply(200, demo_data(store.config))
             if path == '/api/route':
                 return self.reply(200, store.read()['route'])
+            if path == '/api/vision/status':
+                if not vision_base:
+                    return self.reply(200, {'ok': True, 'enabled': False, 'online': False, 'camera_layout': '3cam_wide', 'cameras': list(VISION_CAMERAS)})
+                online = _probe_vision(vision_base)
+                return self.reply(200, {'ok': True, 'enabled': True, 'online': online, 'camera_layout': '3cam_wide', 'cameras': list(VISION_CAMERAS), 'stream_path': '/api/vision/stream.mjpg'})
+            if path == '/api/vision/stream.mjpg':
+                return self._stream_vision()
+            if path in CONTROL_GET_ROUTES:
+                if not control_base:
+                    return self.reply(200, {'ok': False, 'enabled': False, 'error': 'read_only'})
+                code, payload = _proxy_control(control_base, 'GET', CONTROL_GET_ROUTES[path])
+                return self.reply(code, payload)
             return self.reply(404, {'error':'not_found'})
 
         def do_POST(self):
+            if not control_base:
+                return self.reply(405, {'error':'read_only'})
+            if not self._check_local_origin():
+                return
+            path = urlsplit(self.path).path
+            if path not in CONTROL_POST_ROUTES:
+                if path.startswith('/api/control/'):
+                    return self.reply(404, {'ok': False, 'error': 'not_found'})
+                return self.reply(405, {'error': 'read_only'})
+            try:
+                clen = int(self.headers.get('Content-Length', '0'))
+            except ValueError:
+                return self.reply(400, {'ok': False, 'error': 'invalid_content_length'})
+            if clen < 0 or clen > MAX_CONTROL_BODY_BYTES:
+                return self.reply(413, {'ok': False, 'error': 'payload_too_large'})
+            try:
+                raw = self.rfile.read(clen) if clen > 0 else b'{}'
+                parsed = json.loads(raw.decode('utf-8'))
+                if not isinstance(parsed, dict):
+                    return self.reply(400, {'ok': False, 'error': 'json_object_required'})
+                forwarded = json.dumps(parsed, ensure_ascii=False, allow_nan=False).encode('utf-8')
+            except (UnicodeDecodeError, json.JSONDecodeError, ValueError):
+                return self.reply(400, {'ok': False, 'error': 'invalid_json'})
+            code, payload = _proxy_control(control_base, 'POST', CONTROL_POST_ROUTES[path], body_bytes=forwarded)
+            return self.reply(code, payload)
+
+        def _reject_mutation(self):
             self.reply(405, {'error':'read_only'})
 
-        do_PUT = do_POST
-        do_DELETE = do_POST
-        do_PATCH = do_POST
+        do_PUT = _reject_mutation
+        do_DELETE = _reject_mutation
+        do_PATCH = _reject_mutation
     return Handler
 
 
@@ -335,9 +493,17 @@ def main():
     p.add_argument('--pythonapi', help='Explicit path to CARLA PythonAPI directory (optional)')
     p.add_argument('--config', type=Path, default=ROOT / 'config.json')
     p.add_argument('--offline', action='store_true', help='Do not import or connect to CARLA; never enables fake live data')
+    p.add_argument('--control-url', default=None, help='Optional localhost live_control HTTP proxy URL (e.g. http://127.0.0.1:8767); bridge remains CARLA read-only')
+    p.add_argument('--vision-url', default=None, help='Optional localhost 3-camera MJPEG viewer URL (default http://127.0.0.1:8766 when online; pass "none" to disable)')
     a = p.parse_args()
     if not 1024 <= a.port <= 65535 or not 1 <= a.carla_port <= 65535:
         p.error('invalid port')
+    try:
+        control_url = validate_control_url(a.control_url)
+        raw_vision = a.vision_url if a.vision_url is not None else (None if a.offline else 'http://127.0.0.1:8766')
+        vision_url = validate_vision_url(raw_vision)
+    except ValueError as exc:
+        p.error(str(exc))
     try:
         c = validate_config(json.loads(a.config.read_text(encoding='utf-8-sig')))
     except (ValueError, KeyError, TypeError, OSError):
@@ -345,14 +511,15 @@ def main():
     store = Store(c)
     stop = threading.Event()
     try:
-        server = LocalServer(('127.0.0.1', a.port), handler_for(store, a.port))
+        server = LocalServer(('127.0.0.1', a.port), handler_for(store, a.port, control_url=control_url, vision_url=vision_url))
     except OSError:
         p.error('local port unavailable; use --port 8766')
     if a.offline:
         store.unavailable('offline')
     else:
         Observer(store, a, stop).start()
-    print('ROAD: http://127.0.0.1:%d  (Ctrl+C to stop; CARLA is never controlled)' % a.port, flush=True)
+    mode_note = 'control proxy -> %s; CARLA observer read-only' % control_url if control_url else 'CARLA is never controlled'
+    print('ROAD: http://127.0.0.1:%d  (Ctrl+C to stop; %s)' % (a.port, mode_note), flush=True)
     try:
         server.serve_forever(poll_interval=.3)
     except KeyboardInterrupt:

@@ -133,14 +133,100 @@ footer{display:flex;justify-content:space-between;gap:20px;padding:17px 25px;bor
 .map-attribution{margin:12px 2px 0;font-size:11px;color:#626262;line-height:1.75}.map-attribution a{color:#555}
 .tools{flex-wrap:wrap;justify-content:center}.tools button:disabled,.cal-buttons button:disabled{cursor:default;color:#777;background:#f4f4f4;border-color:#e5e5e5}
 .map-calibration{border-top:1px solid #e9e9e9;margin-top:22px;padding-top:9px;font-size:13px}.map-calibration p{margin:10px 0;line-height:1.8}.cal-buttons{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.cal-buttons button{font-size:12px;padding:10px 12px}#calApply:not(:disabled){background:#d9253c;color:#fff;border-color:#d9253c}#calStatus{color:#444;font-size:12px}.choosing #calStatus{font-weight:700}#map{touch-action:manipulation}
+.fsd-hud{margin:0 0 18px;padding:0;border:1px solid #1f2937;border-radius:14px;background:linear-gradient(180deg,#0f1722 0%,#141d2b 100%);color:#e6edf7;overflow:hidden}
+.fsd-hud summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:11px 14px;color:#f4f8ff;font-size:12px;font-weight:700;letter-spacing:-.2px;list-style:none}
+.fsd-hud summary::-webkit-details-marker{display:none}
+.fsd-pill{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;background:#1e293b;color:#94a3b8;border:1px solid #334155}
+.fsd-pill.on{background:#0b3b2c;color:#4ade80;border-color:#15803d}
+.fsd-pill.warn{background:#3b2809;color:#fbbf24;border-color:#b45309}
+.fsd-pill.alert{background:#450a14;color:#fb7185;border-color:#be123c}
+.fsd-body{padding:0 12px 12px;display:grid;gap:8px;font-size:11px}
+.fsd-card{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(148,163,184,.16)}
+.fsd-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fsd-k{color:#94a3b8;font-size:10px;font-weight:600}
+.fsd-v{color:#f8fafc;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums}
+.fsd-sub{color:#94a3b8;font-size:10px;margin-top:3px;font-variant-numeric:tabular-nums}
+.fsd-grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fsd-tl{display:flex;align-items:center;gap:8px}
+.fsd-lamps{display:inline-flex;gap:4px;padding:3px 6px;border-radius:999px;background:#090d14;border:1px solid #263244}
+.fsd-lamp{width:8px;height:8px;border-radius:50%;background:#263244;transition:background-color .12s,box-shadow .12s}
+.fsd-lamp.red{background:#ef4444;box-shadow:0 0 8px #ef4444}
+.fsd-lamp.yellow{background:#f59e0b;box-shadow:0 0 8px #f59e0b}
+.fsd-lamp.green{background:#22c55e;box-shadow:0 0 8px #22c55e}
+.fsd-meter{height:5px;border-radius:999px;background:#1e293b;overflow:hidden;margin-top:5px;position:relative}
+.fsd-meter-fill{height:100%;width:0%;border-radius:999px;background:#38bdf8;transition:width .15s ease,background-color .15s ease}
+.fsd-steer-bar{height:5px;border-radius:999px;background:#1e293b;position:relative;margin-top:5px}
+.fsd-steer-dot{position:absolute;top:-2px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#38bdf8}
+.env-panel{border:1px solid #e2e6ec;border-radius:15px;margin-top:18px;padding:0;background:#fafbfc;overflow:hidden}
+.env-panel>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;min-height:48px;background:#f4f6f9;border-bottom:1px solid transparent;font-size:13px;font-weight:700;color:#1e293b}
+.env-panel[open]>summary{border-bottom-color:#e2e6ec}
+.env-badge{font-size:11px;font-weight:650;padding:3px 9px;border-radius:999px;background:#e5e7eb;color:#475569}
+.env-badge.live{background:#dcfce7;color:#166534}
+.env-badge.warn{background:#fef3c7;color:#92400e}
+.env-content{padding:14px 16px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.env-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.env-card h3{margin:0;font-size:13px;font-weight:750;color:#111827;display:flex;align-items:center;justify-content:space-between}
+.preset-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.preset-btn{min-height:34px;padding:6px 6px;border-radius:9px;font-size:11px;font-weight:650;border:1px solid #dbe1e8;background:#f8fafc;color:#1f2937}
+.preset-btn:hover{background:#eef2f7}
+.preset-btn.active{background:#0f172a;color:#fff;border-color:#0f172a}
+.slider-row{display:grid;grid-template-columns:92px minmax(0,1fr) 44px;align-items:center;gap:8px;font-size:11px;color:#374151}
+.slider-row input[type=range]{width:100%;accent-color:var(--action);margin:0}
+.slider-val{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:#111827}
+.env-check{display:flex;align-items:center;gap:7px;font-size:11px;color:#334155;cursor:pointer;line-height:1.45}
+.env-check input{width:15px;height:15px;accent-color:var(--action);margin:0;flex:none}
+.env-inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.env-inline label{font-size:11px;color:#374151;display:inline-flex;align-items:center;gap:5px}
+.env-inline input[type=number]{width:74px;padding:5px 7px;border:1px solid #d1d5db;border-radius:8px;font-size:12px;font-variant-numeric:tabular-nums}
+.env-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
+.env-actions button{min-height:36px;padding:7px 12px;border-radius:10px;font-size:12px}
+.env-btn-primary{background:#0f172a;color:#fff;border-color:#0f172a}
+.env-btn-primary:hover{background:#1e293b;border-color:#1e293b}
+.env-btn-danger{background:#fff1f2;color:#b91c1c;border-color:#fecdd3}
+.env-btn-danger:hover{background:#ffe4e6}
+.env-feedback{grid-column:1/-1;margin:0;padding:8px 11px;border-radius:9px;background:#f1f5f9;border:1px solid #e2e8f0;font-size:11px;color:#334155;line-height:1.5}
+.env-dsl{grid-column:1/-1;border-top:1px solid #e5e7eb;padding-top:8px}
+.env-dsl summary{min-height:36px;padding:6px 0;font-size:12px;color:#334155}
+.env-dsl textarea{width:100%;min-height:92px;padding:8px 10px;border:1px solid #d1d5db;border-radius:9px;font:11px/1.5 ui-monospace,Consolas,monospace;color:#111827;background:#f8fafc;resize:vertical}
+.env-dsl-pills{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.env-dsl-pills button{min-height:30px;padding:4px 10px;font-size:11px;border-radius:8px}
+.env-events-list{font-size:11px;color:#475569;margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.vision-panel{margin-top:18px;border:1px solid #1f2937;border-radius:16px;background:linear-gradient(180deg,#0c121c 0%,#121b28 100%);color:#e6edf7;overflow:hidden;box-shadow:0 6px 20px rgba(15,23,42,.08)}
+.vision-panel>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;min-height:48px;color:#f8fafc;font-size:13px;font-weight:750;list-style:none}
+.vision-panel>summary::-webkit-details-marker{display:none}
+.vision-head-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vision-cam-tags{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px;font-size:10px;font-weight:700;color:#94a3b8}
+.vision-cam-tag{padding:3px 8px;border-radius:999px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.28);color:#bae6fd}
+.vision-stage{position:relative;margin:0 14px 14px;border-radius:12px;background:#070b12;border:1px solid rgba(148,163,184,.2);min-height:220px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.vision-stage img{display:block;width:100%;height:auto;max-height:540px;object-fit:contain}
+.vision-fallback{padding:28px 20px;text-align:center;color:#94a3b8;font-size:12px;line-height:1.7;max-width:440px}
+.vision-fallback strong{display:block;color:#f1f5f9;font-size:14px;margin-bottom:6px}
+.vision-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px 12px;font-size:11px;color:#94a3b8}
+.vision-foot button{min-height:32px;padding:5px 12px;border-radius:9px;background:#1e293b;border-color:#334155;color:#f1f5f9;font-size:11px}
+.vision-foot button:hover{background:#334155}
+.fsd-rtor-card{border-color:rgba(56,189,248,.26);background:rgba(15,23,42,.55)}
+.fsd-law-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fsd-law-item{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(148,163,184,.16);font-size:10px}
+.fsd-law-item span:first-child{color:#94a3b8;font-weight:600}
+.fsd-tl-split{display:grid;grid-template-columns:1.25fr 1fr;gap:8px}
+.scen-studio{grid-column:1/-1;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.scen-studio h3{margin:0;font-size:13px;font-weight:750;color:#111827;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.scen-chips{display:flex;flex-wrap:wrap;gap:6px}
+.scen-chip{min-height:32px;padding:5px 10px;border-radius:9px;font-size:11px;font-weight:650;border:1px solid #dbe1e8;background:#f8fafc;color:#1f2937}
+.scen-chip:hover{background:#eef2f7;border-color:#94a3b8}
+.scen-chip.custom{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}
+.scen-builder{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:10px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0}
+.scen-field{display:flex;flex-direction:column;gap:3px;font-size:10px;font-weight:650;color:#475569}
+.scen-field input,.scen-field select{padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#0f172a;font-size:12px;font-family:inherit}
+@media(max-width:700px){.preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.env-content{grid-template-columns:1fr}.fsd-tl-split,.fsd-law-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header><div class="brand">ROAD<small>Town10 버스 관제</small></div><div id="connection" class="connection"><i class="dot" aria-hidden="true"></i><span id="status">연결 준비</span></div></header>
+<header><div class="brand">ROAD<small>Town10 자율주행 버스 관제 · 3-Cam FSD v15</small></div><div id="connection" class="connection"><i class="dot" aria-hidden="true"></i><span id="status">연결 준비</span></div></header>
 
 <main>
 <aside aria-label="정류장 도착 정보">
-<div class="route-title"><div class="route-number">10</div><div><div class="muted">Town10 실험 노선</div><h1 id="routeName">Town10 외곽 순환</h1><div class="muted" id="routeOrder">1 → 2 → 3 → 4 → 1 순환</div></div></div>
+<div class="route-title"><div class="route-number">10</div><div><div class="muted">Town10 실험 노선</div><h1 id="routeName">Town10 무한 순환 (9개 정류장)</h1><div class="muted" id="routeOrder">1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 1 무한 순환</div></div></div>
 <div class="rule"><strong id="etaTitle">도착시간 확인 대기</strong><span id="etaReason">실제 주행 경로를 확인한 뒤 계산합니다.</span></div>
 <ol id="stops" class="stop-list"></ol>
 <p class="side-note">정류장 이름은 모두 임시 이름입니다.<br>config.json에서 팀의 이름으로 바꿀 수 있습니다. 내부 노선 확장은 포함하지 않았습니다.</p>
@@ -155,11 +241,199 @@ footer{display:flex;justify-content:space-between;gap:20px;padding:17px 25px;bor
 
 <p class="map-attribution">항공 지도: <a href="https://carla.readthedocs.io/en/0.9.15/map_town10/" target="_blank" rel="noopener">CARLA 0.9.15 · Town10 공식 자료</a>. 실시간 위성 영상이 아닌 고정 이미지입니다.</p>
 <div class="toolbar-dock"><div class="tools"><label><input id="routeToggle" type="checkbox" checked>노선</label><button id="fit" class="icon-button" aria-label="지도 전체 보기" title="지도 전체 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg><span class="sr-only">전체 보기</span></button><button id="mapMode">도식 보기</button><button id="demo">예시 보기</button></div></div>
+<details id="visionPanel" class="vision-panel" open>
+<summary><span>3-Camera FSD 비전 스트림</span><span class="vision-head-meta"><span class="fsd-pill on">3-CAM WIDE</span><span id="visionConnBadge" class="fsd-pill">대기</span></span></summary>
+<div class="vision-cam-tags">
+<span class="vision-cam-tag">FRONT · YOLO11n + FSD 리본</span>
+<span class="vision-cam-tag">LEFT · 추월/교차차량 감시</span>
+<span class="vision-cam-tag">RIGHT WIDE 118° · 정류장+승하차 통합</span>
+</div>
+<div class="vision-stage">
+<img id="visionImg" alt="3-Camera FSD 실시간 비전 스트림 (Front / Left / Right Wide 118°)" hidden>
+<div id="visionFallback" class="vision-fallback">
+<strong id="visionFallbackTitle">3카메라 비전 스트림 대기 중</strong>
+<span id="visionFallbackDesc">CARLA 주행 시 <code>--quad_cam</code>(127.0.0.1:8766)이 켜지면 전면·좌측·우측 광각(118°) 통합 HUD가 자동 연결됩니다.</span>
+</div>
+</div>
+<div class="vision-foot">
+<span id="visionMetaText">카메라 구성: front · left · right_wide (사각지대 0 · 중복 door 센서 제거)</span>
+<button type="button" id="btnVisionReconnect">스트림 재확인</button>
+</div>
+</details>
+<details id="envPanel" class="env-panel">
+<summary><span>실시간 CARLA 환경 제어 · 동적 NPC &amp; 시나리오 스튜디오</span><span id="envConnBadge" class="env-badge">읽기 전용</span></summary>
+<div class="env-content">
+<div class="env-card">
+<h3><span>날씨 &amp; 주·야간 조명 (10종)</span><span id="envWeatherTag" class="env-badge">ClearNoon</span></h3>
+<div class="preset-grid" id="weatherPresets">
+<button type="button" class="preset-btn" data-preset="ClearNoon">맑은 낮</button>
+<button type="button" class="preset-btn" data-preset="CloudyNoon">흐림</button>
+<button type="button" class="preset-btn" data-preset="WetNoon">젖은 노면</button>
+<button type="button" class="preset-btn" data-preset="SoftRainNoon">약한 비</button>
+<button type="button" class="preset-btn" data-preset="MidRainyNoon">중간 비</button>
+<button type="button" class="preset-btn" data-preset="HardRainNoon">폭우</button>
+<button type="button" class="preset-btn" data-preset="ClearSunset">일몰</button>
+<button type="button" class="preset-btn" data-preset="ClearNight">맑은 밤</button>
+<button type="button" class="preset-btn" data-preset="MidRainyNight">비 오는 밤</button>
+<button type="button" class="preset-btn" data-preset="HardRainNight">폭우 밤</button>
+</div>
+<div class="slider-row"><label for="slRain">강수량</label><input id="slRain" type="range" min="0" max="100" step="1" value="0"><span id="valRain" class="slider-val">0</span></div>
+<div class="slider-row"><label for="slWet">노면 젖음</label><input id="slWet" type="range" min="0" max="100" step="1" value="0"><span id="valWet" class="slider-val">0</span></div>
+<div class="slider-row"><label for="slPuddles">물웅덩이</label><input id="slPuddles" type="range" min="0" max="100" step="1" value="0"><span id="valPuddles" class="slider-val">0</span></div>
+<div class="slider-row"><label for="slFog">안개 농도</label><input id="slFog" type="range" min="0" max="100" step="1" value="2"><span id="valFog" class="slider-val">2</span></div>
+<div class="slider-row"><label for="slSun">태양 고도(°)</label><input id="slSun" type="range" min="-90" max="90" step="1" value="45"><span id="valSun" class="slider-val">45°</span></div>
+<label class="env-check"><input id="chkLowRefl" type="checkbox"><span>iGPU 저부하 우천 반사 제한 (물웅덩이 ≤20, 젖음 ≤30)</span></label>
+<label class="env-check"><input id="chkNightLights" type="checkbox" checked><span>야간 가로등 + 자차/NPC 헤드라이트 자동 점등 (sun &lt; 5°)</span></label>
+<div class="env-actions"><button type="button" id="btnApplyWeather" class="env-btn-primary">커스텀 날씨 적용</button></div>
+</div>
+<div class="env-card">
+<h3><span>동적 NPC 차량 &amp; 보행자</span><span id="envNpcSummary" class="env-badge">차량 0 · 보행자 0</span></h3>
+<div class="slider-row"><label for="slVeh">NPC 차량</label><input id="slVeh" type="range" min="0" max="30" step="1" value="0"><span id="valVeh" class="slider-val">0</span></div>
+<div class="slider-row"><label for="slWalk">길거리 보행자</label><input id="slWalk" type="range" min="0" max="50" step="1" value="0"><span id="valWalk" class="slider-val">0</span></div>
+<div class="slider-row"><label for="slCross">횡단 비율</label><input id="slCross" type="range" min="0" max="0.5" step="0.05" value="0.2"><span id="valCross" class="slider-val">0.20</span></div>
+<div class="env-inline">
+<label>시드 <input id="inpSeed" type="number" min="0" max="999999" value="42"></label>
+<button type="button" id="btnRandSeed">랜덤</button>
+<label>안전반경(m) <input id="inpClearM" type="number" min="35" max="150" value="35"></label>
+</div>
+<div class="env-actions">
+<button type="button" id="btnApplyVeh" class="env-btn-primary">차량 적용</button>
+<button type="button" id="btnApplyWalk" class="env-btn-primary">보행자 적용</button>
+<button type="button" id="btnEnvReset" class="env-btn-danger">환경 초기화</button>
+</div>
+<p class="muted" style="margin:0;font-size:11px">보행자는 2-tick 상태기계로 안전하게 기동되며, 모든 스폰은 자차 안전반경 ≥35m 밖에서만 생성됩니다.</p>
+</div>
+<div class="scen-studio">
+<h3><span>시나리오 스튜디오 (원클릭 실행 &amp; 간편 추가)</span><span id="scenCountBadge" class="env-badge">기본 10종</span></h3>
+<div id="scenarioLibrary" class="scen-chips"></div>
+<div class="scen-builder">
+<label class="scen-field">시나리오 이름<input id="scTitle" type="text" value="커스텀 무단횡단" maxlength="80"></label>
+<label class="scen-field">이벤트 유형
+<select id="scAction">
+<option value="ped_cross">전방 무단횡단 (ped_cross)</option>
+<option value="ped_group_cross">보행자 무리 (ped_group_cross)</option>
+<option value="veh_slow_lead">저속 선행차 (veh_slow_lead)</option>
+<option value="veh_hard_brake">전방 급제동 (veh_hard_brake)</option>
+<option value="veh_cutin">차로 끼어들기 (veh_cutin)</option>
+<option value="veh_parked_obstacle">주정차+은폐보행자 (veh_parked_obstacle)</option>
+<option value="veh_cross_traffic">좌측 교차차량 RTOR (veh_cross_traffic)</option>
+<option value="tl_override">신호등 제어 (tl_override)</option>
+<option value="weather_change">날씨 전환 (weather_change)</option>
+</select>
+</label>
+<label class="scen-field">위치 방식
+<select id="scLocMode">
+<option value="ego_ahead">자차 전방 (ego_ahead)</option>
+<option value="route_s">노선 거리 s (route_s)</option>
+<option value="world_xy">지도 좌표 (world_xy)</option>
+</select>
+</label>
+<label class="scen-field">전방 거리 / s(m)<input id="scOffset" type="number" min="18" max="2000" value="28"></label>
+<label class="scen-field">속도(m/s)<input id="scSpeed" type="number" min="0.4" max="12" step="0.1" value="1.5"></label>
+<label class="scen-field">발동 조건
+<select id="scTrigger">
+<option value="immediate">즉시 발동</option>
+<option value="delay">2초 지연</option>
+<option value="distance">25m 접근 시</option>
+</select>
+</label>
+</div>
+<div class="env-actions">
+<button type="button" id="btnScBuildJson">JSON 생성</button>
+<button type="button" id="btnScPlan">사전 검증 (Dry-Run)</button>
+<button type="button" id="btnScSaveRun" class="env-btn-primary">시나리오 등록</button>
+<button type="button" id="btnScRunNow" class="env-btn-primary">즉시 실행</button>
+<button type="button" id="btnCancelEvents" class="env-btn-danger">활성 이벤트 정리</button>
+</div>
+<details id="eventDslBox" class="env-dsl">
+<summary>고급 안전 JSON-DSL 편집기 (화이트리스트 검증 · eval/exec 없음)</summary>
+<div class="env-dsl-pills">
+<button type="button" id="evtTplPed">전방 무단횡단</button>
+<button type="button" id="evtTplGroup">보행자 무리</button>
+<button type="button" id="evtTplSlow">저속 선행차</button>
+<button type="button" id="evtTplBrake">전방 급제동</button>
+<button type="button" id="evtTplCutin">좌측 끼어들기</button>
+<button type="button" id="evtTplOcc">은폐 보행자</button>
+<button type="button" id="evtTplCross">RTOR 교차차량</button>
+<button type="button" id="evtTplRed">신호등 빨간불 8초</button>
+<button type="button" id="evtTplRain">야간 폭우 전환</button>
+<button type="button" id="btnPickMapLoc">지도에서 위치 선택</button>
+</div>
+<textarea id="evtJsonInput" aria-label="JSON-DSL 이벤트 명세">{"title":"전방 무단횡단","location":{"mode":"ego_ahead","offset_m":28,"d_m":-3.5},"trigger":{"type":"immediate"},"action":{"type":"ped_cross","params":{"direction":"right_to_left","speed_mps":1.5}}}</textarea>
+<div class="env-actions" style="margin-top:8px"><button type="button" id="btnSendEvent" class="env-btn-primary">JSON 이벤트 주입</button></div>
+<div id="envEventsList" class="env-events-list">활성 이벤트 없음</div>
+</details>
+</div>
+<p id="envFeedback" class="env-feedback" role="status" aria-live="polite">실시간 제어 대기 중 · 인터랙티브 실행 시(-Interactive 또는 --control-url) 활성화됩니다.</p>
+</div>
+</details>
 <details id="mapCalibration" class="map-calibration"><summary>지도 좌표 보정 · 최초 1회</summary><p>공식 지도에는 CARLA X/Y 기준점 정보가 없습니다. 정류장 소품의 실제 위치를 확인한 뒤 <strong>1 → 2 → 3 → 4번 순서</strong>로 지도 사진을 누르세요. 확대 없이 사진 전체에서 선택합니다.</p><p>4점으로 평면 변환을 맞추며 잔차를 픽셀로 표시합니다. <strong>틀린 위치·순서는 다시 선택</strong>하세요. 화면과 실제 주행을 비교한 후에만 적용하세요. 사진의 원근/지붕 높이 때문에 오차가 생길 수 있습니다. 이 작업은 노선 승인이나 ETA 활성화가 아닙니다.</p><div class="cal-buttons"><button id="calStart">4점 선택 시작</button><button id="calUndo" disabled>마지막 점 취소</button><button id="calApply" disabled>보정 적용</button><button id="calReset" disabled>보정 해제</button></div><p id="calStatus" role="status" aria-live="polite">좌표 보정 전: 사진만 표시합니다.</p></details>
 
 </section>
 <section class="inspector" aria-label="버스 상태와 정류장 상세"><div class="inspector-heading"><h2>운행 정보</h2><p>차량 상태와 선택한 정류장</p></div>
 <dl class="telemetry"><div><dt>차량 상태</dt><dd id="motion">연결 전<small>운전 제어 기능 없음</small></dd></div><div><dt>현재 속도</dt><dd id="speed">—<small>km/h</small></dd></div><div><dt>프레임 수신</dt><dd id="fresh">—<small>실시간 여부 확인 중</small></dd></div></dl>
+<details id="fsdHud" class="fsd-hud" open>
+<summary><span>FSD v15 실시간 텔레메트리</span><span id="hudModePill" class="fsd-pill">대기</span></summary>
+<div class="fsd-body">
+<div class="fsd-card">
+<div class="fsd-row"><span class="fsd-k">환경 · 조명</span><span id="hudLightPill" class="fsd-pill">주간</span></div>
+<div id="hudWeatherVal" class="fsd-v">ClearNoon</div>
+<div id="hudWeatherSub" class="fsd-sub">비 0 · 젖음 0 · 안개 2 · 태양 45°</div>
+</div>
+<div class="fsd-tl-split">
+<div class="fsd-card">
+<div class="fsd-row"><span class="fsd-k">차량 신호 (VEH TL)</span><span class="fsd-lamps" aria-hidden="true"><i id="hudLampR" class="fsd-lamp"></i><i id="hudLampY" class="fsd-lamp"></i><i id="hudLampG" class="fsd-lamp"></i></span></div>
+<div class="fsd-row" style="margin-top:4px"><span id="hudTlVal" class="fsd-v">미감지</span><span id="hudTlMeta" class="fsd-sub" style="margin:0">— m · —%</span></div>
+</div>
+<div class="fsd-card">
+<div class="fsd-row"><span class="fsd-k">보행 신호</span><span class="fsd-lamps" aria-hidden="true"><i id="hudPedLampR" class="fsd-lamp"></i><i id="hudPedLampG" class="fsd-lamp"></i></span></div>
+<div id="hudPedTlVal" class="fsd-v" style="margin-top:4px">미감지</div>
+<div class="fsd-sub">cls 10 분리</div>
+</div>
+</div>
+<div id="hudRtorCard" class="fsd-card fsd-rtor-card">
+<div class="fsd-row"><span class="fsd-k">우회전 · 2026 도로교통법 [별표 2]</span><span id="hudRtorPill" class="fsd-pill">대기</span></div>
+<div class="fsd-row" style="margin-top:3px"><span id="hudRtorLawBadge" class="fsd-pill on">전면 일시정지 준수</span><span id="hudRtorTimer" class="fsd-sub" style="margin:0">—</span></div>
+<div id="hudRtorText" class="fsd-sub">직진/좌회전 또는 우회전 신호 대기 없음</div>
+<div class="fsd-meter"><div id="hudRtorBar" class="fsd-meter-fill"></div></div>
+</div>
+<div class="fsd-law-grid" id="hudLawGrid">
+<div class="fsd-law-item"><span>신호법규</span><span id="lawTlBadge" class="fsd-pill on">CLEAR</span></div>
+<div class="fsd-law-item"><span>보행보호</span><span id="lawPedBadge" class="fsd-pill on">CLEAR</span></div>
+<div class="fsd-law-item"><span>3캠 측방</span><span id="lawSideBadge" class="fsd-pill on">SAFE</span></div>
+<div class="fsd-law-item"><span>차선·속도</span><span id="lawLaneBadge" class="fsd-pill on">OK</span></div>
+</div>
+<div class="fsd-grid2">
+<div class="fsd-card">
+<div class="fsd-k">WP 불확실성 b · Aux</div>
+<div id="hudWpB" class="fsd-v">—</div>
+<div id="hudPercSub" class="fsd-sub">Aux OFF · Risk 0.00</div>
+<div class="fsd-meter"><div id="hudWpBar" class="fsd-meter-fill"></div></div>
+</div>
+<div class="fsd-card">
+<div class="fsd-k">정류장 / 명령 (3-Cam)</div>
+<div id="hudStopState" class="fsd-v">DRIVE · S</div>
+<div id="hudStopDet" class="fsd-sub">전방 — · 우측광각 —</div>
+<div id="hudSideDet" class="fsd-sub">승객 0 · 좌측 0</div>
+</div>
+</div>
+<div class="fsd-card">
+<div class="fsd-row"><span class="fsd-k">조향 · 가감속 · 저크</span><span id="hudBrakeSrc" class="fsd-pill">CRUISE</span></div>
+<div class="fsd-row" style="margin-top:4px"><span id="hudDynMain" class="fsd-v">— km/h · 0.0°</span><span id="hudJerkVal" class="fsd-sub" style="margin:0">J — m/s³</span></div>
+<div class="fsd-steer-bar"><i id="hudSteerDot" class="fsd-steer-dot"></i></div>
+</div>
+<div class="fsd-grid2">
+<div class="fsd-card">
+<div class="fsd-k">추론 / 월 FPS</div>
+<div id="hudFps" class="fsd-v">— / —</div>
+</div>
+<div class="fsd-card">
+<div class="fsd-k">동적 NPC</div>
+<div id="hudNpcs" class="fsd-v">0 V · 0 W</div>
+</div>
+</div>
+</div>
+</details>
 <div class="detail" id="detail"></div>
 <details><summary>노선 확인 및 ETA 계산 기준</summary><p id="routeSource">노선 계산을 기다리고 있습니다.</p><p id="assumptions">가정 속도 20 km/h, 앞선 정류장마다 정차 15초. 신호·교통 정체·승하차 인원은 예측하지 않습니다.</p><p>도착시간은 <strong>현재 버스 속도</strong> 기준(남은 거리 ÷ 속도 + 정류장 정차시간)입니다. 정차 중에는 기준 속도로 계산하고 그렇게 표시합니다. 역방향·노선 이탈·끊김에는 숨깁니다. 노선은 무한 순환이라 마지막 정류장 다음은 1번으로 이어집니다.</p><p>아래 해시는 노선과 정류장의 지문입니다. README 절차에 따라 직접 비교한 뒤 설정에 반영하세요.</p><code id="hash" class="hash">경로 없음</code><p><a href="/api/route" target="_blank" rel="noopener">계산한 경로 JSON 열기</a> · 수정을 저장한 뒤 브리지를 다시 실행하세요.</p></details>
 </section></main>
@@ -173,7 +447,7 @@ function sample(){const d=disconnected('예시 모드 · 가상 위치와 가상
 let data=disconnected('연결 전 개략도 · 정류장 좌표만 표시합니다.'), selected='stop1', pinnedFor=null, demo=false, timer=null, active=null, epoch=0, delay=900, received=0, zoom=1;
 function text(id,value){const e=$(id);e.textContent=value;if(id==='mapCaption')e.hidden=!value;}
 function svgEl(tag,attrs={},content){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));if(content!==undefined)e.textContent=content;return e;}
-function etaLabel(e){if(!e)return '도착시간 대기';if(e.seconds!==undefined&&!demo){if(e.distance_m<10)return '도착 · 정차 위치';const m=Math.floor(e.seconds/60),sec=e.seconds%60;const t=m>0?`${m}분 ${String(sec).padStart(2,'0')}초`:`${sec}초`;return `${t} 후 · ${e.speed_basis==='current'?`현재 ${e.speed_kmh_used} km/h`:`정차 중 · 기준 ${e.speed_kmh_used} km/h`}`;}const lo=e.low_seconds/60,hi=e.high_seconds/60;const fmt=n=>Number.isInteger(n)?String(n):n.toFixed(1);return `${fmt(lo)}–${fmt(hi)}분${demo?' (예시)':' 예상'}`;}
+function etaLabel(e){if(!e)return '도착시간 대기';if(e.seconds!==undefined&&!demo){if(e.distance_m<10)return '도착 · 정차 위치';const m=Math.floor(e.seconds/60),sec=e.seconds%60;const t=m>0?`${m}분 ${String(sec).padStart(2,'0')}초`:`${sec}초`;const basis=e.speed_basis==='learned_stable'?`학습 예측 (${e.speed_kmh_used} km/h)`:e.speed_basis==='current'?`현재 ${e.speed_kmh_used} km/h`:`정차 중 · 기준 ${e.speed_kmh_used} km/h`;return `${t} 후 · ${basis}`;}const lo=e.low_seconds/60,hi=e.high_seconds/60;const fmt=n=>Number.isInteger(n)?String(n):n.toFixed(1);return `${fmt(lo)}–${fmt(hi)}분${demo?' (예시)':' 예상'}`;}
 function nextStopId(){if(!usable(data)||!data.eta)return null;let best=null,bs=Infinity;data.stops.forEach((s,i)=>{const e=data.eta[i];const t=e?(e.seconds!==undefined?e.seconds:e.low_seconds):undefined;if(t!==undefined&&t!==null&&t<bs){bs=t;best=s.id;}});return best;}
 function usable(d){return d.status==='connected' || d.status==='demo';}
 /*ROUTE_DATA_BEGIN* Town10HD.xodr driving-lane centerlines, CARLA world metres (x, y). Built by build_route.py; 1 m spacing, closed loop 1->2->3->4->1. */
@@ -265,11 +539,403 @@ function drawMap(){
 }
 function installMapControls(){
  $('mapMode').onclick=()=>{if(demo)return;calibrating=false;calPoints=[];calCandidate=null;mapMode=mapMode==='aerial'?'schematic':'aerial';zoom=1;drawMap();};
- $('calStart').onclick=()=>{syncCalibration();if(demo||mapMode!=='aerial'||imageState!=='ready'||!activeCalKey)return;calibrating=true;calPoints=[];calCandidate=null;calNotice='';zoom=1;drawMap();};
+ $('calStart').onclick=()=>{syncCalibration();if(demo||mapMode!=='aerial'||imageState!=='ready'||!activeCalKey)return;pickingEventLoc=false;calibrating=true;calPoints=[];calCandidate=null;calNotice='';zoom=1;drawMap();};
  $('calUndo').onclick=()=>{if(!calibrating)return;calPoints.pop();calCandidate=null;calNotice='';drawMap();};
  $('calApply').onclick=()=>{if(!calibrating||!calCandidate||!activeCalKey||imageState!=='ready')return;calibration={...calCandidate,key:activeCalKey,points:calPoints.map(p=>p.slice())};try{localStorage.setItem(CAL_STORE,JSON.stringify({version:1,key:activeCalKey,points:calibration.points,confirmed:true}));calNotice='이 브라우저에 보정점을 저장했습니다.';}catch(e){calNotice='저장소 접근 불가 · 닫으면 보정이 사라집니다.';}calibrating=false;calCandidate=null;drawMap();};
  $('calReset').onclick=()=>{calibration=null;calPoints=[];calCandidate=null;calibrating=false;calNotice='보정을 해제했습니다. 사진만 표시합니다.';try{localStorage.removeItem(CAL_STORE);}catch(e){}drawMap();};
- $('map').addEventListener('click',event=>{if(!calibrating||demo||mapMode!=='aerial'||imageState!=='ready'||calPoints.length>=4)return;const view=$('map').getAttribute('viewBox').split(/\s+/).map(Number),p=screenToImage([event.clientX,event.clientY],$('map').getBoundingClientRect(),view);if(!p)return;calPoints.push(p);calNotice='';if(calPoints.length===4){try{calCandidate=fitCalibration(data.stops.slice(0,4).map(s=>s.position),calPoints);}catch(e){calCandidate=null;calNotice=e.message;}}drawMap();});
+ $('map').addEventListener('click',event=>{
+  if(pickingEventLoc&&!calibrating&&!demo&&mapMode==='aerial'&&imageState==='ready'&&calibration){
+   const view=$('map').getAttribute('viewBox').split(/\s+/).map(Number),p=screenToImage([event.clientX,event.clientY],$('map').getBoundingClientRect(),view);
+   if(p){const w=inverseTransformPoint(calibration.matrix,p);if(w){applyPickedWorldXY(w);}}
+   return;
+  }
+  if(!calibrating||demo||mapMode!=='aerial'||imageState!=='ready'||calPoints.length>=4)return;const view=$('map').getAttribute('viewBox').split(/\s+/).map(Number),p=screenToImage([event.clientX,event.clientY],$('map').getBoundingClientRect(),view);if(!p)return;calPoints.push(p);calNotice='';if(calPoints.length===4){try{calCandidate=fitCalibration(data.stops.slice(0,4).map(s=>s.position),calPoints);}catch(e){calCandidate=null;calNotice=e.message;}}drawMap();});
+}
+
+let controlEnabled=false,visionEnabled=false,visionOnline=false,visionTimer=null,visionInFlight=false,liveState=null,liveTimer=null,liveInFlight=false,pickingEventLoc=false,slidersDirty=false,scenarioCatalog=null,lastCustomCount=-1;
+const PRESET_DEFAULTS={ClearNoon:{rain:0,wet:0,puddles:0,fog:2,sun:45},CloudyNoon:{rain:0,wet:0,puddles:0,fog:3,sun:45},WetNoon:{rain:0,wet:40,puddles:50,fog:3,sun:45},SoftRainNoon:{rain:30,wet:30,puddles:50,fog:3,sun:45},MidRainyNoon:{rain:60,wet:60,puddles:60,fog:3,sun:45},HardRainNoon:{rain:100,wet:80,puddles:90,fog:7,sun:45},ClearSunset:{rain:0,wet:0,puddles:0,fog:2,sun:15},ClearNight:{rain:0,wet:0,puddles:0,fog:60,sun:-90},MidRainyNight:{rain:60,wet:80,puddles:60,fog:60,sun:-90},HardRainNight:{rain:100,wet:100,puddles:90,fog:100,sun:-90}};
+const EVENT_TEMPLATES={
+ ped:{"title":"전방 무단횡단","location":{"mode":"ego_ahead","offset_m":28,"d_m":-3.5},"trigger":{"type":"immediate"},"action":{"type":"ped_cross","params":{"direction":"right_to_left","speed_mps":1.5}}},
+ group:{"title":"횡단보도 보행자 무리","location":{"mode":"ego_ahead","offset_m":30,"d_m":-3.5},"trigger":{"type":"immediate"},"action":{"type":"ped_group_cross","params":{"count":3,"direction":"right_to_left","speed_mps":1.4,"spacing_m":1.4}}},
+ slow:{"title":"전방 저속 차량","location":{"mode":"ego_ahead","offset_m":30,"d_m":0.0},"trigger":{"type":"immediate"},"action":{"type":"veh_slow_lead","params":{"speed_mps":3.0,"duration_s":12.0}}},
+ brake:{"title":"전방 급제동","location":{"mode":"ego_ahead","offset_m":32,"d_m":0.0},"trigger":{"type":"immediate"},"action":{"type":"veh_hard_brake","params":{"speed_mps":6.0,"decel_mps2":5.5,"hold_s":2.5}}},
+ cutin:{"title":"좌측 차로 끼어들기","location":{"mode":"ego_ahead","offset_m":26,"d_m":3.4},"trigger":{"type":"immediate"},"action":{"type":"veh_cutin","params":{"speed_mps":5.0,"from_d_m":3.4,"to_d_m":0.0,"lc_duration_s":2.2,"duration_s":10.0}}},
+ occ:{"title":"은폐 보행자 출현","location":{"mode":"ego_ahead","offset_m":30,"d_m":-2.4},"trigger":{"type":"immediate"},"action":{"type":"veh_parked_obstacle","params":{"duration_s":14.0,"ped_emerge":true,"ped_speed_mps":1.5,"ped_offset_m":4.5}}},
+ cross:{"title":"좌측 교차차량 (RTOR)","location":{"mode":"ego_ahead","offset_m":24,"d_m":10.0},"trigger":{"type":"immediate"},"action":{"type":"veh_cross_traffic","params":{"direction":"left_to_right","speed_mps":6.0,"start_d_m":10.0,"end_d_m":-10.0}}},
+ red:{"title":"신호등 빨간불 8초","location":{"mode":"ego_ahead","offset_m":25,"d_m":0.0},"trigger":{"type":"immediate"},"action":{"type":"tl_override","params":{"tl_state":"red","tl_duration_s":8.0}}},
+ rain:{"title":"야간 폭우 전환","location":{"mode":"ego_ahead","offset_m":20,"d_m":0.0},"trigger":{"type":"immediate"},"action":{"type":"weather_change","params":{"weather_preset":"HardRainNight","low_reflection_rain":true,"auto_night_lights":true}}}
+};
+const RTOR_META={
+ PAUSE_PED_RED:{label:'PAUSE 1.55s',law:'2026 일시정지 의무 (보행적색)',desc:'보행적색 · 정지선 앞 1.55초 일시정지 중',cls:'warn',target:1.55},
+ GO_AFTER_PAUSE:{label:'GO AFTER PAUSE',law:'일시정지·교차확인 완료',desc:'보행적색 1.55초 정지 + 좌측 확인 완료 · 안전 우회전',cls:'on',target:1.55},
+ PAUSE_3S:{label:'PAUSE 3.05s',law:'2026 일시정지 의무 (보행녹색)',desc:'보행녹색/미확인 · 정지선 앞 3.05초 일시정지 중',cls:'warn',target:3.05},
+ GO_AFTER_3S:{label:'GO AFTER 3S',law:'3.05s 정지·교차확인 완료',desc:'3.05초 일시정지 + 좌측 확인 완료 · 안전 우회전 진입',cls:'on',target:3.05},
+ HOLD_PED:{label:'HOLD PED',law:'보행자 절대보호 정지',desc:'횡단보도 보행자 감지 · 타이머 리셋·통과까지 정지',cls:'alert',target:3.05},
+ HOLD_CROSS_VEH:{label:'HOLD CROSS VEH',law:'좌측 교차차량 양보',desc:'좌측 카메라 교차차량 접근 · 안전 합류 대기',cls:'alert',target:3.05}
+};
+function renderVisionUI(){
+ const badge=$('visionConnBadge'),img=$('visionImg'),fb=$('visionFallback'),ft=$('visionFallbackTitle'),fd=$('visionFallbackDesc');
+ if(demo){
+  if(badge){badge.textContent='예시 모드';badge.className='fsd-pill';}
+  if(img){img.hidden=true;if(img.src)img.removeAttribute('src');}
+  if(fb)fb.hidden=false;
+  if(ft)ft.textContent='예시 모드에서는 라이브 카메라를 숨깁니다';
+  if(fd)fd.textContent='실시간으로 돌아가기 클릭 시 3카메라 비전 스트림(127.0.0.1:8766)과 자동 연결됩니다.';
+  return;
+ }
+ if(visionEnabled&&visionOnline){
+  if(badge){badge.textContent='LIVE';badge.className='fsd-pill on';}
+  if(fb)fb.hidden=true;
+  if(img){
+   if(!img.getAttribute||!img.getAttribute('src')){img.setAttribute('src','/api/vision/stream.mjpg?t='+Date.now());}
+   img.hidden=false;
+  }
+ }else{
+  if(badge){badge.textContent=visionEnabled?'오프라인 대기':'비활성';badge.className='fsd-pill'+(visionEnabled?' warn':'');}
+  if(img){img.hidden=true;if(img.removeAttribute)img.removeAttribute('src');}
+  if(fb)fb.hidden=false;
+  if(ft)ft.textContent=visionEnabled?'3카메라 비전 스트림 오프라인 (재연결 대기)':'3카메라 비전 스트림 대기 중';
+  if(fd)fd.textContent=visionEnabled?'carla_run.py --quad_cam (127.0.0.1:8766) 실행 시 전면·좌측·우측 광각(118°) 스트림이 자동 표시됩니다.':'브리지 오프라인 모드입니다. 실시간 실행 시 자동으로 3카메라 비전 뷰어와 연동됩니다.';
+ }
+}
+async function pollVisionStatus(){
+ if(!visionEnabled||demo||visionInFlight||location.protocol==='file:')return;
+ visionInFlight=true;
+ const gen=epoch;
+ try{
+  const r=await fetch('/api/vision/status',{cache:'no-store'});
+  const j=await r.json();
+  if(gen!==epoch||!visionEnabled||demo)return;
+  visionOnline=Boolean(r.ok&&j&&j.online);
+  renderVisionUI();
+ }catch(e){if(gen!==epoch||!visionEnabled||demo)return;visionOnline=false;renderVisionUI();}
+ finally{
+  if(gen===epoch){
+   visionInFlight=false;
+   clearTimeout(visionTimer);visionTimer=null;
+   if(visionEnabled&&!demo){visionTimer=setTimeout(pollVisionStatus,visionOnline?4000:2500);}
+  }
+ }
+}
+function buildScenarioPayloadFromForm(){
+ const title=($('scTitle')?.value||'커스텀 시나리오').trim()||'커스텀 시나리오';
+ const atype=$('scAction')?.value||'ped_cross';
+ const lmode=$('scLocMode')?.value||'ego_ahead';
+ const offVal=Number($('scOffset')?.value||28);
+ const spdVal=Number($('scSpeed')?.value||1.5);
+ const ttype=$('scTrigger')?.value||'immediate';
+ const loc={mode:lmode};
+ if(lmode==='ego_ahead'){loc.offset_m=Math.max(18,Number.isFinite(offVal)?offVal:28);}
+ else if(lmode==='route_s'){loc.s_m=Math.max(0,Number.isFinite(offVal)?offVal:150);}
+ else{loc.x=0;loc.y=0;}
+ const trig=ttype==='delay'?{type:'delay',delay_s:2.0}:ttype==='distance'?{type:'distance',distance_m:25.0}:{type:'immediate'};
+ let params={};
+ if(atype==='ped_cross'){loc.d_m=-3.5;params={direction:'right_to_left',speed_mps:Math.max(0.4,Math.min(3.5,spdVal))};}
+ else if(atype==='ped_group_cross'){loc.d_m=-3.5;params={count:3,direction:'right_to_left',speed_mps:Math.max(0.4,Math.min(3.5,spdVal)),spacing_m:1.4};}
+ else if(atype==='veh_slow_lead'){loc.d_m=0;params={speed_mps:Math.max(0,Math.min(12,spdVal)),duration_s:12.0};}
+ else if(atype==='veh_hard_brake'){loc.d_m=0;params={speed_mps:Math.max(1,Math.min(12,spdVal)),decel_mps2:5.5,hold_s:2.5};}
+ else if(atype==='veh_cutin'){loc.d_m=3.4;params={speed_mps:Math.max(2,Math.min(12,spdVal)),from_d_m:3.4,to_d_m:0.0,lc_duration_s:2.2,duration_s:10.0};}
+ else if(atype==='veh_parked_obstacle'){loc.d_m=-2.4;params={duration_s:14.0,ped_emerge:true,ped_speed_mps:Math.max(0.5,Math.min(3.0,spdVal)),ped_offset_m:4.5};}
+ else if(atype==='veh_cross_traffic'){loc.d_m=10.0;params={direction:'left_to_right',speed_mps:Math.max(2,Math.min(12,spdVal)),start_d_m:10.0,end_d_m:-10.0};}
+ else if(atype==='tl_override'){loc.d_m=0;params={tl_state:'red',tl_duration_s:8.0};}
+ else if(atype==='weather_change'){loc.d_m=0;params={weather_preset:'HardRainNight',low_reflection_rain:true,auto_night_lights:true};}
+ return {title,location:loc,trigger:trig,action:{type:atype,params}};
+}
+function renderScenarioChips(){
+ const box=$('scenarioLibrary'),cnt=$('scenCountBadge');
+ if(!box)return;
+ box.replaceChildren();
+ const builtins=(scenarioCatalog&&scenarioCatalog.builtin)||Object.entries(EVENT_TEMPLATES).map(([k,v])=>({id:'tpl_'+k,title:v.title,builtin:true,events:[v]}));
+ const customs=(scenarioCatalog&&scenarioCatalog.custom)||[];
+ if(cnt)cnt.textContent=`기본 ${builtins.length}종`+(customs.length?` · 커스텀 ${customs.length}종`:'');
+ [...builtins,...customs].forEach(item=>{
+  const b=document.createElement('button');
+  b.type='button';
+  b.className='scen-chip'+(item.builtin?'':' custom');
+  b.textContent=(item.builtin?'':'★ ')+item.title;
+  b.onclick=()=>{
+   const ta=$('evtJsonInput');
+   if(ta&&item.events&&item.events[0])ta.value=JSON.stringify(item.events[0],null,2);
+   if(controlEnabled&&scenarioCatalog){
+    sendControl('/api/control/scenarios/trigger',{id:item.id},`시나리오 실행 요청됨: ${item.title}`);
+   }else{
+    setEnvFeedback(`시나리오 편집기에 로드됨: ${item.title} (실시간 실행은 --control-url 활성 시 가능)`);
+   }
+  };
+  box.append(b);
+ });
+}
+async function fetchScenarioCatalog(){
+ if(!controlEnabled||demo||location.protocol==='file:')return;
+ try{
+  const r=await fetch('/api/control/scenarios',{cache:'no-store'});
+  const j=await r.json();
+  if(r.ok&&j&&j.ok){scenarioCatalog=j;lastCustomCount=(j.custom||[]).length;renderScenarioChips();}
+ }catch(e){}
+}
+function inverseTransformPoint(m,p){const det=m[0]*m[4]-m[1]*m[3];if(!Number.isFinite(det)||Math.abs(det)<1e-9)return null;const dx=p[0]-m[2],dy=p[1]-m[5];return [(m[4]*dx-m[1]*dy)/det,(-m[3]*dx+m[0]*dy)/det];}
+function applyPickedWorldXY(w){
+ pickingEventLoc=false;
+ const btn=$('btnPickMapLoc');if(btn)btn.textContent='지도에서 위치 선택';
+ const ta=$('evtJsonInput');if(!ta)return;
+ try{const obj=JSON.parse(ta.value||'{}');obj.location={...(obj.location||{}),mode:'world_xy',x:Number(w[0].toFixed(2)),y:Number(w[1].toFixed(2))};ta.value=JSON.stringify(obj,null,2);setEnvFeedback(`지도 좌표 적용됨: CARLA (x=${w[0].toFixed(1)}, y=${w[1].toFixed(1)})`);}catch(e){setEnvFeedback('이벤트 JSON 형식을 먼저 확인하세요.');}
+}
+function setEnvFeedback(msg){const el=$('envFeedback');if(el)el.textContent=msg;}
+function setSliderVal(id,valId,v,suffix=''){const sl=$(id),vl=$(valId);if(sl&&v!==undefined&&v!==null)sl.value=String(v);if(vl&&v!==undefined&&v!==null)vl.textContent=String(v)+suffix;}
+function syncSliderLabels(){
+ const r=$('slRain')?.value??0,w=$('slWet')?.value??0,p=$('slPuddles')?.value??0,f=$('slFog')?.value??2,s=$('slSun')?.value??45;
+ const v=$('slVeh')?.value??0,wk=$('slWalk')?.value??0,cr=$('slCross')?.value??0.2;
+ if($('valRain'))$('valRain').textContent=String(r);
+ if($('valWet'))$('valWet').textContent=String(w);
+ if($('valPuddles'))$('valPuddles').textContent=String(p);
+ if($('valFog'))$('valFog').textContent=String(f);
+ if($('valSun'))$('valSun').textContent=String(s)+'°';
+ if($('valVeh'))$('valVeh').textContent=String(v);
+ if($('valWalk'))$('valWalk').textContent=String(wk);
+ if($('valCross'))$('valCross').textContent=Number(cr).toFixed(2);
+}
+function renderLiveHud(){
+ const badge=$('envConnBadge'),modePill=$('hudModePill');
+ const activeLive=Boolean(controlEnabled&&liveState&&liveState.ok&&!demo);
+ if(badge){badge.textContent=activeLive?'실시간 제어 활성':controlEnabled?'제어 서버 대기':'읽기 전용';badge.className='env-badge'+(activeLive?' live':controlEnabled?' warn':'');}
+ if(modePill){modePill.textContent=activeLive?'LIVE':'대기';modePill.className='fsd-pill'+(activeLive?' on':'');}
+ if(!activeLive)return;
+ const w=liveState.weather||{},n=liveState.npcs||{},t=liveState.telemetry||{},ev=liveState.events||{};
+ if(typeof ev.custom_scenarios==='number'&&ev.custom_scenarios!==lastCustomCount){fetchScenarioCatalog();}
+ const preset=w.preset||'ClearNoon';
+ if($('envWeatherTag'))$('envWeatherTag').textContent=preset;
+ if($('hudWeatherVal'))$('hudWeatherVal').textContent=preset+(w.low_reflection_rain?' · iGPU저부하':'');
+ if($('hudWeatherSub'))$('hudWeatherSub').textContent=`비 ${Math.round(w.precipitation||0)} · 젖음 ${Math.round(w.wetness||0)} · 물 ${Math.round(w.precipitation_deposits||0)} · 안개 ${Math.round(w.fog_density||0)} · 태양 ${Math.round(w.sun_altitude_angle??45)}°`;
+ const lp=$('hudLightPill');
+ if(lp){lp.textContent=(w.is_night?'야간':'주간')+(w.lights_on?' · 조명 ON':' · 조명 OFF');lp.className='fsd-pill'+(w.lights_on?' warn':' on');}
+ const wpBox=$('weatherPresets');
+ if(wpBox&&typeof wpBox.querySelectorAll==='function'){wpBox.querySelectorAll('button').forEach(b=>{const on=b.dataset&&b.dataset.preset===preset;b.className='preset-btn'+(on?' active':'');});}
+ if(!slidersDirty){
+  setSliderVal('slRain','valRain',Math.round(w.precipitation||0));
+  setSliderVal('slWet','valWet',Math.round(w.wetness||0));
+  setSliderVal('slPuddles','valPuddles',Math.round(w.precipitation_deposits||0));
+  setSliderVal('slFog','valFog',Math.round(w.fog_density||0));
+  setSliderVal('slSun','valSun',Math.round(w.sun_altitude_angle??45),'°');
+  if($('chkLowRefl'))$('chkLowRefl').checked=Boolean(w.low_reflection_rain);
+  if($('chkNightLights'))$('chkNightLights').checked=w.auto_night_lights!==false;
+ }
+ const pend=(n.walkers_pending_attach||0)+(n.walkers_pending_start||0);
+ if($('envNpcSummary'))$('envNpcSummary').textContent=`차량 ${n.vehicles||0} · 보행자 ${n.walkers||0}`+(pend?` (기동 ${pend})`:'');
+ if($('hudNpcs'))$('hudNpcs').textContent=`${n.vehicles||0} V · ${n.walkers||0} W`+(pend?` (+${pend})`:'');
+ const tl=t.tl||{};
+ const col=tl.active&&tl.color?String(tl.color).toLowerCase():'off';
+ if($('hudLampR'))$('hudLampR').className='fsd-lamp'+(col==='red'?' red':'');
+ if($('hudLampY'))$('hudLampY').className='fsd-lamp'+(col==='yellow'?' yellow':'');
+ if($('hudLampG'))$('hudLampG').className='fsd-lamp'+(col==='green'?' green':'');
+ if($('hudTlVal'))$('hudTlVal').textContent=col==='off'?'미감지':col.toUpperCase()+(tl.lost>0?` (유지 ${tl.lost})`:'');
+ const tlDist=tl.distance_m!=null?`${Number(tl.distance_m).toFixed(1)} m`:'— m';
+ const tlConf=tl.confidence!=null?`${Math.round(Number(tl.confidence)*100)}%`:'—%';
+ if($('hudTlMeta'))$('hudTlMeta').textContent=`${tlDist} · ${tlConf}`;
+ const ptl=t.ped_tl||{};
+ const pcol=ptl.active&&ptl.color?String(ptl.color).toLowerCase():'off';
+ if($('hudPedLampR'))$('hudPedLampR').className='fsd-lamp'+(pcol==='red'?' red':'');
+ if($('hudPedLampG'))$('hudPedLampG').className='fsd-lamp'+(pcol==='green'?' green':'');
+ if($('hudPedTlVal'))$('hudPedTlVal').textContent=pcol==='off'?'미감지':pcol.toUpperCase();
+ const rtor=t.rtor||{};
+ const rState=rtor.state||null;
+ const rInfo=rState&&RTOR_META[rState]?RTOR_META[rState]:{label:'대기',law:'2026 도로교통법 준수',desc:'직진/좌회전 또는 우회전 신호 대기 없음',cls:'',target:3.05};
+ const rPill=$('hudRtorPill');
+ if(rPill){rPill.textContent=rInfo.label;rPill.className='fsd-pill'+(rInfo.cls?' '+rInfo.cls:'');}
+ const rLaw=$('hudRtorLawBadge');
+ if(rLaw){
+  const strictOk=rtor.strict_2026!==false&&(t.law_compliance?t.law_compliance.rtor_full_stop_ok!==false:true);
+  rLaw.textContent=strictOk?rInfo.law:'비정지 통과 경고';
+  rLaw.className='fsd-pill'+(!strictOk?' alert':rInfo.cls==='alert'?' alert':rInfo.cls==='warn'?' warn':' on');
+ }
+ const pSec=Number(rtor.pause_s||0);
+ const pTgt=Number(rtor.pause_target_s||rInfo.target||3.05);
+ const isPausing=rState==='PAUSE_PED_RED'||rState==='PAUSE_3S';
+ const isProceed=rState==='GO_AFTER_PAUSE'||rState==='GO_AFTER_3S';
+ const crossMeta=rState==='HOLD_CROSS_VEH'&&rtor.cross_n>0?` (${rtor.cross_n}대${rtor.cross_dist_m!=null?` · ${Number(rtor.cross_dist_m).toFixed(1)}m`:''})`:'';
+ if($('hudRtorTimer'))$('hudRtorTimer').textContent=isPausing?`${pSec.toFixed(2)}s / ${pTgt.toFixed(2)}s`:isProceed?`${pTgt.toFixed(2)}s 완료`:rState==='HOLD_CROSS_VEH'&&rtor.cross_dist_m!=null?`좌측 ${Number(rtor.cross_dist_m).toFixed(1)}m`:'2026 엄격모드';
+ if($('hudRtorText'))$('hudRtorText').textContent=isPausing?`${rInfo.desc} (${pSec.toFixed(2)}s / ${pTgt.toFixed(2)}s)`:`${rInfo.desc}${crossMeta}`;
+ const rBar=$('hudRtorBar');
+ if(rBar&&rBar.style){
+  const rPct=isProceed?100:isPausing?Math.max(5,Math.min(100,Math.round((pSec/Math.max(pTgt,0.1))*100))):rState?100:0;
+  rBar.style.width=rPct+'%';
+  rBar.style.backgroundColor=rInfo.cls==='alert'?'#ef4444':rInfo.cls==='warn'?'#f59e0b':rInfo.cls==='on'?'#22c55e':'#38bdf8';
+ }
+ const law=t.law_compliance||{};
+ const lTl=$('lawTlBadge');
+ if(lTl){const v=law.veh_tl_rule||'CLEAR';lTl.textContent=v;lTl.className='fsd-pill'+(v==='STOP_RED'||v==='RTOR_HOLD'?' alert':v==='CAUTION_YELLOW'||v==='RTOR_FULL_STOP'||v==='RTOR_ACTIVE'?' warn':' on');}
+ const lPed=$('lawPedBadge');
+ if(lPed){const py=Boolean(law.ped_yield);lPed.textContent=py?'YIELD':'CLEAR';lPed.className='fsd-pill'+(py?' alert':' on');}
+ const lSide=$('lawSideBadge');
+ if(lSide){const ss=law.side_safety||'CLEAR';lSide.textContent=ss==='CLEAR'?'SAFE':ss;lSide.className='fsd-pill'+(ss==='CROSS_TRAFFIC'||ss==='LEFT_VEH'?' alert':ss!=='CLEAR'?' warn':' on');}
+ const lLane=$('lawLaneBadge');
+ if(lLane){
+  const latStr=t.d_lat_m!=null?`|d|${Math.abs(Number(t.d_lat_m)).toFixed(2)}m`:'OK';
+  const bad=(law.speed_ok===false)||(law.lane_ok===false);
+  lLane.textContent=bad?'CHECK '+latStr:latStr;
+  lLane.className='fsd-pill'+(bad?' warn':' on');
+ }
+ const wpB=t.wp_b,perc=t.perception||{};
+ if($('hudWpB'))$('hudWpB').textContent=wpB!=null?`${Number(wpB).toFixed(3)} m`:'—';
+ if($('hudPercSub'))$('hudPercSub').textContent=`Aux ${perc.aux_seg_on?'ON':'OFF'} · Risk ${Number(perc.vis_risk||0).toFixed(2)}`;
+ const bar=$('hudWpBar');
+ if(bar&&bar.style){
+  const pct=wpB!=null?Math.max(4,Math.min(100,Math.round((Number(wpB)/0.6)*100))):0;
+  bar.style.width=pct+'%';
+  bar.style.backgroundColor=wpB==null?'#38bdf8':wpB<0.25?'#22c55e':wpB<0.45?'#f59e0b':'#ef4444';
+ }
+ if($('hudStopState'))$('hudStopState').textContent=`${t.stop_state||'DRIVE'} · ${t.wp_cmd||'S'}`;
+ const bs=t.bus_stop||{},sv=t.side_vision||{};
+ const fStr=bs.front_dist_m!=null?`${Number(bs.front_dist_m).toFixed(1)}m`:'—';
+ const rStr=bs.right_dist_m!=null?`${Number(bs.right_dist_m).toFixed(1)}m`:'—';
+ if($('hudStopDet'))$('hudStopDet').textContent=`전방 ${fStr} · 우측광각 ${rStr}`;
+ if($('hudSideDet'))$('hudSideDet').textContent=`승객 ${sv.pax_n||0} · 좌측 ${sv.left_n||0}`+(sv.veto?' (VETO)':'');
+ const bsrc=t.brake_src||t.accel_src||'CRUISE';
+ const bPill=$('hudBrakeSrc');
+ if(bPill){bPill.textContent=String(bsrc).toUpperCase();bPill.className='fsd-pill'+(t.brake_src==='ped'||t.brake_src==='lead'||t.brake_src==='tl'?' alert':t.brake_src?' warn':' on');}
+ const sp=t.speed_kmh!=null?`${Number(t.speed_kmh).toFixed(1)} km/h`:(data.bus?`${data.bus.speed_kmh.toFixed(1)} km/h`:'— km/h');
+ const stDeg=t.steer_deg!=null?`${Number(t.steer_deg)>=0?'+':''}${Number(t.steer_deg).toFixed(1)}°`:'0.0°';
+ if($('hudDynMain'))$('hudDynMain').textContent=`${sp} · ${stDeg}`;
+ const jk=t.jerk_mps3;
+ const accStr=t.accel_mps2!=null?`A ${Number(t.accel_mps2)>=0?'+':''}${Number(t.accel_mps2).toFixed(1)}`:'A —';
+ const jkStr=jk!=null?`J ${Number(jk)>=0?'+':''}${Number(jk).toFixed(1)} m/s³`:'J —';
+ if($('hudJerkVal'))$('hudJerkVal').textContent=`${accStr} · ${jkStr}`;
+ const dot=$('hudSteerDot');
+ if(dot&&dot.style){const norm=t.steer_rad!=null?Math.max(-1,Math.min(1,Number(t.steer_rad)/0.45)):0;dot.style.left=(50-norm*44).toFixed(1)+'%';}
+ const cFps=t.ctl_fps!=null?Number(t.ctl_fps).toFixed(1):'—';
+ const wFps=t.wall_fps!=null?Number(t.wall_fps).toFixed(1):'—';
+ if($('hudFps'))$('hudFps').textContent=`${cFps} / ${wFps}`;
+ const evEl=$('envEventsList');
+ if(evEl){
+  const act=ev.active||[],rec=ev.recent||[];
+  if(act.length){evEl.textContent='활성: '+act.map(x=>`${x.title}(${x.state}, 액터 ${x.actors||0})`).join(', ');}
+  else if(rec.length){const last=rec[rec.length-1];evEl.textContent=`최근 완료: ${last.title} (${last.status})`;}
+  else{evEl.textContent='활성 이벤트 없음';}
+ }
+}
+async function pollLiveControl(){
+ if(!controlEnabled||demo||liveInFlight||location.protocol==='file:')return;
+ liveInFlight=true;
+ const gen=epoch;
+ try{
+  const r=await fetch('/api/control/status',{cache:'no-store'});
+  const j=await r.json();
+  if(gen!==epoch||!controlEnabled||demo)return;
+  liveState=r.ok?j:null;
+  renderLiveHud();
+ }catch(e){if(gen!==epoch||!controlEnabled||demo)return;liveState=null;renderLiveHud();}
+ finally{
+  if(gen===epoch){
+   liveInFlight=false;
+   clearTimeout(liveTimer);liveTimer=null;
+   if(controlEnabled&&!demo){liveTimer=setTimeout(pollLiveControl,500);}
+  }
+ }
+}
+async function sendControl(path,payload,okMsg){
+ if(!controlEnabled){setEnvFeedback('읽기 전용 모드입니다. run_demo_portable.ps1 -Interactive 또는 bridge.py --control-url http://127.0.0.1:8767 로 실행하세요.');return null;}
+ try{
+  const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),cache:'no-store'});
+  const j=await r.json();
+  if(!r.ok||!j.ok){setEnvFeedback(`요청 거부 (${r.status}): ${j.error||'unknown_error'}`);return null;}
+  slidersDirty=false;
+  setEnvFeedback(okMsg);
+  pollLiveControl();
+  return j;
+ }catch(e){setEnvFeedback('제어 서버 연결 실패 · carla_run.py --live_control 실행 상태를 확인하세요.');return null;}
+}
+function installLiveControls(){
+ const vImg=$('visionImg');
+ if(vImg&&vImg.addEventListener){vImg.addEventListener('error',()=>{visionOnline=false;renderVisionUI();});}
+ if($('btnVisionReconnect'))$('btnVisionReconnect').onclick=()=>{visionOnline=false;pollVisionStatus();};
+ const presetBox=$('weatherPresets');
+ if(presetBox&&typeof presetBox.querySelectorAll==='function'){
+  presetBox.querySelectorAll('button').forEach(btn=>{
+   btn.onclick=()=>{
+    const name=btn.dataset&&btn.dataset.preset;if(!name)return;
+    const d=PRESET_DEFAULTS[name];
+    if(d){setSliderVal('slRain','valRain',d.rain);setSliderVal('slWet','valWet',d.wet);setSliderVal('slPuddles','valPuddles',d.puddles);setSliderVal('slFog','valFog',d.fog);setSliderVal('slSun','valSun',d.sun,'°');}
+    sendControl('/api/control/weather',{preset:name,low_reflection_rain:Boolean($('chkLowRefl')?.checked),auto_night_lights:$('chkNightLights')?Boolean($('chkNightLights').checked):true},`날씨 프리셋 요청됨: ${name}`);
+   };
+  });
+ }
+ ['slRain','slWet','slPuddles','slFog','slSun','slVeh','slWalk','slCross'].forEach(id=>{
+  const el=$(id);if(el)el.addEventListener('input',()=>{if(id!=='slVeh'&&id!=='slWalk'&&id!=='slCross')slidersDirty=true;syncSliderLabels();});
+ });
+ if($('btnApplyWeather'))$('btnApplyWeather').onclick=()=>{
+  sendControl('/api/control/weather',{
+   precipitation:Number($('slRain')?.value||0),
+   wetness:Number($('slWet')?.value||0),
+   precipitation_deposits:Number($('slPuddles')?.value||0),
+   fog_density:Number($('slFog')?.value||0),
+   sun_altitude_angle:Number($('slSun')?.value||45),
+   low_reflection_rain:Boolean($('chkLowRefl')?.checked),
+   auto_night_lights:$('chkNightLights')?Boolean($('chkNightLights').checked):true
+  },'커스텀 날씨 파라미터 적용 요청됨');
+ };
+ if($('btnRandSeed'))$('btnRandSeed').onclick=()=>{const el=$('inpSeed');if(el)el.value=String(Math.floor(Math.random()*99999));};
+ if($('btnApplyVeh'))$('btnApplyVeh').onclick=()=>{
+  const rawSeed=$('inpSeed')?.value,parsedSeed=(rawSeed===''||rawSeed==null)?42:Number(rawSeed);
+  const count=Math.max(0,Math.min(30,Math.trunc(Number($('slVeh')?.value)||0))),seed=Number.isFinite(parsedSeed)?Math.max(0,Math.trunc(parsedSeed)):42,clear_m=Math.max(35,Number($('inpClearM')?.value)||35);
+  sendControl('/api/control/vehicles',{count,seed,clear_m},`동적 NPC 차량 ${count}대 요청됨 (seed=${seed}, 안전반경 ${clear_m}m)`);
+ };
+ if($('btnApplyWalk'))$('btnApplyWalk').onclick=()=>{
+  const rawSeed=$('inpSeed')?.value,parsedSeed=(rawSeed===''||rawSeed==null)?42:Number(rawSeed);
+  const count=Math.max(0,Math.min(50,Math.trunc(Number($('slWalk')?.value)||0))),seed=Number.isFinite(parsedSeed)?Math.max(0,Math.trunc(parsedSeed)):42,clear_m=Math.max(35,Number($('inpClearM')?.value)||35),cross_factor=Math.max(0,Math.min(0.5,Number($('slCross')?.value||0.2)));
+  sendControl('/api/control/walkers',{count,seed,clear_m,cross_factor},`동적 보행자 ${count}명 요청됨 (2-tick AI 기동, 안전반경 ${clear_m}m)`);
+ };
+ if($('btnEnvReset'))$('btnEnvReset').onclick=()=>{
+  setSliderVal('slVeh','valVeh',0);setSliderVal('slWalk','valWalk',0);
+  sendControl('/api/control/reset',{preset:'ClearNoon'},'환경 초기화 요청됨 (ClearNoon, NPC 0)');
+ };
+ const setTpl=(key)=>{const ta=$('evtJsonInput');if(ta&&EVENT_TEMPLATES[key])ta.value=JSON.stringify(EVENT_TEMPLATES[key],null,2);};
+ if($('evtTplPed'))$('evtTplPed').onclick=()=>setTpl('ped');
+ if($('evtTplGroup'))$('evtTplGroup').onclick=()=>setTpl('group');
+ if($('evtTplSlow'))$('evtTplSlow').onclick=()=>setTpl('slow');
+ if($('evtTplBrake'))$('evtTplBrake').onclick=()=>setTpl('brake');
+ if($('evtTplCutin'))$('evtTplCutin').onclick=()=>setTpl('cutin');
+ if($('evtTplOcc'))$('evtTplOcc').onclick=()=>setTpl('occ');
+ if($('evtTplCross'))$('evtTplCross').onclick=()=>setTpl('cross');
+ if($('evtTplRed'))$('evtTplRed').onclick=()=>setTpl('red');
+ if($('evtTplRain'))$('evtTplRain').onclick=()=>setTpl('rain');
+ if($('btnScBuildJson'))$('btnScBuildJson').onclick=()=>{
+  const obj=buildScenarioPayloadFromForm();
+  const ta=$('evtJsonInput');if(ta)ta.value=JSON.stringify(obj,null,2);
+  setEnvFeedback(`시나리오 JSON 생성 완료: ${obj.title} (${obj.action.type})`);
+ };
+ if($('btnScPlan'))$('btnScPlan').onclick=async()=>{
+  const obj=buildScenarioPayloadFromForm();
+  const ta=$('evtJsonInput');if(ta)ta.value=JSON.stringify(obj,null,2);
+  const res=await sendControl('/api/control/event/plan',obj,'시나리오 사전 검증 중...');
+  if(res&&res.plan){const p=res.plan;setEnvFeedback(`사전 검증 통과: ${p.title} · s=${p.s_target}m, d=${p.d_target}m, 액터 ${p.actor_count}개${p.ahead_clamped?' (안전거리 18m 보정됨)':''}`);}
+ };
+ if($('btnScSaveRun'))$('btnScSaveRun').onclick=async()=>{
+  const obj=buildScenarioPayloadFromForm();
+  const res=await sendControl('/api/control/scenarios',{...obj,trigger_now:false},`커스텀 시나리오 등록됨: ${obj.title}`);
+  if(res){fetchScenarioCatalog();}
+ };
+ if($('btnScRunNow'))$('btnScRunNow').onclick=()=>{
+  const obj=buildScenarioPayloadFromForm();
+  const ta=$('evtJsonInput');if(ta)ta.value=JSON.stringify(obj,null,2);
+  sendControl('/api/control/event',obj,`시나리오 즉시 실행 요청됨: ${obj.title}`);
+ };
+ if($('btnCancelEvents'))$('btnCancelEvents').onclick=()=>{
+  sendControl('/api/control/event/cancel',{},'활성 이벤트 전체 취소 및 액터 정리 요청됨 (stray=0)');
+ };
+ if($('btnPickMapLoc'))$('btnPickMapLoc').onclick=()=>{
+  if(demo||mapMode!=='aerial'||!calibration){setEnvFeedback('항공 지도 보정 상태에서 위치 선택이 가능합니다.');return;}
+  calibrating=false;pickingEventLoc=!pickingEventLoc;
+  $('btnPickMapLoc').textContent=pickingEventLoc?'지도 클릭 대기 중... (취소)':'지도에서 위치 선택';
+  setEnvFeedback(pickingEventLoc?'항공 지도에서 이벤트 위치를 클릭하세요.':'위치 선택이 취소되었습니다.');
+ };
+ if($('btnSendEvent'))$('btnSendEvent').onclick=()=>{
+  const raw=$('evtJsonInput')?.value||'';
+  let parsed;
+  try{parsed=JSON.parse(raw);}catch(e){setEnvFeedback('유효한 JSON 형식이 아닙니다: '+e.message);return;}
+  sendControl('/api/control/event',parsed,`안전 JSON-DSL 이벤트 주입 요청됨 (${parsed.title||parsed.action?.type||'event'})`);
+ };
+ renderScenarioChips();
+ renderVisionUI();
+ syncSliderLabels();
 }
 
 function render(){document.body.classList.toggle('demo',demo);const nextId=nextStopId();if(pinnedFor!==null&&pinnedFor!==(nextId||'none'))pinnedFor=null;if(pinnedFor===null&&nextId)selected=nextId;const connected=data.status==='connected';const labels={connected:'연결됨 · 읽기 전용',stale:'프레임 갱신 중단',demo:'예시 모드',starting:'연결 준비',offline:'연결 전',no_hero:'버스 없음',multiple_heroes:'hero 중복'};text('status',labels[data.status]||'연결 확인 필요');$('connection').className='connection '+(connected?'live':data.status==='stale'?'bad':'');text('banner',data.message);text('routeName',data.route_name);text('routeOrder',data.stops.map((_,i)=>i+1).concat(1).join(' → ')+' 무한 순환');text('mapMeta',(data.map_name||'Town10')+' / '+(demo?'고정 예시':data.roads.length?'CARLA 도로 좌표':'정류장 개략도'));text('etaTitle',data.eta?(demo?'예시 도착 정보':'노선 기반 예상 도착'):'도착시간 확인 대기');text('etaReason',data.eta_message||data.message);text('mapCaption',demo?'예시 모드 · 실제 지도 / 실시간 아님':!data.roads.length?'연결 전 개략도 · 도로 형상 없음':data.route.confirmed?'사용자 확인 경로 · 실제 도로 좌표':data.route.points.length?'계산한 후보 노선 · 실제 경로 확인 필요':'도로 연결됨 · 주행 노선 없음');text('demo',demo?'실시간으로 돌아가기':'예시 보기');$('demo').setAttribute('aria-pressed',String(demo));
@@ -277,12 +943,12 @@ const list=$('stops');const focused=document.activeElement?.dataset?.stop;list.r
 const bus=usable(data)?data.bus:null;text('motion',bus?bus.motion:'위치 확인 불가');const model=document.createElement('small');model.textContent=bus?bus.model:'운전 / 승하차 제어 없음';$('motion').append(model);text('speed',bus?bus.speed_kmh.toFixed(1):'—');const km=document.createElement('small');km.textContent='km/h';$('speed').append(km);text('fresh',demo?'예시':data.age_seconds==null?'—':data.age_seconds.toFixed(1)+'초 전');const f=document.createElement('small');f.textContent=demo?'실시간 아님':data.frame==null?'수신 대기':'프레임 '+data.frame+' / sim '+data.sim_seconds+'초';$('fresh').append(f);
 const s=data.stops.find(s=>s.id===selected)||data.stops[0],detail=$('detail');detail.replaceChildren();if(s){const h=document.createElement('h3');h.textContent=s.display_name+' · 정류장 정보';const p=document.createElement('p');p.textContent=(demo?'예시 좌표':'입력된 정류장 좌표')+` X ${s.position[0].toFixed(1)}, Y ${s.position[1].toFixed(1)} m`;const code=document.createElement('code');code.textContent=s.asset_name;detail.append(h,p,code);}if(data.identity_notice){const p=document.createElement('p');p.textContent=data.identity_notice;detail.append(p);}text('routeSource',data.route.message+' / '+data.route.source);text('hash',data.route.sha256||'경로 없음 · 해시는 연결 후 계산합니다.');const a=data.eta_assumptions;text('assumptions',`가정 속도 ${a.reference_speed_kmh} km/h, 앞선 정류장마다 정차 ${a.dwell_seconds}초. 신호·교통 정체·승하차 인원은 예측하지 않습니다.`);drawMap();}
 function markUnavailable(message){data={...data,status:'offline',message,bus:null,eta:null,eta_message:'연결 복구 후 제공',age_seconds:null};render();}
-async function poll(){const generation=epoch;if(demo)return;const controller=new AbortController();active=controller;const timeout=setTimeout(()=>controller.abort(),2500);try{if(location.protocol==='file:')throw Error('file');const r=await fetch('/api/state',{signal:active.signal,cache:'no-store'});if(!r.ok)throw Error('http');const incoming=await r.json();if(generation!==epoch)return;data=incoming;received=performance.now();delay=900;render();}catch(e){if(generation!==epoch)return;markUnavailable(location.protocol==='file:'?'HTML 단독 열기 · 실시간 연결은 bridge.py 실행 후 http://127.0.0.1:8765 에서 사용하세요.':'브리지 응답 없음 · 브리지 실행 상태와 주소를 확인하세요.');delay=Math.min(delay*1.6,6000);}finally{clearTimeout(timeout);if(generation===epoch){active=null;timer=setTimeout(poll,delay);}}}
-$('demo').onclick=()=>{epoch++;active?.abort();active=null;clearTimeout(timer);demo=!demo;zoom=1;if(demo){data=sample();render();}else{data=disconnected('실시간 연결 재확인 중');received=0;render();poll();}};
+async function poll(){const generation=epoch;if(demo)return;const controller=new AbortController();active=controller;const timeout=setTimeout(()=>controller.abort(),2500);try{if(location.protocol==='file:')throw Error('file');const r=await fetch('/api/state',{signal:active.signal,cache:'no-store'});if(!r.ok)throw Error('http');const incoming=await r.json();if(generation!==epoch)return;data=incoming;const nextCtrl=Boolean(incoming.control_enabled);if(nextCtrl!==controlEnabled){controlEnabled=nextCtrl;if(controlEnabled){pollLiveControl();fetchScenarioCatalog();}else{clearTimeout(liveTimer);liveTimer=null;liveState=null;scenarioCatalog=null;renderScenarioChips();}}else if(controlEnabled&&!liveTimer&&!liveInFlight){pollLiveControl();}const nextVis=Boolean(incoming.vision_enabled);if(nextVis!==visionEnabled){visionEnabled=nextVis;if(visionEnabled){pollVisionStatus();}else{clearTimeout(visionTimer);visionTimer=null;visionOnline=false;renderVisionUI();}}else if(visionEnabled&&!visionTimer&&!visionInFlight){pollVisionStatus();}received=performance.now();delay=900;render();renderLiveHud();renderVisionUI();}catch(e){if(generation!==epoch)return;controlEnabled=false;visionEnabled=false;visionOnline=false;clearTimeout(liveTimer);liveTimer=null;liveState=null;clearTimeout(visionTimer);visionTimer=null;markUnavailable(location.protocol==='file:'?'HTML 단독 열기 · 실시간 연결은 bridge.py 실행 후 http://127.0.0.1:8765 에서 사용하세요.':'브리지 응답 없음 · 브리지 실행 상태와 주소를 확인하세요.');renderLiveHud();renderVisionUI();delay=Math.min(delay*1.6,6000);}finally{clearTimeout(timeout);if(generation===epoch){active=null;timer=setTimeout(poll,delay);}}}
+$('demo').onclick=()=>{epoch++;active?.abort();active=null;clearTimeout(timer);clearTimeout(liveTimer);liveTimer=null;clearTimeout(visionTimer);visionTimer=null;controlEnabled=false;visionEnabled=false;visionOnline=false;liveState=null;liveInFlight=false;visionInFlight=false;pickingEventLoc=false;demo=!demo;zoom=1;if(demo){data=sample();render();renderLiveHud();renderVisionUI();}else{data=disconnected('실시간 연결 재확인 중');received=0;render();renderLiveHud();renderVisionUI();poll();}};
 $('fit').onclick=()=>{zoom=1;drawMap();};$('routeToggle').onchange=drawMap;
 $('map').addEventListener('wheel',e=>{if(!e.ctrlKey||calibrating)return;e.preventDefault();zoom=Math.max(.7,Math.min(3,zoom*(e.deltaY<0?1.15:1/1.15)));drawMap();},{passive:false});
 window.addEventListener('resize',drawMap);
 setInterval(()=>{if(!demo && data.status==='connected' && received){const elapsed=(performance.now()-received)/1000;const age=(data.age_seconds||0)+elapsed;if(age>data.stale_after_seconds){data={...data,status:'stale',message:'프레임 또는 브리지 갱신 중단 · 이전 위치와 ETA를 숨겼습니다.',bus:null,eta:null,age_seconds:age,eta_message:'새 프레임 수신 후 재계산'};render();}}},300);
-installMapControls();render();poll();
+installMapControls();installLiveControls();render();renderLiveHud();poll();
 </script>
 </body></html>

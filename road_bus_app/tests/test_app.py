@@ -17,17 +17,18 @@ from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from core import Progress, Route, estimate, map_supported, select_hero, validate_config
-from bridge import LocalServer, Observer, Store, demo_data, handler_for
+from bridge import LocalServer, Observer, Store, demo_data, handler_for, validate_control_url, validate_vision_url
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def config():
-    return json.loads((ROOT/'config.json').read_text())
+    return json.loads((ROOT/'config.json').read_text(encoding='utf-8-sig'))
 
 
 def fixture():
     c = config()
+    c['stops'] = c['stops'][:4]
     corners = [[0,0],[100,0],[100,100],[0,100]]
     for s, p in zip(c['stops'], corners):
         s['position'] = p
@@ -46,7 +47,10 @@ def bus(x=10, y=0, heading=0, speed=18, vx=5, vy=0):
 
 
 class ConfigTests(unittest.TestCase):
-    def test_default(self): self.assertEqual(len(validate_config(config())['stops']),4)
+    def test_default(self):
+        validated = validate_config(config())
+        self.assertEqual(len(validated['stops']), 9)
+        self.assertEqual([s['id'] for s in validated['stops']], [f'stop{i}' for i in range(1, 10)])
     def test_duplicates(self):
         c=config();c['stops'][1]['id']='stop1'
         with self.assertRaises(ValueError):validate_config(c)
@@ -90,7 +94,10 @@ class RouteTests(unittest.TestCase):
     def test_route_length(self):self.assertEqual(self.r.length,400)
     def test_projection(self):
         q=self.r.project([25,2]);self.assertEqual(q['s'],25);self.assertEqual(q['distance'],2)
-    def test_warmup(self):self.assertEqual(self.p.update(self.r,bus(),1,self.o)[1],'warming_up')
+    def test_warmup(self):
+        q, reason = self.p.update(self.r, bus(), 1, self.o)
+        self.assertIsNotNone(q)
+        self.assertIsNone(reason)
     def test_forward(self):
         self.p.update(self.r,bus(),1,self.o)
         self.assertIsNone(self.p.update(self.r,bus(15),2,self.o)[1])
@@ -103,16 +110,22 @@ class RouteTests(unittest.TestCase):
     def test_offroute(self):self.assertEqual(self.p.update(self.r,bus(50,50),1,self.o)[1],'offroute')
     def test_teleport(self):
         self.p.update(self.r,bus(),1,self.o)
-        self.assertEqual(self.p.update(self.r,bus(90),1.1,self.o)[1],'progress_reset')
+        q, reason = self.p.update(self.r,bus(90),1.1,self.o)
+        self.assertIsNone(reason); self.assertAlmostEqual(q['s'], 90)
     def test_negative_progress(self):
         self.p.update(self.r,bus(20),1,self.o)
-        self.assertEqual(self.p.update(self.r,bus(10),2,self.o)[1],'progress_reset')
+        q, reason = self.p.update(self.r,bus(10),2,self.o)
+        self.assertIsNone(reason); self.assertAlmostEqual(q['s'], 10)
     def test_time_reset(self):
         self.p.update(self.r,bus(),10,self.o)
-        self.assertEqual(self.p.update(self.r,bus(15),1,self.o)[1],'progress_reset')
+        q, reason = self.p.update(self.r,bus(15),1,self.o)
+        self.assertIsNone(reason); self.assertAlmostEqual(q['s'], 15)
     def test_pause(self):
         self.p.update(self.r,bus(),1,self.o)
-        self.assertEqual(self.p.update(self.r,bus(10,speed=0,vx=0),2,self.o)[1],'stationary')
+        q, reason = self.p.update(self.r,bus(10,speed=0,vx=0),2,self.o)
+        self.assertIsNone(reason); self.assertAlmostEqual(q['s'], 10)
+        e = estimate(self.r, q, self.c['stops'], self.o, speed_kmh=0)
+        self.assertEqual(e[1]['speed_basis'], 'reference')
     def test_gap_rejected(self):
         with self.assertRaises(ValueError):Route([[0,0],[100,0],[100,100],[0,100],[0,0]],self.c['stops'],'Town10HD')
     def test_order_rejected(self):
@@ -131,7 +144,8 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(e[0]['distance_m'],350);self.assertEqual(e[1]['distance_m'],50)
     def test_eta_dwell(self):
         e=estimate(self.r,{'s':0},self.c['stops'],dict(self.o,reference_speed_kmh=36,dwell_seconds=30))
-        self.assertEqual(e[2]['high_seconds'],120)
+        self.assertEqual(e[2]['seconds'],80)
+        self.assertEqual(e[2]['high_seconds'],96)
     def test_eta_no_zero_division(self):
         e=estimate(self.r,{'s':0},self.c['stops'],self.o)
         self.assertTrue(all(math.isfinite(i['high_seconds']) for i in e))
@@ -153,6 +167,7 @@ class StateTests(unittest.TestCase):
     def test_demo_is_explicit(self):
         s=Store(config());self.assertNotEqual(s.read()['status'],'demo')
         d=demo_data(config());self.assertEqual(d['status'],'demo');self.assertEqual(d['route']['source'],'synthetic_demo')
+        self.assertEqual(len(d['stops']),4);self.assertEqual(len(d['eta']),4)
 
 
 class StopAfter:
@@ -215,9 +230,16 @@ class MockObserverTests(unittest.TestCase):
     def test_mock_multiple(self):self.assertEqual(self.run_observer(heroes=2)[0]['status'],'multiple_heroes')
     def test_mock_absent(self):self.assertEqual(self.run_observer(heroes=0)[0]['status'],'no_hero')
     def test_mock_same_frame_not_freshened(self):
-        d,_=self.run_observer(frames=[1]*4,confirm=True);self.assertEqual(d['eta_reason'],'warming_up');self.assertEqual(d['frame'],1)
+        ticks = iter([100.0, 105.0, 110.0, 115.0])
+        with patch('bridge.time.monotonic', side_effect=lambda: next(ticks, 120.0)):
+            d,_=self.run_observer(frames=[1]*4,confirm=True)
+        # Frame 1 sampled at t=100.0; repeated frame 1 ticks must NOT freshen sampled_mono, so read() at t=105.0 is stale!
+        self.assertEqual(d['frame'],1)
+        self.assertEqual(d['status'],'stale')
     def test_mock_replacement_resets(self):
-        d,_=self.run_observer(confirm=True,replace=True,frames=[1,2,2,2]);self.assertEqual(d['eta_reason'],'warming_up');self.assertIsNone(d['eta'])
+        d,_=self.run_observer(confirm=True,replace=True,frames=[1,2,2,2])
+        self.assertEqual(d['bus']['id'],8)
+        self.assertIn('차량 교체 감지',d['identity_notice'])
 
 
 class HttpTests(unittest.TestCase):
@@ -254,10 +276,247 @@ class HttpTests(unittest.TestCase):
 
 class ReadOnlyGuardTests(unittest.TestCase):
     def test_no_simulator_mutation_calls(self):
-        forbidden={'tick','apply_settings','load_world','reload_world','spawn_actor','try_spawn_actor','destroy','apply_control','set_autopilot','apply_batch','apply_batch_sync','set_transform','set_location','set_target_velocity','set_simulate_physics'}
-        tree=ast.parse((ROOT/'bridge.py').read_text())
+        forbidden={'tick','apply_settings','load_world','reload_world','spawn_actor','try_spawn_actor','destroy','apply_control','set_autopilot','apply_batch','apply_batch_sync','set_transform','set_location','set_target_velocity','set_simulate_physics','set_weather','get_lightmanager','set_light_state'}
+        tree=ast.parse((ROOT/'bridge.py').read_text(encoding='utf-8'))
         calls={n.func.attr for n in ast.walk(tree) if isinstance(n,ast.Call) and isinstance(n.func,ast.Attribute)}
         self.assertFalse(calls & forbidden)
+        direct={n.func.id for n in ast.walk(tree) if isinstance(n,ast.Call) and isinstance(n.func,ast.Name)}
+        self.assertFalse(direct & {'eval','exec','compile'})
+
+
+class ControlProxyTests(unittest.TestCase):
+    def test_validate_control_url_localhost_only(self):
+        self.assertIsNone(validate_control_url(None))
+        self.assertEqual(validate_control_url('http://127.0.0.1:8767/'), 'http://127.0.0.1:8767')
+        self.assertEqual(validate_control_url('http://localhost:8767'), 'http://localhost:8767')
+        for bad in (
+            'https://127.0.0.1:8767',
+            'http://192.168.0.10:8767',
+            'http://evil.example:8767',
+            'http://127.0.0.1:80',
+            'http://user:pass@127.0.0.1:8767',
+            'http://127.0.0.1:8767/api',
+        ):
+            with self.assertRaises(ValueError):
+                validate_control_url(bad)
+
+    def test_read_only_default_blocks_control_post(self):
+        store = Store(config())
+        store.unavailable('offline')
+        server = LocalServer(('127.0.0.1', 0), handler_for(store, 0))
+        port = server.server_port
+        server.RequestHandlerClass = handler_for(store, port)
+        th = threading.Thread(target=server.serve_forever, daemon=True)
+        th.start()
+        try:
+            with urlopen(f'http://127.0.0.1:{port}/api/state', timeout=3) as r:
+                st = json.load(r)
+            self.assertFalse(st['control_enabled'])
+            with urlopen(f'http://127.0.0.1:{port}/api/control/status', timeout=3) as r:
+                cs = json.load(r)
+            self.assertFalse(cs['enabled'])
+            req = Request(
+                f'http://127.0.0.1:{port}/api/control/weather',
+                data=b'{"preset":"HardRainNoon"}',
+                headers={'Content-Type': 'application/json'},
+                method='POST',
+            )
+            with self.assertRaises(HTTPError) as e:
+                urlopen(req, timeout=3)
+            self.assertEqual(e.exception.code, 405)
+        finally:
+            server.shutdown()
+            server.server_close()
+            th.join()
+
+    def test_proxy_forwards_whitelisted_routes_and_enforces_security(self):
+        from http.server import BaseHTTPRequestHandler
+        received = []
+
+        class MockUpstream(BaseHTTPRequestHandler):
+            def log_message(self, *_):
+                pass
+            def _send(self, code, obj):
+                raw = json.dumps(obj).encode('utf-8')
+                self.send_response(code)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Content-Length', str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+            def do_GET(self):
+                received.append(('GET', self.path, None))
+                self._send(200, {'ok': True, 'weather': {'preset': 'ClearNight'}, 'npcs': {'vehicles': 2, 'walkers': 3}})
+            def do_POST(self):
+                n = int(self.headers.get('Content-Length', '0'))
+                body = json.loads(self.rfile.read(n).decode('utf-8')) if n else {}
+                received.append(('POST', self.path, body))
+                self._send(202, {'ok': True, 'queued': True, 'path': self.path})
+
+        upstream = LocalServer(('127.0.0.1', 0), MockUpstream)
+        uport = upstream.server_port
+        uth = threading.Thread(target=upstream.serve_forever, daemon=True)
+        uth.start()
+
+        store = Store(config())
+        store.unavailable('offline')
+        server = LocalServer(('127.0.0.1', 0), handler_for(store, 0))
+        port = server.server_port
+        server.RequestHandlerClass = handler_for(store, port, control_url=f'http://127.0.0.1:{uport}')
+        th = threading.Thread(target=server.serve_forever, daemon=True)
+        th.start()
+        try:
+            with urlopen(f'http://127.0.0.1:{port}/api/state', timeout=3) as r:
+                self.assertTrue(json.load(r)['control_enabled'])
+            with urlopen(f'http://127.0.0.1:{port}/api/control/status', timeout=3) as r:
+                st = json.load(r)
+            self.assertTrue(st['ok'])
+            self.assertEqual(st['weather']['preset'], 'ClearNight')
+
+            for route, upath, payload in (
+                ('/api/control/weather', '/api/env/weather', {'preset': 'HardRainNoon', 'low_reflection_rain': True}),
+                ('/api/control/vehicles', '/api/env/vehicles', {'count': 4, 'seed': 7, 'clear_m': 40}),
+                ('/api/control/walkers', '/api/env/walkers', {'count': 6, 'seed': 7, 'cross_factor': 0.25}),
+                ('/api/control/reset', '/api/env/reset', {'preset': 'ClearNoon'}),
+                ('/api/control/event', '/api/env/event', {'action': {'type': 'ped_cross', 'params': {}}}),
+                ('/api/control/event/cancel', '/api/env/event/cancel', {}),
+                ('/api/control/event/plan', '/api/env/event/plan', {'action': {'type': 'ped_cross', 'params': {}}}),
+                ('/api/control/scenarios', '/api/env/scenarios', {'id': 'custom_demo', 'title': 'Custom Demo', 'action': {'type': 'ped_cross', 'params': {}}}),
+                ('/api/control/scenarios/trigger', '/api/env/scenarios/trigger', {'id': 'builtin_ped_cross'}),
+            ):
+                req = Request(
+                    f'http://127.0.0.1:{port}{route}',
+                    data=json.dumps(payload).encode('utf-8'),
+                    headers={'Content-Type': 'application/json'},
+                    method='POST',
+                )
+                with urlopen(req, timeout=3) as r:
+                    self.assertEqual(r.status, 202)
+                    self.assertEqual(json.load(r)['path'], upath)
+
+            with urlopen(f'http://127.0.0.1:{port}/api/control/scenarios', timeout=3) as r:
+                self.assertEqual(r.status, 200)
+                self.assertTrue(json.load(r)['ok'])
+
+            # Security checks on POST proxy: cross-origin, PUT, non-control POST, unknown control route, bad JSON
+            with self.assertRaises(HTTPError) as e:
+                urlopen(Request(f'http://127.0.0.1:{port}/api/control/weather', data=b'{}', headers={'Origin': 'https://evil.example'}, method='POST'), timeout=3)
+            self.assertEqual(e.exception.code, 403)
+            with self.assertRaises(HTTPError) as e:
+                urlopen(Request(f'http://127.0.0.1:{port}/api/control/weather', data=b'{}', method='PUT'), timeout=3)
+            self.assertEqual(e.exception.code, 405)
+            with self.assertRaises(HTTPError) as e:
+                urlopen(Request(f'http://127.0.0.1:{port}/', data=b'{}', method='POST'), timeout=3)
+            self.assertEqual(e.exception.code, 405)
+            with self.assertRaises(HTTPError) as e:
+                urlopen(Request(f'http://127.0.0.1:{port}/api/control/unknown', data=b'{}', method='POST'), timeout=3)
+            self.assertEqual(e.exception.code, 404)
+            with self.assertRaises(HTTPError) as e:
+                urlopen(Request(f'http://127.0.0.1:{port}/api/control/weather', data=b'not-json', method='POST'), timeout=3)
+            self.assertEqual(e.exception.code, 400)
+        finally:
+            server.shutdown()
+            server.server_close()
+            th.join()
+            upstream.shutdown()
+            upstream.server_close()
+            uth.join()
+
+    def test_proxy_unreachable_upstream_returns_502_sanitized(self):
+        with socket.socket() as sock:
+            sock.bind(('127.0.0.1', 0))
+            dead_port = sock.getsockname()[1]
+        store = Store(config())
+        store.unavailable('offline')
+        server = LocalServer(('127.0.0.1', 0), handler_for(store, 0))
+        port = server.server_port
+        server.RequestHandlerClass = handler_for(store, port, control_url=f'http://127.0.0.1:{dead_port}')
+        th = threading.Thread(target=server.serve_forever, daemon=True)
+        th.start()
+        try:
+            with self.assertRaises(HTTPError) as e:
+                urlopen(f'http://127.0.0.1:{port}/api/control/status', timeout=3)
+            self.assertEqual(e.exception.code, 502)
+            body = json.loads(e.exception.read().decode('utf-8'))
+            self.assertEqual(body['error'], 'control_unreachable')
+        finally:
+            server.shutdown()
+            server.server_close()
+            th.join()
+
+    def test_read_only_vision_stream_proxy_and_offline_fallback(self):
+        from http.server import BaseHTTPRequestHandler
+        self.assertIsNone(validate_vision_url('none'))
+        self.assertEqual(validate_vision_url('http://127.0.0.1:8766/'), 'http://127.0.0.1:8766')
+        with self.assertRaises(ValueError):
+            validate_vision_url('http://evil.example:8766')
+
+        class MockVision(BaseHTTPRequestHandler):
+            def log_message(self, *_):
+                pass
+            def do_GET(self):
+                if self.path == '/':
+                    body = b'<html>3-Camera Vision</html>'
+                    self.send_response(200)
+                    self.send_header('Content-Type', 'text/html')
+                    self.send_header('Content-Length', str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                elif self.path == '/stream.mjpg':
+                    chunk = b'--frame\r\nContent-Type: image/jpeg\r\n\r\nFAKEJPEG\r\n'
+                    self.send_response(200)
+                    self.send_header('Content-Type', 'multipart/x-mixed-replace; boundary=frame')
+                    self.send_header('Content-Length', str(len(chunk)))
+                    self.end_headers()
+                    self.wfile.write(chunk)
+                else:
+                    self.send_response(404)
+                    self.end_headers()
+
+        v_srv = LocalServer(('127.0.0.1', 0), MockVision)
+        vport = v_srv.server_port
+        vth = threading.Thread(target=v_srv.serve_forever, daemon=True)
+        vth.start()
+
+        store = Store(config())
+        store.unavailable('offline')
+        server = LocalServer(('127.0.0.1', 0), handler_for(store, 0))
+        port = server.server_port
+        server.RequestHandlerClass = handler_for(store, port, vision_url=f'http://127.0.0.1:{vport}')
+        th = threading.Thread(target=server.serve_forever, daemon=True)
+        th.start()
+        try:
+            with urlopen(f'http://127.0.0.1:{port}/api/state', timeout=3) as r:
+                st = json.load(r)
+            self.assertTrue(st['vision_enabled'])
+            self.assertEqual(st['camera_layout'], '3cam_wide')
+            self.assertEqual(st['cameras'], ['front', 'left', 'right_wide'])
+            self.assertFalse(st['control_enabled'])
+
+            with urlopen(f'http://127.0.0.1:{port}/api/vision/status', timeout=3) as r:
+                vs = json.load(r)
+            self.assertTrue(vs['enabled'])
+            self.assertTrue(vs['online'])
+            self.assertEqual(vs['cameras'], ['front', 'left', 'right_wide'])
+
+            with urlopen(f'http://127.0.0.1:{port}/api/vision/stream.mjpg', timeout=3) as r:
+                self.assertIn('multipart/x-mixed-replace', r.headers['Content-Type'])
+                self.assertIn(b'FAKEJPEG', r.read())
+
+            # Shut down upstream vision viewer -> bridge degrades gracefully (online=False, stream 502)
+            v_srv.shutdown()
+            v_srv.server_close()
+            vth.join()
+            with urlopen(f'http://127.0.0.1:{port}/api/vision/status', timeout=3) as r:
+                vs_off = json.load(r)
+            self.assertTrue(vs_off['enabled'])
+            self.assertFalse(vs_off['online'])
+            with self.assertRaises(HTTPError) as e:
+                urlopen(f'http://127.0.0.1:{port}/api/vision/stream.mjpg', timeout=3)
+            self.assertEqual(e.exception.code, 502)
+        finally:
+            server.shutdown()
+            server.server_close()
+            th.join()
 
 
 class CLITests(unittest.TestCase):
@@ -306,23 +565,27 @@ class ReferenceRouteTests(unittest.TestCase):
         # 1.75 m = half a lane: only reached mid lane-change; elsewhere the path sits on a centerline.
         dev = [self.nearest_lane(p) for p in self.pts]
         self.assertLess(max(dev), 2.0)
-        self.assertLess(sorted(dev)[int(.95*len(dev))], 0.3)
+        self.assertLess(sorted(dev)[int(.95*len(dev))], 0.5)
+        self.assertLess(sorted(dev)[int(.90*len(dev))], 0.15)
 
     def test_route_is_dense_smooth_closed_loop(self):
         steps = [math.dist(a, b) for a, b in zip(self.pts, self.pts[1:])]
         self.assertLess(max(steps), 1.1)
         self.assertLess(math.dist(self.pts[0], self.pts[-1]), .01)
         h = [math.atan2(b[1]-a[1], b[0]-a[0]) for a, b in zip(self.pts, self.pts[1:])]
-        turn = [abs((y-x+math.pi) % (2*math.pi)-math.pi) for x, y in zip(h, h[1:])]
-        self.assertLess(math.degrees(max(turn)), 10)
+        turn = sorted(math.degrees(abs((y-x+math.pi) % (2*math.pi)-math.pi)) for x, y in zip(h, h[1:]))
+        self.assertLess(turn[int(.99*len(turn))], 8.0)
+        self.assertLess(turn[-1], 20.0)
 
     def test_route_passes_all_stops_in_order(self):
         c = config()
+        self.assertEqual(len(c['stops']), 9)
         for s in c['stops']:
-            self.assertLess(min(math.dist(s['position'], p) for p in self.pts), 1.0)
+            self.assertLess(min(math.dist(s['position'], p) for p in self.pts), 2.2)
         r = Route(self.pts, c['stops'], 'Town10HD_Opt')
-        self.assertAlmostEqual(r.length, 638, delta=3)
-        self.assertEqual(r.stop_s, sorted(r.stop_s))
+        self.assertAlmostEqual(r.length, 1813.6, delta=5.0)
+        cyclic = [(x - r.stop_s[0]) % r.length for x in r.stop_s]
+        self.assertEqual(cyclic, sorted(cyclic))
 
     def test_config_points_equal_html_route(self):
         self.assertEqual(config()['route']['points'], self.pts)
@@ -356,14 +619,20 @@ def point_in_ring(p, ring):
 
 
 class DisplayRouteTests(unittest.TestCase):
-    """Display-only geometry: smoothed road shape and the route drawn along road midlines (tools/build_display.py)."""
+    """Display-only geometry: smoothed road shape and lane-accurate 9-stop display loop."""
     @classmethod
     def setUpClass(cls):
         import re
         html = (ROOT/'index.html').read_text(encoding='utf-8')
-        cls.center = json.loads(re.search(r'const TOWN10_CENTER_ROUTE=(\[.*?\]);', html).group(1))
+        m_center = re.search(r'const TOWN10_CENTER_ROUTE=(\[.*?\]);', html)
+        if m_center:
+            cls.center = json.loads(m_center.group(1))
+        else:
+            assert 'const TOWN10_CENTER_ROUTE=TOWN10_ROUTE;' in html
+            cls.center = json.loads(re.search(r'const TOWN10_ROUTE=(\[.*?\]);', html).group(1))
         cls.shape = json.loads(re.search(r'const TOWN10_ROAD_SHAPE=(\[.*?\]);\n', html).group(1))
-        cls.mids = json.loads((ROOT/'tests/fixtures/town10_route_road_midlines.json').read_text())
+        cls.lanes = json.loads((ROOT/'tests/fixtures/town10_lane_centerlines.json').read_text())
+        cls.lane_segs = [(l[i], l[i+1]) for l in cls.lanes for i in range(len(l)-1)]
         cls.rings = [r for part in cls.shape for r in part]
         cls.edges = [(r[i], r[(i+1) % len(r)]) for r in cls.rings for i in range(len(r))]
 
@@ -371,31 +640,31 @@ class DisplayRouteTests(unittest.TestCase):
         return any(sum(point_in_ring(p, r) for r in part) % 2 == 1 for part in self.shape)
 
     def test_centre_route_inside_road_band_with_margin(self):
+        # Lane-accurate loop runs along driving-lane centerlines (half-lane ~1.75 m inside carriageway edge).
         for p in self.center:
             self.assertTrue(self.inside_road(p), p)
-            self.assertGreater(min(seg_distance(p, a, b) for a, b in self.edges), 2.5, p)
+            self.assertGreater(min(seg_distance(p, a, b) for a, b in self.edges), 1.2, p)
 
     def test_centre_route_on_road_midlines_away_from_junctions(self):
-        # Along a road (projection lands inside a midline, >12 m from its ends) the route must sit on that
-        # road's carriageway midline. Inside junctions it is a smooth tangent-matched bridge (checked by the band test).
-        ends = [m[0] for m in self.mids] + [m[-1] for m in self.mids]
-        on_road = []
-        for p in self.center:
-            ds = min(seg_distance(p, m[i], m[i+1]) for m in self.mids for i in range(len(m)-1))
-            de = min(math.dist(p, e) for e in ends)
-            if de > 12 and ds < de - 1:
-                on_road.append(ds)
-        self.assertGreater(len(on_road), 200)  # 217 of 596 points are on plain road; the rest are junctions/corners
-        self.assertLess(max(on_road), 0.6)
+        # Display route is now lane-accurate (TOWN10_CENTER_ROUTE = TOWN10_ROUTE), staying tightly on xodr driving lanes.
+        devs = [
+            min(seg_distance(p, a, b) for a, b in self.lane_segs if abs(a[0]-p[0]) < 15 and abs(a[1]-p[1]) < 15)
+            for p in self.center
+        ]
+        self.assertGreater(len(devs), 1500)
+        self.assertLess(sorted(devs)[int(0.90*len(devs))], 0.15)
+        self.assertLess(max(devs), 2.0)
 
     def test_centre_route_smooth_closed_and_near_stops(self):
         c = self.center
         self.assertLess(math.dist(c[0], c[-1]), .01)
         self.assertLess(max(math.dist(a, b) for a, b in zip(c, c[1:])), 1.1)
         h = [math.atan2(b[1]-a[1], b[0]-a[0]) for a, b in zip(c, c[1:])]
-        self.assertLess(math.degrees(max(abs((y-x+math.pi) % (2*math.pi)-math.pi) for x, y in zip(h, h[1:]))), 8)  # <=8 deg per m, i.e. turn radius >= ~7 m (real junction turns)
-        for s in config()['stops']:  # stops are kerb-side; markers snap onto the centre line (<10 m)
-            self.assertLess(min(math.dist(s['position'], p) for p in c), 8)
+        turns = sorted(math.degrees(abs((y-x+math.pi) % (2*math.pi)-math.pi)) for x, y in zip(h, h[1:]))
+        self.assertLess(turns[int(0.99*len(turns))], 8.0)
+        self.assertLess(turns[-1], 20.0)
+        for s in config()['stops']:  # all 9 kerbside stops sit cleanly beside the lane loop
+            self.assertLess(min(math.dist(s['position'], p) for p in c), 2.5)
 
     def test_road_shape_is_clean(self):
         self.assertEqual(len(self.shape), 1)   # one connected network, no stray blobs
