@@ -263,6 +263,49 @@ def test_custom_scenario_json_load_execution_plan_lifecycle_and_zero_strays(tmp_
     assert len(world.actors) == 0, "cleanup() must leave zero stray actors"
 
 
+def test_stop3_no_passing_car_by_default_and_fast_boarding_within_3s():
+    """Stop 3 must NEVER spawn a passing car by default, and both passengers must board within 3.0s dwell (S5 PASS)."""
+    world = _ScenarioWorld()
+    mgr = Route9ScenarioManager(world=world, carla=_fake_carla(), route=_DummyRoute())
+    assert mgr.allow_stop3_pass_car is False
+
+    s3 = mgr.stop_s_map["stop3"]
+    t, dt = 0.0, 0.05
+    # Approach stop3: waiting passengers spawn on sidewalk and NEVER move before DWELL
+    for s_app in (s3 - 30.0, s3 - 15.0, s3 - 4.0):
+        mgr.step(t, dt, s_app, 5.0, ego_collision=False, d_c=0.83, stop_state="APPROACH")
+        t += dt
+    assert mgr.boarding_stats()["stop3"] == {"spawned": 2, "boarded": 0}
+    assert mgr.premature_moves == 0
+    assert mgr._s5_pass_car is None
+    assert not any(a.type_id.startswith("vehicle.") for a in world.actors)
+
+    # Enter realistic stop3 DWELL (d_c=+0.83m matching real Town10HD stop3 lateral offset) for 3.0s
+    board_done_t = None
+    for tick in range(60):  # 3.00s total at 20 Hz
+        mgr.step(t, dt, s3, 0.02, ego_collision=False, d_c=0.83, stop_state="DWELL")
+        t += dt
+        assert mgr._s5_pass_car is None, "stop3 must NOT spawn _s5_pass_car when allow_stop3_pass_car=False"
+        assert not any(a.type_id.startswith("vehicle.") for a in world.actors)
+        if board_done_t is None and mgr.boarding_stats()["stop3"]["boarded"] == 2:
+            board_done_t = round((tick + 1) * dt, 2)
+
+    assert board_done_t is not None and board_done_t < 3.0, f"stop3 2/2 boarding took {board_done_t}s (must be < 3.0s)"
+    assert mgr.boarding_stats()["stop3"] == {"spawned": 2, "boarded": 2}
+    assert mgr.pending_boarding(s3) is False
+    assert mgr.premature_moves == 0
+
+    # Depart after standard 3.05s dwell -> S5 must PASS cleanly
+    stops = [{"id": "stop3", "stop_err_m": 0.19, "stop_gt_lat_m": 0.83, "dwell_s": 3.05, "t_depart": t}]
+    mgr.step(t, dt, s3 + 1.0, 1.2, ego_collision=False, stop_records=stops, d_c=0.83, stop_state="DRIVE")
+    sm = mgr.summary()
+    assert sm["scenarios"]["S5"]["status"] == "PASS", sm["scenarios"]["S5"]
+    assert sm["scenarios"]["S5"]["boarded"] == "2/2"
+
+    mgr.cleanup()
+    assert len(world.actors) == 0
+
+
 def test_route9_scenarios_static_security_no_eval_exec_or_tick():
     src = (Path(__file__).resolve().parents[1] / "carla_bridge" / "route9_scenarios.py").read_text(encoding="utf-8")
     tree = ast.parse(src)

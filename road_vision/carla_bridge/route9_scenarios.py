@@ -226,13 +226,15 @@ BUS_DOOR_BACK_M = 1.90  # Fuso Rosa right boarding door is ~1.9 m behind front b
 class Route9ScenarioManager:
     """On-demand CARLA actor spawner, post-stop boarding simulator, and strict GT scorer for route9."""
 
-    def __init__(self, world, carla, route, s_pt0=0.0, stop_s_map=None, s_offset=0.0, extra_scenarios=None, scenario_file=None):
+    def __init__(self, world, carla, route, s_pt0=0.0, stop_s_map=None, s_offset=0.0, extra_scenarios=None, scenario_file=None,
+                 allow_stop3_pass_car: bool = False):
         self.world = world
         self.carla = carla
         self.route = route
         self.s_pt0 = float(s_pt0)
         self.s_offset = float(s_offset)
         self.stop_s_map = dict(stop_s_map or DEFAULT_STOP_S)
+        self.allow_stop3_pass_car = bool(allow_stop3_pass_car)
         self.actors = []
         self._active = {}       # key -> scenario state
         self._done = {}         # key -> strict verdict dict
@@ -282,7 +284,7 @@ class Route9ScenarioManager:
         s6 = self.stop_s_map.get("stop6", 1120.8)
         plan = [
             {"code": "S4", "title": "Normal Bus Stop", "loc": "stop2", "kind": "bus_stop", "s_m": self.stop_s_map.get("stop2", 174.0), "hazards": [], "builtin": True},
-            {"code": "S5", "title": "Boarding & Safe Departure", "loc": "stop3", "kind": "bus_stop_pass", "s_m": self.stop_s_map.get("stop3", 237.9), "hazards": [], "builtin": True},
+            {"code": "S5", "title": "Boarding & Safe Departure", "loc": "stop3", "kind": "bus_stop_pass" if self.allow_stop3_pass_car else "bus_stop", "s_m": self.stop_s_map.get("stop3", 237.9), "hazards": [], "builtin": True},
             {"code": "S1", "title": "Jaywalking Pedestrian", "loc": "leg2", "kind": "ped_cross", "s_m": 478.0, "s_spawn_min": 432.0, "s_spawn_max": 465.0, "hazards": ["ped"], "builtin": True},
             {"code": "S7", "title": "Traffic Congestion / Slow Lead", "loc": "leg3", "kind": "veh_slow_lead", "s_m": 766.0, "s_spawn_min": 734.0, "s_spawn_max": 760.0, "hazards": ["lead"], "builtin": True},
             {"code": "S8", "title": "Lead Sudden Braking", "loc": "leg4", "kind": "veh_hard_brake", "s_m": 906.0, "s_spawn_min": 876.0, "s_spawn_max": 905.0, "hazards": ["lead"], "builtin": True},
@@ -489,7 +491,12 @@ class Route9ScenarioManager:
                     ws = (s_stop - BUS_DOOR_BACK_M) + (idx - 0.5 * (n_pax - 1)) * 1.15
                     wd = PAX_WAIT_D
                     a = self._spawn_walker(ws, wd, yaw_deg=90.0, bp_idx=idx * 3 + len(self._boarding))
-                    walkers.append(dict(actor=a, s=ws, d=wd, boarded=False, moving=False, delay=0.25 + 0.45 * idx))
+                    # Without a stop3 passing car extending dwell past 3.05s, brisk post-stop boarding ensures 2/2 board within 3.0s
+                    if sid == "stop3" and not self.allow_stop3_pass_car:
+                        delay_s = 0.10 + 0.25 * idx
+                    else:
+                        delay_s = 0.25 + 0.45 * idx
+                    walkers.append(dict(actor=a, s=ws, d=wd, boarded=False, moving=False, delay=delay_s))
                 self._boarding[sid] = dict(s_stop=s_stop, walkers=walkers, spawned=n_pax, boarded=0, dwell_t=0.0, dwell_started=False)
 
             bs = self._boarding.get(sid)
@@ -514,7 +521,8 @@ class Route9ScenarioManager:
                     ds = door_s - w["s"]
                     dd = door_d - w["d"]
                     dist = math.hypot(ds, dd)
-                    step_m = 1.55 * dt
+                    walk_mps = 2.0 if (sid == "stop3" and not self.allow_stop3_pass_car) else 1.55
+                    step_m = walk_mps * dt
                     # Also check 3D XY clearance to ego so walker NEVER clips the bus body
                     too_close = False
                     if ego_xy is not None and w["actor"] is not None:
@@ -541,9 +549,9 @@ class Route9ScenarioManager:
                         if w.get("moving"):
                             self.premature_moves += 1
 
-            # S5 bonus realism: at stop3, spawn a passing car in the left lane during boarding/departure (visible in LEFT cam)
-            # Keep >=2.85m center-to-center clearance from ego's actual parked lateral offset d_c so kinematic pass never clips rear corner
-            if sid == "stop3" and in_dwell and self._s5_pass_car is None and bs["dwell_t"] >= 0.8:
+            # S5 optional passing car at stop3 (disabled by default so no car passes/collides with the bus at stop3)
+            # Keep >=2.85m center-to-center clearance from ego's actual parked lateral offset d_c when explicitly enabled
+            if self.allow_stop3_pass_car and sid == "stop3" and in_dwell and self._s5_pass_car is None and bs["dwell_t"] >= 0.8:
                 d_pass = max(3.65, float(d_c) + 2.85)
                 pc = self._spawn_vehicle(s_c - 22.0, d_pass, pattern="vehicle.tesla.model3")
                 self._s5_pass_car = dict(actor=pc, s=s_c - 22.0, d=d_pass)

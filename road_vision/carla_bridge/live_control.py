@@ -71,6 +71,21 @@ LOW_REFLECTION_MAX_PUDDLES = 20.0
 LOW_REFLECTION_MAX_WETNESS = 30.0
 SYNC_SPAWN_GRACE_TICKS = 2
 
+# Town10HD route9 Stop 3 no-traffic corridor (stop3 s=237.9m at (-7.38, 69.74), s in [195..272m])
+STOP3_CENTER_XY: tuple[float, float] = (-7.38, 69.74)
+STOP3_CORRIDOR_XY: tuple[tuple[float, float], ...] = (
+    (-41.54, 80.27),  # s ~= 198m
+    (-35.21, 70.90),  # s ~= 210m
+    (-21.37, 69.72),  # s ~= 224m
+    (-7.38, 69.74),   # s ~= 237.9m (stop3 exact)
+    (8.62, 69.76),    # s ~= 254m
+    (24.62, 69.78),   # s ~= 270m
+)
+STOP3_SPAWN_CLEAR_M = 35.0
+STOP3_EGO_GUARD_M = 45.0
+STOP3_VEHICLE_CLEAR_M = 32.0
+STOP3_CORRIDOR_CLEAR_M = 15.0
+
 # Exact CARLA 0.9.15 parameter defaults for the 9 primary presets (used directly in
 # tests/fake_carla and as defaults when building custom WeatherParameters).
 WEATHER_PRESETS: dict[str, dict[str, float]] = {
@@ -240,6 +255,10 @@ def _int_range(val, name: str, lo: int, hi: int) -> int:
 
 def _far(loc, points, min_dist: float) -> bool:
     return all(math.hypot(loc.x - px, loc.y - py) >= min_dist for px, py in points)
+
+
+def _min_dist_to_points(x: float, y: float, points) -> float:
+    return min((math.hypot(x - px, y - py) for px, py in points), default=float("inf"))
 
 
 def _actor_alive(actor) -> bool:
@@ -518,6 +537,9 @@ class LiveControlServer:
         initial_weather: str | None = None,
         autostart: bool = True,
         log=print,
+        stop3_no_traffic: bool = True,
+        stop3_center_xy: tuple[float, float] = STOP3_CENTER_XY,
+        stop3_corridor_xy: tuple[tuple[float, float], ...] = STOP3_CORRIDOR_XY,
     ):
         if host not in ("127.0.0.1", "localhost"):
             raise ValueError("LiveControlServer must bind to localhost (127.0.0.1) only")
@@ -527,6 +549,14 @@ class LiveControlServer:
         self.tm_port = int(tm_port)
         self.default_clear_m = max(MIN_CLEAR_M, float(default_clear_m))
         self._log = log
+        self._stop3_no_traffic = bool(stop3_no_traffic)
+        self._stop3_center_xy = (float(stop3_center_xy[0]), float(stop3_center_xy[1]))
+        self._stop3_corridor_xy = tuple((float(px), float(py)) for px, py in stop3_corridor_xy)
+        self._stop3_spawn_clear_m = float(STOP3_SPAWN_CLEAR_M)
+        self._stop3_ego_guard_m = float(STOP3_EGO_GUARD_M)
+        self._stop3_vehicle_clear_m = float(STOP3_VEHICLE_CLEAR_M)
+        self._stop3_corridor_clear_m = float(STOP3_CORRIDOR_CLEAR_M)
+        self._stop3_cleared_count = 0
 
         self._cmd_q: queue.Queue = queue.Queue(maxsize=128)
         self._status_lock = threading.Lock()
@@ -1149,6 +1179,8 @@ class LiveControlServer:
                     "seed": self._npc_seed,
                     "clear_m": self._clear_m,
                     "cross_factor": self._cross_factor,
+                    "stop3_no_traffic": self._stop3_no_traffic,
+                    "stop3_cleared": self._stop3_cleared_count,
                 },
                 "events": {
                     "active": [
@@ -1281,6 +1313,57 @@ class LiveControlServer:
                     pass
         return pts
 
+    def _is_in_stop3_spawn_zone(self, loc) -> bool:
+        """True if candidate spawn location lies within the Stop 3 no-traffic corridor."""
+        if not self._stop3_no_traffic or loc is None:
+            return False
+        return not _far(loc, self._stop3_corridor_xy, self._stop3_spawn_clear_m)
+
+    def _ego_in_stop3_corridor(self, ego) -> bool:
+        """True when ego bus is within the Stop 3 approach/dwell/departure guard zone."""
+        if not self._stop3_no_traffic or ego is None:
+            return False
+        try:
+            loc = ego.get_location() if hasattr(ego, "get_location") else ego.get_transform().location
+            ex, ey = float(loc.x), float(loc.y)
+        except Exception:
+            return False
+        if math.hypot(ex - self._stop3_center_xy[0], ey - self._stop3_center_xy[1]) <= self._stop3_ego_guard_m:
+            return True
+        return _min_dist_to_points(ex, ey, self._stop3_corridor_xy) <= 20.0
+
+    def _enforce_stop3_no_traffic(self, ego, client=None, carla=None) -> int:
+        """Per-tick maintenance (zero world.tick()): clear managed NPC vehicles near Stop 3 while ego passes Stop 3."""
+        if not self._stop3_no_traffic or not self._vehicles or not self._ego_in_stop3_corridor(ego):
+            return 0
+        ego_id = getattr(ego, "id", id(ego)) if ego is not None else None
+        cx, cy = self._stop3_center_xy
+        keep = []
+        to_clear = []
+        for v in self._vehicles:
+            if v is ego or (ego_id is not None and getattr(v, "id", id(v)) == ego_id):
+                keep.append(v)
+                continue
+            if not self._is_alive(v):
+                continue
+            try:
+                vloc = v.get_location() if hasattr(v, "get_location") else v.get_transform().location
+                vx, vy = float(vloc.x), float(vloc.y)
+            except Exception:
+                keep.append(v)
+                continue
+            near_center = math.hypot(vx - cx, vy - cy) <= self._stop3_vehicle_clear_m
+            near_corridor = _min_dist_to_points(vx, vy, self._stop3_corridor_xy) <= self._stop3_corridor_clear_m
+            if near_center or near_corridor:
+                to_clear.append(v)
+            else:
+                keep.append(v)
+        if to_clear:
+            self._vehicles = keep
+            self._destroy_actors(list(reversed(to_clear)), client=client, carla=carla)
+            self._stop3_cleared_count += len(to_clear)
+        return len(to_clear)
+
     def _destroy_actors(self, actors: list, client=None, carla=None):
         if not actors:
             return
@@ -1369,7 +1452,10 @@ class LiveControlServer:
 
         bpl = world.get_blueprint_library()
         cmap = world.get_map()
-        sps = [sp for sp in cmap.get_spawn_points() if _far(sp.location, clear_pts, clear_m)]
+        sps = [
+            sp for sp in cmap.get_spawn_points()
+            if _far(sp.location, clear_pts, clear_m) and not self._is_in_stop3_spawn_zone(sp.location)
+        ]
         rng.shuffle(sps)
 
         vids = []
@@ -1600,6 +1686,7 @@ class LiveControlServer:
         self._walker_to_ctrl.clear()
         self._vehicles_target = 0
         self._walkers_target = 0
+        self._stop3_cleared_count = 0
         self._destroy_actors(to_destroy, client=client, carla=carla)
 
         preset = spec.get("preset", "ClearNoon")
@@ -1679,6 +1766,9 @@ class LiveControlServer:
                 _set_vehicle_lights(item["actor"], carla, want_lights, alive_fn=self._is_alive)
             self._pending_lights = still_lights
 
+        # 2c) Stop 3 no-traffic zone maintenance: clear managed NPC vehicles near Stop 3 while ego is in Stop 3 corridor
+        stop3_cleared = self._enforce_stop3_no_traffic(ego, client=client, carla=carla)
+
         # 3) Step active JSON-DSL events
         self._step_events(world, carla, ego, route, s_c, float(dt), client=client)
 
@@ -1695,6 +1785,7 @@ class LiveControlServer:
             "walkers_pending_attach": len(self._pending_attach),
             "walkers_pending_start": len(self._pending_start),
             "event_actors": len(self._event_actors),
+            "stop3_cleared": stop3_cleared,
             "is_night": bool(self._weather.get("is_night")),
             "lights_on": bool(self._weather.get("lights_on")),
         }

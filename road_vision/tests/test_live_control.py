@@ -33,6 +33,9 @@ from carla_bridge.live_control import (
     LOW_REFLECTION_MAX_PUDDLES,
     LOW_REFLECTION_MAX_WETNESS,
     MIN_CLEAR_M,
+    STOP3_CENTER_XY,
+    STOP3_CORRIDOR_XY,
+    STOP3_SPAWN_CLEAR_M,
     WEATHER_PRESETS,
     apply_night_lighting,
 )
@@ -1054,4 +1057,75 @@ def test_fsd_v15_rtor_ped_tl_and_3cam_telemetry_and_bridge_e2e(env_setup):
         proxy_srv.shutdown()
         proxy_srv.server_close()
         bth.join()
+
+
+def test_stop3_no_traffic_zone_guard_and_zero_strays():
+    """Stop 3 no-traffic guard skips Stop 3 spawn points and clears nearby NPC vehicles when ego passes Stop 3 (stray=0)."""
+    carla = _fake_carla_ns()
+    spawn_xy = [
+        # Inside Stop 3 corridor (MUST be skipped during dynamic NPC vehicle spawning)
+        (-7.38, 69.74),    # exact stop3
+        (-20.0, 69.72),    # stop3 approach straight
+        (10.0, 69.76),     # stop3 departure straight
+        (-35.0, 71.0),     # stop3 entry curve
+        # Safe spawn points far away from both ego (58.3, 129.4) and Stop 3 corridor
+        (105.0, -55.0),
+        (-110.0, 15.0),
+        (110.0, 20.0),
+    ]
+    world = _FakeWorld(spawn_xy=spawn_xy)
+    client = _FakeClient(world)
+    # Start ego at Town10HD stop1 (58.3, 129.4), well outside Stop 3 guard radius
+    ego = world.spawn_actor(_FakeBP("vehicle.mitsubishi.fusorosa"), FC.Transform(FC.Location(58.3, 129.4, 0.0)))
+    route = _FakeRoute()
+
+    srv = LiveControlServer(port=0, log=lambda *_: None)
+    try:
+        # 1) Request 6 NPC vehicles: only the 3 safe points outside Stop 3 corridor should spawn
+        code, _ = _http_json(srv.port, "/api/env/vehicles", "POST", {"count": 6, "seed": 7, "clear_m": 35.0})
+        assert code == 202
+        out1 = srv.apply_pending(world, carla, ego, route, s_c=10.0, dt=0.05, client=client)
+        assert world.tick_calls == 0
+        assert out1["dynamic_vehicles"] == 3
+        for v in srv._vehicles:
+            loc = v.get_location()
+            for px, py in STOP3_CORRIDOR_XY:
+                assert math.hypot(loc.x - px, loc.y - py) >= STOP3_SPAWN_CLEAR_M
+
+        # 2) Simulate two NPCs wandering via TrafficManager into Stop 3 while 1 NPC stays far away
+        npc_pass_left, npc_ahead_s3, npc_far = srv._vehicles
+        npc_pass_left.set_transform(FC.Transform(FC.Location(STOP3_CENTER_XY[0], STOP3_CENTER_XY[1] - 3.6, 0.0)))
+        npc_ahead_s3.set_transform(FC.Transform(FC.Location(12.0, 69.8, 0.0)))
+        npc_far.set_transform(FC.Transform(FC.Location(105.0, -55.0, 0.0)))
+
+        # While ego is still far from Stop 3, per-tick guard does NOT disturb vehicles
+        out2 = srv.apply_pending(world, carla, ego, route, s_c=20.0, dt=0.05, client=client)
+        assert out2["stop3_cleared"] == 0
+        assert len(srv._vehicles) == 3
+
+        # 3) Move ego into Stop 3 corridor (approaching/stopping at stop3) -> nearby NPCs cleared immediately, ego & far NPC safe!
+        ego.set_transform(FC.Transform(FC.Location(STOP3_CENTER_XY[0] - 12.0, STOP3_CENTER_XY[1], 0.0)))
+        out3 = srv.apply_pending(world, carla, ego, route, s_c=226.0, dt=0.05, client=client)
+        assert world.tick_calls == 0
+        assert out3["stop3_cleared"] == 2
+        assert out3["dynamic_vehicles"] == 1
+        assert srv._vehicles == [npc_far]
+        assert npc_pass_left.is_alive is False
+        assert npc_ahead_s3.is_alive is False
+        assert npc_far.is_alive is True
+        assert ego.is_alive is True
+
+        _, st = _http_json(srv.port, "/api/live/status")
+        assert st["npcs"]["stop3_no_traffic"] is True
+        assert st["npcs"]["stop3_cleared"] == 2
+        assert st["npcs"]["vehicles"] == 1
+
+        # 4) Cleanup leaves zero stray actors and never touches ego
+        srv.cleanup(client=client, world=world, carla=carla, close_server=False)
+        assert [a for a in world.actors if a is not ego] == []
+        assert ego.is_alive is True
+        assert world.tick_calls == 0
+    finally:
+        srv.cleanup(client=client, world=world, carla=carla, close_server=True)
+
 
