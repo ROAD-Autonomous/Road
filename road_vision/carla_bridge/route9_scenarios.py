@@ -426,17 +426,35 @@ class Route9ScenarioManager:
         # ------------------------------------------------------------------
         if "S8" not in self._done and "S8" not in self._active and 876.0 <= s_c <= 905.0:
             veh = self._spawn_vehicle(906.0, 0.0, pattern="vehicle.tesla.model3")
-            self._active["S8"] = dict(
-                actors=[veh] if veh else [], veh_s=906.0, v_veh=5.6, phase="CRUISE",
-                t_hold=0.0, t0=t, min_gap=99.0, hit=False, reacted=False, max_lat=abs(d_c),
-            )
+            if veh is None:
+                self._done["S8"] = dict(status="FAIL", reason="lead_spawn_failed")
+                print("[S8] lead_spawn_failed", flush=True)
+            else:
+                self._active["S8"] = dict(
+                    actors=[veh], veh_s=906.0, v_veh=5.6, phase="CRUISE",
+                    t_hold=0.0, t0=t, min_gap=99.0, hit=False, reacted=False, max_lat=abs(d_c),
+                    brake_started_at=None, lead_brake_delay_s=None, peak_lead_brake=0.0,
+                    lead_brake_event_seen=False, lead_brake_onset_gap_m=None,
+                )
         elif "S8" in self._active:
             st = self._active["S8"]
             gap = self._dist_to_ego(st["actors"][0] if st["actors"] else None, st["veh_s"], 0.0, ego_xy, s_c, d_c, ego_yaw, ego_ext, act_ext=(2.2, 0.95))
             if st["phase"] == "CRUISE":
                 if gap <= 19.5 or st["veh_s"] >= 962.0:
                     st["phase"] = "BRAKE"
+                    st["brake_started_at"] = t
+                    st["lead_brake_onset_gap_m"] = round(gap, 2)
+                    print(f"[S8] Lead starts braking at t={t:.2f}s gap={gap:.2f}m bus={v*3.6:.1f}km/h", flush=True)
             elif st["phase"] == "BRAKE":
+                frame_dbg = dbg or {}
+                st["lead_brake_event_seen"] |= frame_dbg.get("traffic_event") == "lead_brake"
+                if frame_dbg.get("brake_src") == "lead":
+                    command = float(frame_dbg.get("brake_command", 0.0))
+                    st["peak_lead_brake"] = max(st["peak_lead_brake"], command)
+                    if command > 0.0 and st["lead_brake_delay_s"] is None:
+                        delay = t - st["brake_started_at"]
+                        st["lead_brake_delay_s"] = round(delay, 3)
+                        print(f"[S8] First lead brake command={command:.1%} after {delay:.2f}s", flush=True)
                 st["v_veh"] = max(0.0, st["v_veh"] - 5.5 * dt)
                 if st["v_veh"] <= 0.05:
                     st["t_hold"] += dt
@@ -457,6 +475,11 @@ class Route9ScenarioManager:
                 self._done["S8"] = dict(
                     status="PASS" if ok else "FAIL", min_gap_m=round(st["min_gap"], 2),
                     brake_reacted=st["reacted"], max_lat_m=round(st["max_lat"], 2),
+                    lead_brake_started=st["brake_started_at"] is not None,
+                    lead_brake_onset_gap_m=st["lead_brake_onset_gap_m"],
+                    lead_brake_event_seen=st["lead_brake_event_seen"],
+                    first_lead_brake_command_s=st["lead_brake_delay_s"],
+                    peak_lead_brake_command=round(st["peak_lead_brake"], 3),
                 )
                 self._destroy_key("S8")
 
