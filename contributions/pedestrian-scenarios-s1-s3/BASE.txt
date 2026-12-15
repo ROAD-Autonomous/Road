@@ -1,0 +1,4 @@
+repository=ROAD-Autonomous/Road
+base_branch=origin/feat/fsd-allweather-live
+base_commit=a03850f5d59037e433a04d1c481b5ba0967beb60
+submission_branch=feature/pedestrian-scenarios-s1-s3
