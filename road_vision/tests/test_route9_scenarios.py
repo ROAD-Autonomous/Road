@@ -3,8 +3,10 @@ declarative custom scenario registration (Python + JSON), schema validation, exe
 and zero-stray actor cleanup (no CARLA needed)."""
 import ast
 import json
+import math
 from pathlib import Path
 import types
+from typing import Any, cast
 
 import pytest
 
@@ -43,7 +45,7 @@ class _ScenarioWorld(FC.World):
 
     def try_spawn_actor(self, bp, tf, attach_to=None):
         a = FC.Actor(self, bp.id, tf, parent=attach_to)
-        a.set_simulate_physics = lambda _v: None
+        a.set_simulate_physics = lambda value: setattr(a, "simulate_physics", bool(value))
         self.actors.append(a)
         return a
 
@@ -53,6 +55,10 @@ def _fake_carla():
         Location=FC.Location,
         Rotation=FC.Rotation,
         Transform=FC.Transform,
+        Vector3D=FC.Vector3D,
+        WalkerControl=lambda direction=None, speed=0.0, jump=False: types.SimpleNamespace(
+            direction=direction or FC.Vector3D(), speed=float(speed), jump=bool(jump)
+        ),
         VehicleLightState=types.SimpleNamespace(LowBeam=2, Position=1),
     )
 
@@ -117,9 +123,17 @@ def test_route9_scenario_manager_strict_boarding_and_scoring():
     assert sm["boarding"]["spawned"] > 0
     assert sm["boarding"]["boarded"] == sm["boarding"]["spawned"]
     assert sm["boarding"]["premature_moves"] == 0
-    assert sm["passed"] == 9, sm["scenarios"]
+    assert sm["passed"] == 7, sm["scenarios"]
+    scenario_results = cast(dict[str, Any], sm["scenarios"])
+    assert scenario_results["S1"]["status"] == "FAIL"
+    assert scenario_results["S1"]["walker_completed"] is False
+    assert scenario_results["S1"]["walker_stopped"] is False
+    assert scenario_results["S3"]["status"] == "FAIL"
+    assert scenario_results["S3"]["walker_completed"] is False
+    assert scenario_results["S3"]["walker_stopped"] is False
     for code, _, _ in SCENARIO_META:
-        assert sm["scenarios"][code]["status"] == "PASS", f"{code}: {sm['scenarios'][code]}"
+        expected = "FAIL" if code in ("S1", "S3") else "PASS"
+        assert scenario_results[code]["status"] == expected, f"{code}: {scenario_results[code]}"
 
     mgr.cleanup()
     assert len(world.actors) == 0, "all spawned scenario & boarding actors must be destroyed (stray=0)"
@@ -315,3 +329,294 @@ def test_route9_scenarios_static_security_no_eval_exec_or_tick():
                 assert node.func.id not in ("eval", "exec", "compile")
             elif isinstance(node.func, ast.Attribute):
                 assert node.func.attr != "tick"
+
+
+@pytest.mark.parametrize(
+    "code,spawn_s,pretrigger_s,trigger_s,ped_s,ped_d,speed,walker_key",
+    [
+        ("S1", 450.0, 459.0, 463.0, 478.0, -3.5, 1.65, "actors"),
+        ("S3", 1560.0, 1579.0, 1586.0, 1604.0, -2.75, 1.55, "w"),
+    ],
+)
+def test_s1_s3_walkers_start_stopped_then_receive_world_frame_walker_control(
+    code, spawn_s, pretrigger_s, trigger_s, ped_s, ped_d, speed, walker_key
+):
+    world = _ScenarioWorld()
+    mgr = Route9ScenarioManager(world=world, carla=_fake_carla(), route=_DummyRoute())
+    mgr.step(0.0, 0.05, spawn_s, 5.0, ego_xy=(spawn_s, 0.0))
+    st = mgr._active[code]
+    walker = st[walker_key][0] if walker_key == "actors" else st[walker_key]
+
+    assert walker.get_location().x == pytest.approx(ped_s)
+    assert walker.get_location().y == pytest.approx(ped_d)
+    assert walker.simulate_physics is True
+    assert getattr(walker.ctrl, "speed", None) == pytest.approx(0.0)
+
+    mgr.step(0.05, 0.05, pretrigger_s, 5.0, ego_xy=(pretrigger_s, 0.0))
+    assert st["started"] is False
+    assert walker.ctrl.speed == pytest.approx(0.0)
+
+    before = (walker.get_location().x, walker.get_location().y)
+    mgr.step(0.10, 0.05, trigger_s, 5.0, ego_xy=(trigger_s, 0.0), dbg={"brake_src": "ped"})
+    direction = walker.ctrl.direction
+    assert walker.ctrl.speed == pytest.approx(speed)
+    assert (walker.get_location().x, walker.get_location().y) == pytest.approx(before)
+    assert math.hypot(direction.x, direction.y) == pytest.approx(1.0)
+    assert direction.y > 0.99
+
+
+def test_s2_retains_v17_kinematic_walker_behavior():
+    world = _ScenarioWorld()
+    mgr = Route9ScenarioManager(world=world, carla=_fake_carla(), route=_DummyRoute())
+    mgr.step(0.0, 0.05, 1320.0, 5.0, ego_xy=(1320.0, 0.0))
+    walker = mgr._active["S2"]["actors"][0]
+    initial_y = walker.get_location().y
+    assert walker.simulate_physics is False
+
+    mgr.step(0.05, 0.05, 1337.0, 5.0, ego_xy=(1337.0, 0.0), dbg={"brake_src": "ped"})
+    assert walker.get_location().y > initial_y
+    assert mgr._active["S2"]["ped_d"] > -3.3
+
+
+@pytest.mark.parametrize(
+    "code,spawn_s,trigger_s,ped_s,d_start,speed,end_s,walker_key",
+    [
+        ("S1", 450.0, 463.0, 478.0, -3.5, 1.65, 491.0, "actors"),
+        ("S3", 1560.0, 1586.0, 1604.0, -2.75, 1.55, 1621.0, "w"),
+    ],
+)
+def test_s1_s3_completion_and_stop_are_measured_from_actual_walker_pose(
+    code, spawn_s, trigger_s, ped_s, d_start, speed, end_s, walker_key
+):
+    world = _ScenarioWorld()
+    mgr = Route9ScenarioManager(world=world, carla=_fake_carla(), route=_DummyRoute())
+    mgr.step(0.0, 0.05, spawn_s, 5.0, ego_xy=(spawn_s, 0.0))
+    st = mgr._active[code]
+    walker = st[walker_key][0] if walker_key == "actors" else st[walker_key]
+    mgr.step(0.05, 0.05, trigger_s, 5.0, ego_xy=(trigger_s, 0.0), dbg={"brake_src": "ped"})
+
+    d_mid = (d_start + 6.6) / 2.0
+    walker.set_transform(FC.Transform(FC.Location(ped_s, d_mid, 0.95)))
+    walker.vel = FC.Vector3D(0.0, speed, 0.0)
+    mgr.step(0.10, 0.05, trigger_s, 4.0, ego_xy=(trigger_s, 0.0), dbg={"brake_src": "ped"})
+    assert st["ped_d"] == pytest.approx(d_mid, abs=0.05)
+    assert st.get("walker_completed") is False
+
+    walker.set_transform(FC.Transform(FC.Location(ped_s, 6.6, 0.95)))
+    mgr.step(0.15, 0.05, trigger_s, 4.0, ego_xy=(trigger_s, 0.0), dbg={"brake_src": "ped"})
+    assert st["walker_completed"] is True
+    assert walker.ctrl.speed == pytest.approx(0.0)
+
+    walker.vel = FC.Vector3D(0.0, 0.0, 0.0)
+    mgr.step(0.20, 0.05, trigger_s, 4.0, ego_xy=(trigger_s, 0.0), dbg={"brake_src": "ped"})
+    mgr.step(0.25, 0.05, trigger_s, 4.0, ego_xy=(trigger_s, 0.0), dbg={"brake_src": "ped"})
+    assert st["walker_stopped"] is True
+
+    mgr.step(0.30, 0.05, end_s, 4.0, ego_xy=(end_s, 0.0), dbg={"brake_src": "ped"})
+    summary = cast(dict[str, Any], mgr.summary())
+    result = cast(dict[str, Any], summary["scenarios"][code])
+    assert result["status"] == "PASS"
+    assert result["walker_completed"] is True
+    assert result["walker_stopped"] is True
+    assert result["valid_position_samples"] >= 4
+    assert result["walker_mean_horizontal_speed_mps"] == pytest.approx(speed)
+
+
+@pytest.mark.parametrize(
+    "scenario_s,failed_actor",
+    [(450.0, "walker"), (1560.0, "van"), (1560.0, "walker")],
+)
+def test_s1_s3_required_spawn_failure_fails_closed_and_cleans_partial_actor(
+    scenario_s, failed_actor
+):
+    class FailingWorld(_ScenarioWorld):
+        def try_spawn_actor(self, bp, tf, attach_to=None):
+            is_walker = bp.id.startswith("walker.")
+            should_fail = (failed_actor == "walker" and is_walker) or (
+                failed_actor == "van" and bp.id == "vehicle.volkswagen.t2"
+            )
+            if should_fail:
+                return None
+            return super().try_spawn_actor(bp, tf, attach_to)
+
+    world = FailingWorld()
+    mgr = Route9ScenarioManager(world=world, carla=_fake_carla(), route=_DummyRoute())
+    mgr.step(0.0, 0.05, scenario_s, 5.0, ego_xy=(scenario_s, 0.0))
+    code = "S1" if scenario_s == 450.0 else "S3"
+    summary = cast(dict[str, Any], mgr.summary())
+    result = cast(dict[str, Any], summary["scenarios"][code])
+
+    assert result["status"] == "FAIL"
+    assert result["reason"] == "required_actor_spawn_failed"
+    assert code not in mgr._active
+    assert world.actors == []
+
+    mgr.cleanup()
+    assert world.actors == []
+
+
+@pytest.mark.parametrize(
+    "code,spawn_s,trigger_s,ped_s,d_start,speed,walker_key",
+    [
+        ("S1", 450.0, 463.0, 478.0, -3.5, 1.65, "actors"),
+        ("S3", 1560.0, 1586.0, 1604.0, -2.75, 1.55, "w"),
+    ],
+)
+def test_s1_s3_walker_control_direction_is_world_frame_on_rotated_route(
+    code, spawn_s, trigger_s, ped_s, d_start, speed, walker_key
+):
+    class RotatedRoute:
+        def pose(self, s_m, d_m=0.0):
+            return -float(d_m), float(s_m), 90.0
+
+    world = _ScenarioWorld()
+    mgr = Route9ScenarioManager(world=world, carla=_fake_carla(), route=RotatedRoute())
+    mgr.step(0.0, 0.05, spawn_s, 5.0, ego_xy=(0.0, spawn_s))
+    st = mgr._active[code]
+    walker = st[walker_key][0] if walker_key == "actors" else st[walker_key]
+    mgr.step(0.05, 0.05, trigger_s, 5.0, ego_xy=(0.0, trigger_s), dbg={"brake_src": "ped"})
+
+    assert walker.ctrl.speed == pytest.approx(speed)
+    assert walker.ctrl.direction.x == pytest.approx(-1.0)
+    assert walker.ctrl.direction.y == pytest.approx(0.0, abs=1e-6)
+
+
+@pytest.mark.parametrize(
+    "code,spawn_s,trigger_s,ped_s,d_start,speed,end_s,walker_key",
+    [
+        ("S1", 450.0, 463.0, 478.0, -3.5, 1.65, 491.0, "actors"),
+        ("S3", 1560.0, 1586.0, 1604.0, -2.75, 1.55, 1621.0, "w"),
+    ],
+)
+def test_s1_s3_status_fails_when_walker_does_not_complete_and_stop(
+    code, spawn_s, trigger_s, ped_s, d_start, speed, end_s, walker_key
+):
+    world = _ScenarioWorld()
+    mgr = Route9ScenarioManager(world=world, carla=_fake_carla(), route=_DummyRoute())
+    ego_y = -10.0
+    mgr.step(0.0, 0.05, spawn_s, 5.0, ego_xy=(spawn_s, ego_y))
+    st = mgr._active[code]
+    walker = st[walker_key][0] if walker_key == "actors" else st[walker_key]
+    mgr.step(0.05, 0.05, trigger_s, 5.0, ego_xy=(trigger_s, ego_y), dbg={"brake_src": "ped"})
+    mgr.step(0.10, 0.05, end_s, 4.0, ego_xy=(end_s, ego_y), dbg={"brake_src": "ped"})
+
+    result = cast(dict[str, Any], cast(dict[str, Any], mgr.summary())["scenarios"][code])
+    assert result["valid_position_samples"] > 0
+    assert result["valid_triggered_position_samples"] > 0
+    assert result["min_dist_m"] > 2.0
+    assert result["brake_reacted"] is True
+    assert result["walker_completed"] is False
+    assert result["walker_stopped"] is False
+    assert result["status"] == "FAIL"
+
+
+def test_s1_missing_walker_pose_cannot_pass_using_the_unmeasured_distance_sentinel():
+    world = _ScenarioWorld()
+    mgr = Route9ScenarioManager(world=world, carla=_fake_carla(), route=_DummyRoute())
+    mgr.step(0.0, 0.05, 450.0, 5.0, ego_xy=(450.0, 0.0))
+    walker = mgr._active["S1"]["actors"][0]
+    walker.get_location = lambda: FC.Location(0.0, 0.0, 0.0)
+
+    mgr.step(0.05, 0.05, 463.0, 5.0, ego_xy=(463.0, 0.0), dbg={"brake_src": "ped"})
+    mgr.step(0.10, 0.05, 491.0, 4.0, ego_xy=(491.0, 0.0), dbg={"brake_src": "ped"})
+    result = cast(dict[str, Any], cast(dict[str, Any], mgr.summary())["scenarios"]["S1"])
+
+    assert result["status"] == "FAIL"
+    assert result["min_dist_m"] is None
+    assert result["valid_position_samples"] == 0
+
+
+def test_s1_pretrigger_pose_sample_cannot_substitute_for_missing_event_pose_samples():
+    world = _ScenarioWorld()
+    mgr = Route9ScenarioManager(world=world, carla=_fake_carla(), route=_DummyRoute())
+    mgr.step(0.0, 0.05, 450.0, 5.0, ego_xy=(450.0, 0.0))
+    walker = mgr._active["S1"]["actors"][0]
+    mgr.step(0.05, 0.05, 459.0, 5.0, ego_xy=(459.0, 0.0))
+    walker.get_location = lambda: FC.Location(0.0, 0.0, 0.0)
+
+    mgr.step(0.10, 0.05, 463.0, 5.0, ego_xy=(463.0, 0.0), dbg={"brake_src": "ped"})
+    mgr.step(0.15, 0.05, 491.0, 4.0, ego_xy=(491.0, 0.0), dbg={"brake_src": "ped"})
+    result = cast(dict[str, Any], cast(dict[str, Any], mgr.summary())["scenarios"]["S1"])
+
+    assert result["status"] == "FAIL"
+    assert result["valid_position_samples"] == 1
+    assert result["valid_triggered_position_samples"] == 0
+
+
+def test_spawn_vehicle_none_is_not_registered():
+    class NoSpawnWorld(_ScenarioWorld):
+        def try_spawn_actor(self, bp, tf, attach_to=None):
+            return None
+
+    world = NoSpawnWorld()
+    mgr = Route9ScenarioManager(world=world, carla=_fake_carla(), route=_DummyRoute())
+
+    assert mgr._spawn_vehicle(1599.0, -2.40, pattern="vehicle.volkswagen.t2") is None
+    assert mgr.actors == []
+    assert world.actors == []
+
+
+def test_s3_van_physics_failure_destroys_created_actor_once_and_preserves_other_actor():
+    class PhysicsFailureWorld(_ScenarioWorld):
+        def try_spawn_actor(self, bp, tf, attach_to=None):
+            actor = super().try_spawn_actor(bp, tf, attach_to)
+            if bp.id == "vehicle.volkswagen.t2":
+                self.failed_actor = actor
+                actor.destroy_calls = 0
+                destroy = actor.destroy
+
+                def counted_destroy():
+                    actor.destroy_calls += 1
+                    return destroy()
+
+                def fail_physics(_enabled):
+                    raise RuntimeError("physics setup failed")
+
+                actor.destroy = counted_destroy
+                actor.set_simulate_physics = fail_physics
+            return actor
+
+    world = PhysicsFailureWorld()
+    unrelated = world.try_spawn_actor(
+        FC.BP("vehicle.unrelated"), FC.Transform(FC.Location(10.0, 10.0, 0.0), FC.Rotation())
+    )
+    mgr = Route9ScenarioManager(world=world, carla=_fake_carla(), route=_DummyRoute())
+    mgr.step(0.0, 0.05, 1560.0, 5.0, ego_xy=(1560.0, 0.0))
+
+    actor = world.failed_actor
+    result = cast(dict[str, Any], cast(dict[str, Any], mgr.summary())["scenarios"]["S3"])
+    assert result["status"] == "FAIL"
+    assert result["reason"] == "required_actor_spawn_failed"
+    assert "physics setup failed" in result["spawn_error"]
+    assert mgr.actors.count(actor) == 1
+    assert actor.destroy_calls == 1
+    assert not actor.is_alive
+    assert unrelated.is_alive
+    assert unrelated in world.actors
+
+    mgr.cleanup()
+
+    assert actor.destroy_calls == 1
+    assert mgr.actors == []
+    assert world.actors == [unrelated]
+
+
+def test_spawn_vehicle_success_registers_once_and_cleanup_preserves_unrelated_actor():
+    world = _ScenarioWorld()
+    unrelated = world.try_spawn_actor(
+        FC.BP("vehicle.unrelated"), FC.Transform(FC.Location(10.0, 10.0, 0.0), FC.Rotation())
+    )
+    mgr = Route9ScenarioManager(world=world, carla=_fake_carla(), route=_DummyRoute())
+
+    van = mgr._spawn_vehicle(1599.0, -2.40, pattern="vehicle.volkswagen.t2")
+
+    assert van is not None
+    assert mgr.actors.count(van) == 1
+    assert van.is_alive
+    assert van.simulate_physics is False
+
+    mgr.cleanup()
+
+    assert not van.is_alive
+    assert unrelated.is_alive
+    assert world.actors == [unrelated]

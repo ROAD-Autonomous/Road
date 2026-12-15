@@ -221,6 +221,10 @@ DEFAULT_STOP_S = {
 # Native Town10HD shelter sidewalk waiting lateral offset (curb at ~-3.75m, native shelter at -5.3..-6.1m)
 PAX_WAIT_D = -4.65
 BUS_DOOR_BACK_M = 1.90  # Fuso Rosa right boarding door is ~1.9 m behind front bumper s_c
+S1S3_WALKER_PATH_STEP_M = 0.05
+S1S3_WALKER_PATH_RESIDUAL_M = 0.50
+S1S3_WALKER_END_OVERSHOOT_M = 1.00
+S1S3_WALKER_STOP_SPEED_MPS = 0.10
 
 
 class Route9ScenarioManager:
@@ -243,6 +247,8 @@ class Route9ScenarioManager:
         self.premature_moves = 0
         self._s5_pass_car = None
         self._custom_specs: dict[str, dict] = {}
+        self._s1s3_walker_paths = {}
+        self._s1s3_spawn_error = None
         if scenario_file is not None:
             for item in load_custom_scenarios_json(scenario_file):
                 self.add_scenario(item)
@@ -373,7 +379,12 @@ class Route9ScenarioManager:
         )
         a = self.world.try_spawn_actor(bps[0], tf)
         if a is not None:
-            a.set_simulate_physics(False)
+            self.actors.append(a)
+            try:
+                a.set_simulate_physics(False)
+            except Exception:
+                self._destroy_actor(a)
+                raise
             try:
                 w_ = self.world.get_weather()
                 if getattr(w_, "sun_altitude_angle", 90.0) < 5.0 and hasattr(a, "set_light_state"):
@@ -383,7 +394,6 @@ class Route9ScenarioManager:
                     a.set_light_state(ls)
             except Exception:
                 pass
-            self.actors.append(a)
         return a
 
     def _move_actor(self, actor, s_m, d_m, yaw_deg=0.0, z_off=0.15):
@@ -402,6 +412,279 @@ class Route9ScenarioManager:
 
     def _move_walker(self, actor, s_m, d_m, yaw_deg=0.0):
         self._move_actor(actor, s_m, d_m, yaw_deg=yaw_deg, z_off=0.95)
+
+    def _spawn_s1s3_walker(self, s_m, d_m, yaw_deg=0.0, bp_idx=0):
+        """Spawn a physics-driven built-in S1/S3 walker and hold it before its trigger."""
+        self._s1s3_spawn_error = None
+        if self.world is None or self.carla is None:
+            self._s1s3_spawn_error = "world_or_carla_unavailable"
+            return None
+        try:
+            x, y, route_yaw = self._pose(s_m, d_m)
+            gz = self._ground_z(x, y)
+            blueprints = self.world.get_blueprint_library().filter("walker.pedestrian.*")
+            if not blueprints:
+                self._s1s3_spawn_error = "no_walker_blueprints"
+                return None
+            bp = blueprints[bp_idx % len(blueprints)]
+            if bp.has_attribute("is_invincible"):
+                bp.set_attribute("is_invincible", "true")
+            transform = self.carla.Transform(
+                self.carla.Location(x=x, y=y, z=gz + 0.95),
+                self.carla.Rotation(yaw=route_yaw + yaw_deg),
+            )
+            actor = self.world.try_spawn_actor(bp, transform)
+        except Exception as exc:
+            self._s1s3_spawn_error = f"{type(exc).__name__}: {exc}"
+            return None
+        if actor is None:
+            self._s1s3_spawn_error = "try_spawn_actor_returned_none"
+            return None
+        self.actors.append(actor)
+        try:
+            actor.set_simulate_physics(True)
+            actor.apply_control(self.carla.WalkerControl(speed=0.0))
+        except Exception as exc:
+            self._s1s3_spawn_error = f"walker_initialization: {type(exc).__name__}: {exc}"
+            self._destroy_actor(actor)
+            return None
+        return actor
+
+    def _fail_s1s3_spawn(self, code, *actors):
+        for actor in actors:
+            self._destroy_actor(actor)
+        self._done[code] = dict(
+            status="FAIL", reason="required_actor_spawn_failed",
+            spawn_error=self._s1s3_spawn_error, min_dist_m=None, collision=None,
+            brake_reacted=False, ttc_trigger_s=None, stutters=0,
+            fully_crossed=False, walker_completed=False, walker_stopped=False,
+        )
+
+    def _apply_s1s3_walker_control(self, walker, speed_mps, direction=None):
+        if walker is None or self.carla is None:
+            return False
+        try:
+            if direction is None:
+                control = self.carla.WalkerControl(speed=float(speed_mps))
+            else:
+                control = self.carla.WalkerControl(
+                    direction=direction, speed=float(speed_mps), jump=False
+                )
+            walker.apply_control(control)
+            return True
+        except Exception:
+            return False
+
+    def _command_s1s3_walker(self, st, walker, dt, s_path, d_start, d_end, speed_mps):
+        """Command only S1/S3 actors using a world-frame vector to the next route pose."""
+        st["walker_command_speed_mps"] = 0.0
+        if walker is None:
+            return
+        if not st.get("position_valid", False) or not st["started"] or st.get("walker_completed", False):
+            if not self._apply_s1s3_walker_control(walker, 0.0):
+                st["walker_control_error"] = "zero_speed_control_failed"
+            return
+        try:
+            d_now = max(float(d_start), min(float(d_end), float(st["ped_d"])))
+            d_next = min(float(d_end), d_now + float(speed_mps) * max(0.0, float(dt)))
+            target_x, target_y, _ = self._pose(s_path, d_next)
+            location = walker.get_location()
+            dx = float(target_x) - float(location.x)
+            dy = float(target_y) - float(location.y)
+            norm = math.hypot(dx, dy)
+            if norm <= 1e-6 or d_next <= d_now:
+                ok = self._apply_s1s3_walker_control(walker, 0.0)
+            else:
+                direction = self.carla.Vector3D(x=dx / norm, y=dy / norm, z=0.0)
+                st["walker_command_speed_mps"] = float(speed_mps)
+                ok = self._apply_s1s3_walker_control(walker, speed_mps, direction)
+        except Exception as exc:
+            st["walker_control_error"] = f"{type(exc).__name__}: {exc}"
+            ok = self._apply_s1s3_walker_control(walker, 0.0)
+        if not ok:
+            st["walker_control_error"] = "walker_control_failed"
+
+    def _s1s3_walker_path_progress(self, s_path, d_start, d_end, x, y):
+        key = (float(s_path), float(d_start), float(d_end))
+        path = self._s1s3_walker_paths.get(key)
+        if path is None:
+            span = float(d_end) - float(d_start)
+            count = max(1, int(math.ceil(abs(span) / S1S3_WALKER_PATH_STEP_M)))
+            path = []
+            for i in range(count + 1):
+                d = float(d_start) + span * i / count
+                px, py, _ = self._pose(s_path, d)
+                path.append((float(px), float(py), d))
+            self._s1s3_walker_paths[key] = path
+
+        best_dist2 = float("inf")
+        best_d = float(d_start)
+        best_i = 0
+        for i, (ax, ay, da) in enumerate(path[:-1]):
+            bx, by, db = path[i + 1]
+            vx, vy = bx - ax, by - ay
+            denominator = vx * vx + vy * vy
+            u = 0.0 if denominator <= 1e-24 else max(
+                0.0, min(1.0, ((x - ax) * vx + (y - ay) * vy) / denominator)
+            )
+            qx, qy = ax + u * vx, ay + u * vy
+            distance2 = (x - qx) ** 2 + (y - qy) ** 2
+            if distance2 < best_dist2:
+                best_dist2 = distance2
+                best_d = da + u * (db - da)
+                best_i = i
+
+        path_error = math.sqrt(best_dist2)
+        end_x, end_y, _ = path[-1]
+        prev_x, prev_y, _ = path[-2]
+        tangent_x, tangent_y = end_x - prev_x, end_y - prev_y
+        tangent_norm = max(math.hypot(tangent_x, tangent_y), 1e-12)
+        tangent_x, tangent_y = tangent_x / tangent_norm, tangent_y / tangent_norm
+        end_dx, end_dy = float(x) - end_x, float(y) - end_y
+        along_end = end_dx * tangent_x + end_dy * tangent_y
+        endpoint_error = math.hypot(end_dx, end_dy)
+        terminal_segment = best_i == len(path) - 2
+        at_endpoint = endpoint_error <= 1e-7 and path_error <= S1S3_WALKER_PATH_RESIDUAL_M
+        crossed = terminal_segment and path_error <= S1S3_WALKER_PATH_RESIDUAL_M and (
+            at_endpoint or 1e-6 < along_end <= S1S3_WALKER_END_OVERSHOOT_M
+        )
+        if at_endpoint:
+            best_d = float(d_end)
+        elif crossed:
+            best_d = float(d_end) + along_end
+        elif terminal_segment:
+            best_d = min(best_d, float(d_end))
+        return best_d, path_error, crossed
+
+    def _update_s1s3_walker_pose(self, st, walker, t, s_path, d_start, d_end):
+        st["position_valid"] = False
+        if walker is None:
+            st["position_error"] = "walker_missing"
+            return False
+        try:
+            location = walker.get_location()
+            x, y, z = float(location.x), float(location.y), float(location.z)
+            if not all(math.isfinite(value) for value in (x, y, z)):
+                raise ValueError("non-finite walker location")
+            spawn_x, spawn_y = st["spawn_xy"]
+            if (abs(x) <= 1e-9 and abs(y) <= 1e-9 and abs(z) <= 1e-9
+                    and math.hypot(spawn_x, spawn_y) > 1.0):
+                st["position_error"] = "actor_transform_at_origin"
+                return False
+            progress_d, path_error, crossed = self._s1s3_walker_path_progress(
+                s_path, d_start, d_end, x, y
+            )
+            st.update(
+                ped_s=float(s_path), ped_d=progress_d, position_valid=True,
+                position_crossed_end=crossed, position_error=None, has_valid_position=True,
+                max_path_error_m=max(st["max_path_error_m"], path_error),
+            )
+            st["valid_position_samples"] += 1
+            previous_xy = st.get("prev_xy")
+            if (st["started"] and st["first_motion_t"] is None and previous_xy is not None
+                    and math.hypot(x - previous_xy[0], y - previous_xy[1]) > 1e-4):
+                st["first_motion_t"] = float(t)
+            st["prev_xy"] = (x, y)
+            if not st["started"]:
+                st["max_pretrigger_drift_m"] = max(
+                    st["max_pretrigger_drift_m"], math.hypot(x - spawn_x, y - spawn_y)
+                )
+
+            current_speed = None
+            try:
+                velocity = walker.get_velocity()
+                current_speed = math.hypot(float(velocity.x), float(velocity.y))
+                if not math.isfinite(current_speed):
+                    raise ValueError("non-finite walker velocity")
+                st["walker_velocity_error"] = None
+            except Exception as exc:
+                st["walker_velocity_error"] = f"{type(exc).__name__}: {exc}"
+            st["walker_current_speed_mps"] = current_speed
+            if (current_speed is not None and st["started"] and st["first_motion_t"] is not None
+                    and st["completed_t"] is None and not crossed):
+                st["speed_sum_mps"] += current_speed
+                st["speed_samples"] += 1
+                st["speed_peak_mps"] = max(st["speed_peak_mps"], current_speed)
+            if st["started"] and crossed and st["completed_t"] is None:
+                st["completed_t"] = float(t)
+                st["walker_completed"] = True
+                st["end_actual_s"] = float(s_path)
+                st["end_actual_d"] = progress_d
+            if st["completed_t"] is not None:
+                if current_speed is not None and current_speed <= S1S3_WALKER_STOP_SPEED_MPS:
+                    st["walker_stop_samples"] += 1
+                else:
+                    st["walker_stop_samples"] = 0
+                st["walker_stopped"] = st["walker_stop_samples"] >= 2
+            return True
+        except Exception as exc:
+            st["position_error"] = f"{type(exc).__name__}: {exc}"
+            return False
+
+    def _new_s1s3_ped_state(self, t, s_path, d_start, d_end, speed_mps, actors, walker):
+        spawn_x, spawn_y, _ = self._pose(s_path, d_start)
+        return dict(
+            actors=list(actors), w=walker, ped_s=float(s_path), ped_d=float(d_start), started=False,
+            ttc_trig=None, started_t=None, min_dist=99.0, hit=False, reacted=False,
+            max_lat=0.0, post_stutters=0, spawn_t=float(t), spawn_xy=(float(spawn_x), float(spawn_y)),
+            prev_xy=None, has_valid_position=False, position_valid=False, position_crossed_end=False,
+            position_error=None, first_motion_t=None, completed_t=None, walker_completed=False,
+            walker_stopped=False, walker_stop_samples=0, start_actual_s=None, start_actual_d=None,
+            end_actual_s=None, end_actual_d=None, speed_sum_mps=0.0, speed_samples=0,
+            speed_peak_mps=0.0, walker_current_speed_mps=None, walker_command_speed_mps=0.0,
+            walker_velocity_error=None, walker_control_error=None, max_path_error_m=0.0,
+            valid_position_samples=0, valid_triggered_position_samples=0,
+            max_pretrigger_drift_m=0.0,
+            ped_path_d_start=float(d_start), ped_path_d_end=float(d_end),
+            ped_command_speed_mps=float(speed_mps),
+        )
+
+    @staticmethod
+    def _s1s3_walker_result_fields(st, speed_mps, s_path, d_start, d_end):
+        mean_speed = st["speed_sum_mps"] / st["speed_samples"] if st["speed_samples"] else None
+        return dict(
+            fully_crossed=st["completed_t"] is not None,
+            walker_completed=bool(st["walker_completed"]),
+            walker_stopped=bool(st["walker_stopped"]),
+            walker_command_speed_mps=float(speed_mps),
+            walker_mean_horizontal_speed_mps=round(mean_speed, 3) if mean_speed is not None else None,
+            walker_peak_horizontal_speed_mps=round(st["speed_peak_mps"], 3),
+            walker_current_speed_mps=(
+                round(st["walker_current_speed_mps"], 3)
+                if st["walker_current_speed_mps"] is not None else None
+            ),
+            walker_spawn_t_s=st["spawn_t"],
+            walker_spawn_route_s_m=float(s_path),
+            walker_spawn_route_d_m=float(d_start),
+            walker_target_end_route_s_m=float(s_path),
+            walker_target_end_route_d_m=float(d_end),
+            walker_start_route_s_m=st["start_actual_s"],
+            walker_start_route_d_m=st["start_actual_d"],
+            walker_end_route_s_m=st["end_actual_s"],
+            walker_end_route_d_m=st["end_actual_d"],
+            trigger_t_s=st["started_t"],
+            first_motion_t_s=st["first_motion_t"],
+            completed_t_s=st["completed_t"],
+            trigger_to_motion_s=(
+                round(st["first_motion_t"] - st["started_t"], 3)
+                if st["first_motion_t"] is not None and st["started_t"] is not None else None
+            ),
+            motion_duration_s=(
+                round(st["completed_t"] - st["first_motion_t"], 3)
+                if st["completed_t"] is not None and st["first_motion_t"] is not None else None
+            ),
+            trigger_to_completion_s=(
+                round(st["completed_t"] - st["started_t"], 3)
+                if st["completed_t"] is not None and st["started_t"] is not None else None
+            ),
+            max_path_error_m=round(st["max_path_error_m"], 3),
+            max_pretrigger_drift_m=round(st["max_pretrigger_drift_m"], 3),
+            valid_position_samples=st["valid_position_samples"],
+            valid_triggered_position_samples=st["valid_triggered_position_samples"],
+            position_tracking_error=st["position_error"],
+            walker_velocity_error=st["walker_velocity_error"],
+            walker_control_error=st["walker_control_error"],
+        )
 
     def _destroy_actor(self, a):
         if a is None:
@@ -644,34 +927,54 @@ class Route9ScenarioManager:
         # S1: Jaywalking Pedestrian on leg2 at s = 478 m (TTC-adaptive trigger)
         # ------------------------------------------------------------------
         if "S1" not in self._done and "S1" not in self._active and 432.0 <= s_c <= 465.0:
-            w = self._spawn_walker(478.0, -3.5, yaw_deg=90.0, bp_idx=2)
-            self._active["S1"] = dict(
-                actors=[w] if w else [], ped_s=478.0, ped_d=-3.5, started=False,
-                ttc_trig=None, min_dist=99.0, hit=False, reacted=False, max_lat=abs(d_c), post_stutters=0,
-            )
+            w = self._spawn_s1s3_walker(478.0, -3.5, yaw_deg=90.0, bp_idx=2)
+            if w is None:
+                self._fail_s1s3_spawn("S1")
+            else:
+                st = self._new_s1s3_ped_state(t, 478.0, -3.5, 6.6, 1.65, [w], w)
+                st["max_lat"] = abs(d_c)
+                self._active["S1"] = st
         elif "S1" in self._active:
             st = self._active["S1"]
+            walker = st["actors"][0] if st["actors"] else None
+            position_valid = self._update_s1s3_walker_pose(st, walker, t, 478.0, -3.5, 6.6)
             rem = st["ped_s"] - s_c
             trig_d = max(14.0, min(26.0, v * 2.5 + 6.0))
             if (not st["started"]) and rem <= trig_d and rem > 4.0:
                 st["started"] = True
                 st["ttc_trig"] = round(rem / max(v, 0.5), 2)
-            if st["started"] and st["ped_d"] < 6.6:
-                st["ped_d"] += 1.65 * dt
-                self._move_walker(st["actors"][0] if st["actors"] else None, st["ped_s"], st["ped_d"], yaw_deg=90.0)
-            dist = self._dist_to_ego(st["actors"][0] if st["actors"] else None, st["ped_s"], st["ped_d"], ego_xy, s_c, d_c, ego_yaw, ego_ext)
-            st["min_dist"] = min(st["min_dist"], dist)
+                st["started_t"] = float(t)
+                st["start_actual_s"] = float(st["ped_s"]) if position_valid else None
+                st["start_actual_d"] = float(st["ped_d"]) if position_valid else None
+            self._command_s1s3_walker(st, walker, dt, 478.0, -3.5, 6.6, 1.65)
+            if position_valid:
+                dist = self._dist_to_ego(walker, st["ped_s"], st["ped_d"], ego_xy, s_c, d_c, ego_yaw, ego_ext)
+                st["min_dist"] = min(st["min_dist"], dist)
             st["max_lat"] = max(st["max_lat"], abs(d_c))
             if st["started"]:
+                if position_valid:
+                    st["valid_triggered_position_samples"] += 1
                 self._check_brake_reaction(st, v, dbg)
-                self._track_ped_stutter(st, t, v, dbg)
+                if position_valid:
+                    self._track_ped_stutter(st, t, v, dbg)
             if ego_collision and 458.0 <= s_c <= 490.0:
                 st["hit"] = True
             if s_c > 490.0:
-                ok = (not st["hit"]) and st["min_dist"] >= 2.0 and st["reacted"]
+                ok = (
+                    st["valid_triggered_position_samples"] > 0
+                    and position_valid
+                    and st["walker_completed"]
+                    and st["walker_stopped"]
+                    and not st["hit"]
+                    and st["min_dist"] >= 2.0
+                    and st["reacted"]
+                )
                 self._done["S1"] = dict(
-                    status="PASS" if ok else "FAIL", min_dist_m=round(st["min_dist"], 2),
+                    status="PASS" if ok else "FAIL",
+                    min_dist_m=round(st["min_dist"], 2) if st["valid_position_samples"] else None,
+                    collision=bool(st["hit"]),
                     brake_reacted=st["reacted"], ttc_trigger_s=st["ttc_trig"], stutters=st["post_stutters"],
+                    **self._s1s3_walker_result_fields(st, 1.65, 478.0, -3.5, 6.6),
                 )
                 self._destroy_key("S1")
 
@@ -822,35 +1125,63 @@ class Route9ScenarioManager:
         # S3: Occluded Pedestrian behind Parked Van on massive 174 m straight leg7 at s = 1604 m
         # ------------------------------------------------------------------
         if "S3" not in self._done and "S3" not in self._active and 1552.0 <= s_c <= 1590.0:
-            van = self._spawn_vehicle(1599.0, -2.40, pattern="vehicle.volkswagen.t2")
-            w = self._spawn_walker(1604.0, -2.75, yaw_deg=90.0, bp_idx=7)
-            self._active["S3"] = dict(
-                actors=[a for a in (van, w) if a], van=van, w=w, ped_s=1604.0, ped_d=-2.75,
-                started=False, ttc_trig=None, min_dist=99.0, hit=False, reacted=False, max_lat=abs(d_c), post_stutters=0,
-            )
+            try:
+                van = self._spawn_vehicle(1599.0, -2.40, pattern="vehicle.volkswagen.t2")
+            except Exception as exc:
+                self._s1s3_spawn_error = f"{type(exc).__name__}: {exc}"
+                van = None
+            if van is None:
+                self._s1s3_spawn_error = self._s1s3_spawn_error or "van_spawn_failed"
+                self._fail_s1s3_spawn("S3")
+            else:
+                w = self._spawn_s1s3_walker(1604.0, -2.75, yaw_deg=90.0, bp_idx=7)
+                if w is None:
+                    self._fail_s1s3_spawn("S3", van)
+                else:
+                    st = self._new_s1s3_ped_state(t, 1604.0, -2.75, 6.6, 1.55, [van, w], w)
+                    st.update(van=van, max_lat=abs(d_c))
+                    self._active["S3"] = st
         elif "S3" in self._active:
             st = self._active["S3"]
+            walker = st.get("w")
+            position_valid = self._update_s1s3_walker_pose(st, walker, t, 1604.0, -2.75, 6.6)
             rem = st["ped_s"] - s_c
             trig_d = max(14.5, min(24.0, v * 2.4 + 6.5))
             if (not st["started"]) and rem <= trig_d and rem > 4.0:
                 st["started"] = True
                 st["ttc_trig"] = round(rem / max(v, 0.5), 2)
-            if st["started"] and st["ped_d"] < 6.6:
-                st["ped_d"] += 1.55 * dt
-                self._move_walker(st["w"], st["ped_s"], st["ped_d"], yaw_deg=90.0)
-            dist = self._dist_to_ego(st["w"], st["ped_s"], st["ped_d"], ego_xy, s_c, d_c, ego_yaw, ego_ext)
-            st["min_dist"] = min(st["min_dist"], dist)
+                st["started_t"] = float(t)
+                st["start_actual_s"] = float(st["ped_s"]) if position_valid else None
+                st["start_actual_d"] = float(st["ped_d"]) if position_valid else None
+            self._command_s1s3_walker(st, walker, dt, 1604.0, -2.75, 6.6, 1.55)
+            if position_valid:
+                dist = self._dist_to_ego(walker, st["ped_s"], st["ped_d"], ego_xy, s_c, d_c, ego_yaw, ego_ext)
+                st["min_dist"] = min(st["min_dist"], dist)
             st["max_lat"] = max(st["max_lat"], abs(d_c))
             if st["started"]:
+                if position_valid:
+                    st["valid_triggered_position_samples"] += 1
                 self._check_brake_reaction(st, v, dbg)
-                self._track_ped_stutter(st, t, v, dbg)
+                if position_valid:
+                    self._track_ped_stutter(st, t, v, dbg)
             if ego_collision and 1584.0 <= s_c <= 1618.0:
                 st["hit"] = True
             if s_c > 1620.0:
-                ok = (not st["hit"]) and st["min_dist"] >= 2.0 and st["reacted"]
+                ok = (
+                    st["valid_triggered_position_samples"] > 0
+                    and position_valid
+                    and st["walker_completed"]
+                    and st["walker_stopped"]
+                    and not st["hit"]
+                    and st["min_dist"] >= 2.0
+                    and st["reacted"]
+                )
                 self._done["S3"] = dict(
-                    status="PASS" if ok else "FAIL", min_dist_m=round(st["min_dist"], 2),
+                    status="PASS" if ok else "FAIL",
+                    min_dist_m=round(st["min_dist"], 2) if st["valid_position_samples"] else None,
+                    collision=bool(st["hit"]),
                     brake_reacted=st["reacted"], ttc_trigger_s=st["ttc_trig"], stutters=st["post_stutters"],
+                    **self._s1s3_walker_result_fields(st, 1.55, 1604.0, -2.75, 6.6),
                 )
                 self._destroy_key("S3")
 
