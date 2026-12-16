@@ -1856,3 +1856,61 @@ def test_clearnoon_tight_lturn_no_false_yel_wide_and_clearnight_rturn_no_left_dr
     for _ in range(10):
         st_r_ok, _ = ctl2.step(night, v=3.8, dt=C.DT)
     assert st_r_ok <= -0.30
+
+
+def test_red_light_smooth_approach_no_early_stop_and_stopline_rtor(monkeypatch):
+    """Red-light stop-line approach & 2026 strict RTOR:
+    1. Far red light (d=16.0m, v=2.0m/s) MUST NOT kill throttle to 0.0 (no early stop 15m before stop line).
+    2. Slow crawl 6m before red stop line (st['d']=6.5m, v=0.20m/s) MUST NOT lock standstill or start RTOR early.
+    3. Once stopped right behind stop line (st['d']=2.0m, v=0.0m/s), locks cleanly and executes strict 2026 RTOR."""
+    C.OPTS.clear()
+    C.OPTS.update(
+        C.OPTS_DEFAULT,
+        det_backend="yolo11n",
+        light_cls=True,
+        fsd_smooth=True,
+        tl_fovea=False,
+        tl_noev_s=2.5,
+        tl_hold_max_s=55.0,
+        ped_tl=True,
+        rtor_kr=True,
+        mc=False,
+    )
+    img, veh_box = _make_tl_patch("day_red")
+    monkeypatch.setattr(dl_detector, "detect_all", lambda im, cen, yh, fs: ([], [], []))
+    monkeypatch.setattr(dl_detector, "viz_all", lambda im, cen, yh: [])
+    monkeypatch.setattr(
+        dl_detector, "detect_tl_yolo",
+        lambda im, y_h=C.CY, already_active=False: dict(color="red", box=veh_box, Z=44.0, score=0.90, p_cls=0.98),
+    )
+    monkeypatch.setattr(dl_detector, "detect_ped_tl_yolo", lambda im, y_h=C.CY: None)
+
+    # 1. Far red light (16m away, moving slowly at 2.0 m/s): must smoothly approach (accel > 0), NOT stop far back!
+    monkeypatch.setattr(P, "detect_stop_line", lambda im, lc, yh: (260, 16.0))
+    ctl = Controller(cruise=8.33)
+    ctl.tl = dict(hist=deque(["red"] * 5, maxlen=10), lost=0, col="red", d=16.0, meas=True, go=False, box=None)
+    ctl.dbg_r25["wp_cmd"] = "R"
+    _, acc_far = ctl.step(img, v=2.0, dt=C.DT)
+    assert acc_far > 0.0, f"killed throttle 16m before red stop line: acc={acc_far}"
+
+    # 2. Slow crawl 9.0m before stop line (d_rem=8.0m, v=0.20m/s): must NOT lock standstill or start RTOR early!
+    monkeypatch.setattr(P, "detect_stop_line", lambda im, lc, yh: (278, 9.0))
+    ctl2 = Controller(cruise=8.33)
+    ctl2.tl = dict(hist=deque(["red"] * 5, maxlen=10), lost=0, col="red", d=9.0, meas=True, go=False, box=None)
+    ctl2.dbg_r25["wp_cmd"] = "R"
+    v_tl_mid, _ = ctl2._tl_logic(img, 0.20, C.DT, None, C.CY)
+    assert v_tl_mid is not None and v_tl_mid > 1.0, f"locked standstill 9.0m before stop line: v_tl={v_tl_mid}"
+    assert ctl2.tl["rtor_pause_s"] == 0.0, f"started RTOR pause 9.0m before stop line: {ctl2.tl['rtor_pause_s']}"
+    _, acc_mid = ctl2.step(img, v=0.20, dt=C.DT)
+    assert acc_mid > 0.0, f"failed to creep up to stop line from 9.0m: acc={acc_mid}"
+
+    # 3. Stopped right behind stop line (st['d']=2.0m, d_rem=1.0m, v=0.0m/s): locks cleanly & executes 3.05s RTOR!
+    monkeypatch.setattr(P, "detect_stop_line", lambda im, lc, yh: (295, 2.0))
+    ctl3 = Controller(cruise=8.33)
+    ctl3.tl = dict(hist=deque(["red"] * 5, maxlen=10), lost=0, col="red", d=2.0, meas=True, go=False, box=None)
+    ctl3.dbg_r25["wp_cmd"] = "R"
+    for _ in range(60):
+        v_tl_s, a_tl_s = ctl3._tl_logic(img, 0.0, C.DT, None, C.CY)
+        assert v_tl_s == 0.0 and a_tl_s == -1.50 and ctl3.tl["rtor_state"] == "PAUSE_3S"
+    v_go, a_go = ctl3._tl_logic(img, 0.0, C.DT, None, C.CY)
+    assert v_go is None and a_go is None and ctl3.tl["rtor_state"] == "GO_AFTER_3S"
