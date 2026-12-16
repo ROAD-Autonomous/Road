@@ -1893,16 +1893,25 @@ def test_red_light_smooth_approach_no_early_stop_and_stopline_rtor(monkeypatch):
     _, acc_far = ctl.step(img, v=2.0, dt=C.DT)
     assert acc_far > 0.0, f"killed throttle 16m before red stop line: acc={acc_far}"
 
-    # 2. Slow crawl 9.0m before stop line (d_rem=8.0m, v=0.20m/s): must NOT lock standstill or start RTOR early!
-    monkeypatch.setattr(P, "detect_stop_line", lambda im, lc, yh: (278, 9.0))
+    # 2. Slow crawl 11.5m before stop line (no close crosswalk, v=0.20m/s): must NOT lock standstill or start RTOR early!
+    monkeypatch.setattr(P, "detect_stop_line", lambda im, lc, yh: (272, 11.5))
     ctl2 = Controller(cruise=8.33)
-    ctl2.tl = dict(hist=deque(["red"] * 5, maxlen=10), lost=0, col="red", d=9.0, meas=True, go=False, box=None)
+    ctl2.tl = dict(hist=deque(["red"] * 5, maxlen=10), lost=0, col="red", d=11.5, meas=True, go=False, box=None)
     ctl2.dbg_r25["wp_cmd"] = "R"
     v_tl_mid, _ = ctl2._tl_logic(img, 0.20, C.DT, None, C.CY)
-    assert v_tl_mid is not None and v_tl_mid > 1.0, f"locked standstill 9.0m before stop line: v_tl={v_tl_mid}"
-    assert ctl2.tl["rtor_pause_s"] == 0.0, f"started RTOR pause 9.0m before stop line: {ctl2.tl['rtor_pause_s']}"
+    assert v_tl_mid is not None and v_tl_mid > 1.0, f"locked standstill 11.5m before stop line: v_tl={v_tl_mid}"
+    assert ctl2.tl["rtor_pause_s"] == 0.0, f"started RTOR pause 11.5m before stop line: {ctl2.tl['rtor_pause_s']}"
     _, acc_mid = ctl2.step(img, v=0.20, dt=C.DT)
-    assert acc_mid > 0.0, f"failed to creep up to stop line from 9.0m: acc={acc_mid}"
+    assert acc_mid > 0.0, f"failed to creep up to stop line from 11.5m: acc={acc_mid}"
+
+    # 2b. Regression for s=356.5m overshoot: close red/crosswalk (cw_d=5.89m or tl_d=9.0m, v=1.27m/s) MUST NOT pulse throttle!
+    monkeypatch.setattr(P, "detect_stop_line", lambda im, lc, yh: (280, 9.0))
+    ctl_cw = Controller(cruise=8.33)
+    ctl_cw.tl = dict(hist=deque(["red"] * 5, maxlen=10), lost=0, col="red", d=9.0, meas=True, go=False, box=None)
+    ctl_cw.cw_d = 5.89
+    ctl_cw.dbg_r25["wp_cmd"] = "L"
+    _, acc_cw = ctl_cw.step(img, v=1.27, dt=C.DT)
+    assert acc_cw <= 0.0, f"pulsed positive throttle inside close red/crosswalk zone: acc={acc_cw}"
 
     # 3. Stopped right behind stop line (st['d']=2.0m, d_rem=1.0m, v=0.0m/s): locks cleanly & executes 3.05s RTOR!
     monkeypatch.setattr(P, "detect_stop_line", lambda im, lc, yh: (295, 2.0))

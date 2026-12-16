@@ -718,23 +718,22 @@ def evaluate_acc_and_longitudinal(ctl, v, dt, cand, a_ff, a_tl, a_ped, ped_info,
                 tl_cur = getattr(ctl, "tl", None) or {}
                 tl_d_raw = tl_cur.get("d")
                 d_tl_rem = (float(tl_d_raw) - 1.0) if tl_d_raw is not None else 99.0
+                cw_d_now = getattr(ctl, "cw_d", None)
+                cw_close = cw_d_now is not None and float(cw_d_now) <= 10.5
                 # Physics-based coast distance (~0.70 m/s^2 natural drag -> 0.72*v^2):
-                # Suppress positive throttle ONLY when already at/near the stop line (d_tl_rem <= 2.2m),
-                # moving fast enough to coast cleanly to the line, or already at/above the TL stopping profile.
-                # Never kill throttle far back (10-25m) or when creeping too slowly to reach the stop line.
+                # Never pulse positive throttle once inside the final stop-line/crosswalk braking zone
+                # (tl_d <= 10.0m or cw_d <= 10.5m) or already on/within the TL coast-to-stop profile.
+                # Farther back (tl_d > 10.0m and no close crosswalk), allow smooth approach up to the
+                # stopping profile instead of killing throttle 15-25m before the stop line.
                 tl_close_red = (
                     tl_cur.get("col") == "red"
-                    and tl_d_raw is not None
-                    and d_tl_rem <= 7.5
-                    and (
-                        d_tl_rem <= 2.2
-                        or v >= min(1.6, 0.55 * math.sqrt(2.0 * 0.72 * max(d_tl_rem, 0.0)))
-                    )
+                    and v > 0.25
+                    and ((tl_d_raw is not None and float(tl_d_raw) <= 10.0) or cw_close)
                 )
                 tl_on_profile = (
                     cand.get("tl", 99.0) < 99.0
                     and v > 0.25
-                    and (cand["tl"] <= v + 0.65 or d_tl_rem <= 0.72 * v * v + 1.2)
+                    and (cand["tl"] <= v + 1.0 or d_tl_rem <= 0.72 * v * v + 1.5)
                 )
                 if cand.get("tl", 99.0) < 99.0 and accel > 0.0 and (tl_close_red or tl_on_profile):
                     accel = 0.0
@@ -742,9 +741,9 @@ def evaluate_acc_and_longitudinal(ctl, v, dt, cand, a_ff, a_tl, a_ped, ped_info,
                     cand.get("tl", 99.0) < 99.0
                     and tl_cur.get("col") == "red"
                     and accel > 0.0
-                    and d_tl_rem <= 14.0
+                    and d_tl_rem <= 15.0
                 ):
-                    accel = min(accel, 0.75 if d_tl_rem <= 7.5 else 1.05)
+                    accel = min(accel, 0.95)
                 t_now = float(getattr(ctl, "t_run", 0.0))
                 if (t_now - float(getattr(ctl, "_last_brk_t", -1e9))) < 1.8 and v > 0.45:
                     if 0.0 < accel < 0.42 and (v_tgt - v) < 1.1:
